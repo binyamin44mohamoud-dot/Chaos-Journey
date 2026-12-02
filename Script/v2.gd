@@ -11,6 +11,7 @@ var last_gravity := 1
 var hud: Label
 var death_counter: Label
 var death_overlay: ColorRect
+var death_message: Label
 var pause_panel: Control
 var finished := false
 var dying := false
@@ -170,7 +171,7 @@ func build_level():
 	death_overlay.color = Color(0.12,0.04,0.04,0.8)
 	layer.add_child(death_overlay)
 	death_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var death_message := Label.new()
+	death_message = Label.new()
 	death_message.text = "You died XD"
 	death_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	death_message.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -189,6 +190,8 @@ func respawn():
 	deaths += 1
 	death_counter.text = "Deaths: %d / 5" % deaths
 	if deaths >= 4: death_counter.add_theme_color_override("font_color",Color("#ffcc00"))
+	var lives_left := maxi(0,5-deaths)
+	death_message.text = "You died XD\n%d %s remaining" % [lives_left, "life" if lives_left == 1 else "lives"]
 	death_overlay.show()
 	player.set_physics_process(false)
 	player.set_process_unhandled_input(false)
