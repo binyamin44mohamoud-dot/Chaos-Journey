@@ -90,7 +90,7 @@ theme_override_font_sizes/font_size = 40
 theme_override_styles/normal = SubResource("StyleBoxFlat_hlod6")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_qgjh7")
 theme_override_styles/hover = SubResource("StyleBoxFlat_iosw2")
-text = "RETRY"
+text = "BOUNCE BACK"
 
 [node name="Button" type="Button" parent="VBoxContainer" unique_id=1508099974]
 layout_mode = 2
