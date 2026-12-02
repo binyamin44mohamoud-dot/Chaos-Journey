@@ -10,6 +10,7 @@ var hp := 3
 var last_gravity := 1
 var hud: Label
 var death_counter: Label
+var death_overlay: ColorRect
 var pause_panel: Control
 var finished := false
 var dying := false
@@ -164,6 +165,18 @@ func build_level():
 	death_counter.add_theme_constant_override("outline_size",5)
 	death_counter.text = "Deaths: %d / 5" % deaths
 	layer.add_child(death_counter)
+	death_overlay = ColorRect.new()
+	death_overlay.color = Color(0.12,0.04,0.04,0.8)
+	layer.add_child(death_overlay)
+	death_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var death_message := Label.new()
+	death_message.text = "You died XD"
+	death_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	death_message.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	death_message.add_theme_font_size_override("font_size",52)
+	death_overlay.add_child(death_message)
+	death_message.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	death_overlay.hide()
 	build_pause_menu(layer)
 	last_gravity = player.gravity_direction
 
@@ -175,6 +188,11 @@ func respawn():
 	deaths += 1
 	death_counter.text = "Deaths: %d / 5" % deaths
 	if deaths >= 4: death_counter.add_theme_color_override("font_color",Color("#ff7777"))
+	death_overlay.show()
+	player.set_physics_process(false)
+	player.set_process_unhandled_input(false)
+	await get_tree().create_timer(1.0,false).timeout
+	death_overlay.hide()
 	if deaths >= 5:
 		get_tree().call_deferred("change_scene_to_file","res://v2_death.tscn")
 		return
@@ -184,18 +202,20 @@ func respawn():
 	player.get_node("AnimatedSprite2D").flip_v = false
 	player.set_deferred("position",checkpoint)
 	player.velocity = Vector2.ZERO
-	await get_tree().create_timer(0.5).timeout
+	await get_tree().physics_frame
+	player.set_physics_process(true)
+	player.set_process_unhandled_input(true)
 	dying = false
 
 func _input(event):
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_ESCAPE:
+		if event.keycode == KEY_ESCAPE and not dying:
 			set_paused(not get_tree().paused)
 		elif event.keycode == KEY_R and not get_tree().paused:
 			respawn()
 
 func _process(delta):
-	if get_tree().paused or not is_instance_valid(player): return
+	if get_tree().paused or dying or not is_instance_valid(player): return
 	if player.position.y > 940 or player.position.y < -120:
 		respawn()
 		return
