@@ -1,6 +1,20 @@
 extends Control
 
 func _ready():
+	$TextureRect.hide()
+	$Panel.hide()
+	var jungle := Control.new()
+	jungle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(jungle)
+	move_child(jungle,0)
+	jungle.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	jungle.draw.connect(func(): draw_jungle(jungle))
+	jungle.resized.connect(jungle.queue_redraw)
+	$Label.add_theme_color_override("font_outline_color",Color("#193b23"))
+	$Label.add_theme_constant_override("outline_size",10)
+	$Credits.add_theme_color_override("font_outline_color",Color("#193b23"))
+	$Credits.add_theme_constant_override("outline_size",6)
+	$VBoxContainer.position.y -= 65
 	$VBoxContainer/Button2.pressed.connect(show_controls)
 
 func show_controls():
@@ -34,3 +48,44 @@ func _on_start_pressed():
 
 func _on_exit_pressed():
 	get_tree().quit()
+
+func draw_jungle(canvas: Control):
+	var s := canvas.size
+	var k := s / Vector2(1152,648)
+	canvas.draw_set_transform(Vector2.ZERO,0,k)
+	canvas.draw_rect(Rect2(0,0,1152,648),Color("#a4cf83"))
+	canvas.draw_rect(Rect2(0,330,1152,318),Color("#79b65c"))
+	for x in [35,120,1030,1110]:
+		canvas.draw_rect(Rect2(x-23,0,46,570),Color("#62452d"))
+		canvas.draw_rect(Rect2(x-12,0,10,570),Color("#89603c"))
+		canvas.draw_rect(Rect2(x-85,0,170,135),Color("#285c36"))
+	for i in range(15):
+		var x := i*84-20
+		canvas.draw_rect(Rect2(x,0,110,42+posmod(i*23,65)),Color("#245b34"))
+		var length := 80+posmod(i*57,125)
+		canvas.draw_rect(Rect2(x+35,25,7,length),Color("#387b40"))
+		for j in range(4):
+			var y := 45+j*length/5
+			canvas.draw_rect(Rect2(x+22+(j%2)*13,y,25,12),Color("#52984a"))
+	for i in range(9):
+		var x := float(i*32-25) if i < 5 else float(980+(i-5)*48)
+		canvas.draw_rect(Rect2(x,470-posmod(i*37,90),105,178),Color("#326f3b"))
+		canvas.draw_rect(Rect2(x+12,450-posmod(i*37,90),75,45),Color("#468e43"))
+	# One daisy in the clearing.
+	canvas.draw_rect(Rect2(573,341,6,47),Color("#326b32"))
+	canvas.draw_rect(Rect2(558,365,18,8),Color("#408c38"))
+	for i in range(8):
+		var angle := TAU*i/8.0
+		canvas.draw_circle(Vector2(576,337)+Vector2(cos(angle),sin(angle))*12,8,Color("#fffbea"))
+	canvas.draw_circle(Vector2(576,337),8,Color("#efc43c"))
+	# Peek the original frog sprite out of the left bush.
+	var scene := preload("res://player.tscn").instantiate()
+	var sprite := scene.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
+	if sprite != null and sprite.sprite_frames != null:
+		var names := sprite.sprite_frames.get_animation_names()
+		if names.size() > 0 and sprite.sprite_frames.get_frame_count(names[0]) > 0:
+			var tex := sprite.sprite_frames.get_frame_texture(names[0],0)
+			if tex != null: canvas.draw_texture_rect(tex,Rect2(95,410,110,110),false)
+	scene.free()
+	canvas.draw_rect(Rect2(75,493,150,85),Color("#326f3b"))
+	canvas.draw_rect(Rect2(92,482,65,24),Color("#468e43"))
