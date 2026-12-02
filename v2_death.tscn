@@ -1,0 +1,107 @@
+[gd_scene format=3 uid="uid://di4awymgvgqcq"]
+
+[ext_resource type="Script" path="res://v2_death.gd" id="1_iosw2"]
+[ext_resource type="Texture2D" path="res://chaos-journey-/Asset/simplesky.png" id="2_lwxdm"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hlod6"]
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qgjh7"]
+bg_color = Color(0.11858145, 0.11858136, 0.11858136, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_iosw2"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_384fj"]
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g6o46"]
+bg_color = Color(0.11858138, 0.11858138, 0.11858138, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pjr4w"]
+
+[node name="Control" type="Control" unique_id=1147098743]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_iosw2")
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=588351546]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_lwxdm")
+
+[node name="Panel" type="Panel" parent="." unique_id=3418761]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Label" type="Label" parent="Panel" unique_id=309483279]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -172.0
+offset_top = 92.0
+offset_right = 172.0
+offset_bottom = 175.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 60
+text = "GAME OVER"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1478788782]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -223.5
+offset_top = -59.0
+offset_right = 223.5
+offset_bottom = 59.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 20
+
+[node name="Button2" type="Button" parent="VBoxContainer" unique_id=894210514]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(0.95, 0.95, 0.95, 1)
+theme_override_font_sizes/font_size = 40
+theme_override_styles/normal = SubResource("StyleBoxFlat_hlod6")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_qgjh7")
+theme_override_styles/hover = SubResource("StyleBoxFlat_iosw2")
+text = "RETRY"
+
+[node name="Button" type="Button" parent="VBoxContainer" unique_id=1508099974]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(0.95, 0.95, 0.95, 1)
+theme_override_font_sizes/font_size = 40
+theme_override_styles/normal = SubResource("StyleBoxFlat_384fj")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_g6o46")
+theme_override_styles/hover = SubResource("StyleBoxFlat_pjr4w")
+text = "MAIN MENU"
+
+[connection signal="pressed" from="VBoxContainer/Button2" to="." method="_on_retry_pressed"]
+[connection signal="pressed" from="VBoxContainer/Button" to="." method="_on_main_menu_pressed"]
