@@ -9,7 +9,7 @@ var boss: Area2D
 var hp := 3
 var last_gravity := 1
 var hud: Label
-var pause_label: Label
+var pause_panel: Control
 var finished := false
 var dying := false
 var world_width := 5200
@@ -37,6 +37,9 @@ func block(pos: Vector2, size: Vector2, tint: Color):
 	body.position = pos
 	rectangle(body,size,tint)
 	add_child(body)
+	var edge := Color("#9abf82") if level == 0 else Color("#d6a16b")
+	decor_rect(pos-size/2,Vector2(size.x,5),edge,2)
+	decor_rect(pos+Vector2(-size.x/2,size.y/2-5),Vector2(size.x,5),edge.darkened(0.25),2)
 
 func zone(pos: Vector2, size: Vector2, tint: Color) -> Area2D:
 	var area := Area2D.new()
@@ -50,6 +53,8 @@ func build_level():
 		remove_child(child)
 		child.queue_free()
 	enemies.clear()
+	attack_wait = 0.0
+	finished = false
 	hp = 5 if level == 0 else 8
 	dying = false
 	world_width = 5200 if level == 0 else 2400
@@ -61,7 +66,7 @@ func build_level():
 	block(Vector2(gap_start/2.0,850),Vector2(gap_start,60),tint)
 	block(Vector2((gap_end+world_width)/2.0,850),Vector2(world_width-gap_end,60),tint)
 	for i in range(3 if level == 0 else 4):
-		var top := float(745-i%2*100)
+		var top := float(755-i%2*65)
 		var width := 115.0 if level == 0 else 85.0
 		var x := gap_start+95+i*165
 		block(Vector2(x,(top+900)/2),Vector2(width,900-top),tint)
@@ -87,7 +92,7 @@ func build_level():
 		var x := 420+i*490
 		if x > gap_start-240 and x < gap_end+240: continue
 		if x > world_width-900: continue
-		var height := float(90+i%3*55)
+		var height := float(70+i%3*40)
 		block(Vector2(x,820-height/2),Vector2(210,height),tint)
 		block(Vector2(x,820-height),Vector2(230,18),tint.lightened(0.22))
 		var roof_height := float(90+i%2*65)
@@ -138,11 +143,7 @@ func build_level():
 	hud = Label.new()
 	hud.position = Vector2(16,12)
 	layer.add_child(hud)
-	pause_label = Label.new()
-	pause_label.position = Vector2(200,180)
-	pause_label.text = "PAUSED — Esc to resume"
-	pause_label.hide()
-	layer.add_child(pause_label)
+	build_pause_menu(layer)
 	last_gravity = player.gravity_direction
 
 func respawn():
@@ -164,8 +165,7 @@ func respawn():
 func _input(event):
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_ESCAPE:
-			get_tree().paused = not get_tree().paused
-			pause_label.visible = get_tree().paused
+			set_paused(not get_tree().paused)
 		elif event.keycode == KEY_R and not get_tree().paused:
 			respawn()
 
@@ -190,7 +190,7 @@ func _process(delta):
 	if Input.is_physical_key_pressed(KEY_X) and attack_wait == 0:
 		fire_magic()
 	last_gravity = player.gravity_direction
-	hud.text = "A / D: Move | W / Space: Jump | E: Gravity | X: Attack | R: Respawn | Esc: Pause"
+	hud.text = "A / D: Move | Space: Jump | E: Gravity | X: Attack | R: Respawn | Esc: Pause"
 	if finished: hud.text = "YOU WIN! Deaths: %d" % deaths
 
 func add_slime(area: Area2D, variant: int, large: bool = false):
@@ -290,3 +290,52 @@ func fire_magic():
 					enemies.remove_at(i)
 					target.queue_free()
 				break
+
+func set_paused(value: bool):
+	get_tree().paused = value
+	pause_panel.visible = value
+
+func build_pause_menu(layer: CanvasLayer):
+	var options := Button.new()
+	options.text = "OPTIONS"
+	options.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	options.offset_left = -130
+	options.offset_right = -16
+	options.offset_top = 42
+	options.offset_bottom = 80
+	layer.add_child(options)
+	options.pressed.connect(func(): set_paused(true))
+	var overlay := ColorRect.new()
+	overlay.color = Color(0.035,0.06,0.055,0.94)
+	layer.add_child(overlay)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pause_panel = overlay
+	var center := CenterContainer.new()
+	overlay.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var stack := VBoxContainer.new()
+	stack.custom_minimum_size = Vector2(300,0)
+	stack.add_theme_constant_override("separation",14)
+	center.add_child(stack)
+	var heading := Label.new()
+	heading.text = "CHAOS JOURNEY 2\nPAUSED"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size",30)
+	heading.add_theme_color_override("font_color",Color("#b9e28b"))
+	stack.add_child(heading)
+	for title in ["Resume","Restart Level","Main Menu"]:
+		var b := Button.new()
+		b.text = title
+		b.custom_minimum_size = Vector2(300,52)
+		b.add_theme_font_size_override("font_size",22)
+		stack.add_child(b)
+		match title:
+			"Resume": b.pressed.connect(func(): set_paused(false))
+			"Restart Level": b.pressed.connect(func():
+				set_paused(false)
+				deaths = 0
+				call_deferred("build_level"))
+			"Main Menu": b.pressed.connect(func():
+				set_paused(false)
+				get_tree().call_deferred("change_scene_to_file","res://v2_menu.tscn"))
+	overlay.hide()
