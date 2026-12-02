@@ -16,6 +16,8 @@ var pause_panel: Control
 var finished := false
 var coins := 0
 var intro_active := false
+var secret_layout: Node2D
+var in_secret := false
 var coin_sign: Label
 var exit_portal: Area2D
 var victory_panel: Control
@@ -64,6 +66,7 @@ func build_level():
 		child.queue_free()
 	enemies.clear()
 	coins = 0
+	in_secret = false
 	player_started = false
 	attack_wait = 0.0
 	finished = false
@@ -73,6 +76,7 @@ func build_level():
 	checkpoint = Vector2(120,420)
 	var layout: Node2D = (preload("res://forest_world_editable.tscn") if level == 0 else preload("res://ice_world_editable.tscn")).instantiate()
 	add_child(layout)
+	secret_layout = layout
 	var ceiling_hazard: Area2D = layout.get_node("Hazards/CeilingHazard")
 	ceiling_hazard.body_entered.connect(func(body):
 		if body == player: respawn())
@@ -161,6 +165,7 @@ func build_level():
 
 func respawn():
 	if dying or finished: return
+	if in_secret: leave_secret()
 	dying = true
 	player_started = false
 	spawn_position = checkpoint
@@ -191,13 +196,21 @@ func respawn():
 func _input(event):
 	if finished or intro_active: return
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_ESCAPE and not dying:
+		if event.keycode == KEY_F and not dying and not get_tree().paused and level == 0:
+			if in_secret:
+				if player.position.distance_to(secret_layout.get_node("SecretRoom/Return").global_position) < 100: leave_secret()
+			elif player.position.distance_to(secret_layout.get_node("HiddenPassage").position) < 85:
+				enter_secret()
+		elif event.keycode == KEY_ESCAPE and not dying:
 			set_paused(not get_tree().paused)
 		elif event.keycode == KEY_R and not get_tree().paused:
 			respawn()
 
 func _process(delta):
 	if get_tree().paused or dying or finished or intro_active or not is_instance_valid(player): return
+	if in_secret:
+		if player.position.y > 1300 or player.position.y < 850: leave_secret()
+		return
 	coin_sign.text = "coins : %d/6" % coins
 	if coins == 6 and hp == 0 and exit_portal.overlaps_body(player):
 		finished = true
@@ -474,3 +487,29 @@ func show_intro(layer: CanvasLayer):
 	intro_active = false
 	player.set_physics_process(true)
 	player.set_process_unhandled_input(true)
+
+func enter_secret():
+	in_secret = true
+	player.gravity_direction = 1
+	player.up_direction = Vector2.UP
+	player.gravity_locked = true
+	player.velocity = Vector2.ZERO
+	player.position = secret_layout.get_node("SecretRoom/Entrance").global_position
+	var camera: Camera2D = player.get_node("Camera2D")
+	camera.limit_top = 870
+	camera.limit_bottom = 1270
+	camera.limit_left = 2760
+	camera.limit_right = 3640
+	camera.reset_smoothing()
+
+func leave_secret():
+	in_secret = false
+	player.gravity_locked = false
+	player.velocity = Vector2.ZERO
+	player.position = secret_layout.get_node("HiddenPassage").position + Vector2(90,0)
+	var camera: Camera2D = player.get_node("Camera2D")
+	camera.limit_top = 0
+	camera.limit_bottom = 900
+	camera.limit_left = 0
+	camera.limit_right = world_width
+	camera.reset_smoothing()
