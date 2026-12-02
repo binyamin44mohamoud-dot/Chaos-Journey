@@ -75,7 +75,7 @@ func build_level():
 		var width := 90.0 if level == 0 else 75.0
 		var x := gap_start + float(gap_end-gap_start)*(i+1)/(3.0 if level == 0 else 4.0)
 		block(Vector2(x,(top+900)/2),Vector2(width,900-top),tint)
-		block(Vector2(x,top),Vector2(width+12,16),tint.lightened(0.2))
+		decor_rect(Vector2(x-width/2,top),Vector2(width,8),tint.lightened(0.2),2)
 	# Visible ceiling hazard prevents bypassing the parkour using reversed gravity.
 	var ceiling_hazard := zone(Vector2((gap_start+gap_end)/2.0,165),Vector2(gap_end-gap_start+100,210),Color(0.75,0.15,0.19,0.24))
 	ceiling_hazard.body_entered.connect(func(body):
@@ -106,10 +106,10 @@ func build_level():
 		if x > world_width-900: continue
 		var height := float(70+i%3*30)
 		block(Vector2(x,820-height/2),Vector2(210,height),tint)
-		block(Vector2(x,820-height),Vector2(230,18),tint.lightened(0.22))
+		decor_rect(Vector2(x-105,820-height),Vector2(210,8),tint.lightened(0.22),2)
 		var roof_height := float(90+i%2*65)
 		block(Vector2(x+120,60+roof_height/2),Vector2(250,roof_height),tint)
-		block(Vector2(x+120,60+roof_height),Vector2(270,16),tint.lightened(0.22))
+		decor_rect(Vector2(x-5,60+roof_height-8),Vector2(250,8),tint.lightened(0.22),2)
 		for j in range(3):
 			decor_rect(Vector2(x-80+j*65,825-height),Vector2(32,9),Color("#b8e879") if level == 0 else Color("#b7e8ff"),1)
 	# A floor-to-midair barrier exceeds normal jump height; the ceiling route is open.
@@ -160,9 +160,10 @@ func build_level():
 	layer.add_child(hud)
 	death_counter = Label.new()
 	death_counter.position = Vector2(16,38)
-	death_counter.add_theme_font_size_override("font_size",18)
-	death_counter.add_theme_color_override("font_outline_color",Color("#263026"))
-	death_counter.add_theme_constant_override("outline_size",5)
+	death_counter.add_theme_font_size_override("font_size",44)
+	death_counter.add_theme_color_override("font_color",Color("#ff3838"))
+	death_counter.add_theme_color_override("font_outline_color",Color.BLACK)
+	death_counter.add_theme_constant_override("outline_size",12)
 	death_counter.text = "Deaths: %d / 5" % deaths
 	layer.add_child(death_counter)
 	death_overlay = ColorRect.new()
@@ -187,7 +188,7 @@ func respawn():
 	spawn_position = checkpoint
 	deaths += 1
 	death_counter.text = "Deaths: %d / 5" % deaths
-	if deaths >= 4: death_counter.add_theme_color_override("font_color",Color("#ff7777"))
+	if deaths >= 4: death_counter.add_theme_color_override("font_color",Color("#ffcc00"))
 	death_overlay.show()
 	player.set_physics_process(false)
 	player.set_process_unhandled_input(false)
