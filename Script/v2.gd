@@ -390,7 +390,7 @@ func build_pause_menu(layer: CanvasLayer):
 	stack.add_theme_constant_override("separation",14)
 	center.add_child(stack)
 	var heading := Label.new()
-	heading.text = "CHAOS JOURNEY 2\nPAUSED"
+	heading.text = "CHAOS JOURNEY\nPAUSED"
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	heading.add_theme_font_size_override("font_size",30)
 	heading.add_theme_color_override("font_color",Color("#b9e28b"))
