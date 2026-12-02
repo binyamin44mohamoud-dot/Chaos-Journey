@@ -78,11 +78,11 @@ func build_level():
 		block(Vector2(x,(top+900)/2),Vector2(width,900-top),tint)
 		decor_rect(Vector2(x-width/2,top),Vector2(width,8),tint.lightened(0.2),2)
 	# Visible ceiling hazard prevents bypassing the parkour using reversed gravity.
-	var ceiling_hazard := zone(Vector2((gap_start+gap_end)/2.0,165),Vector2(gap_end-gap_start+100,210),Color(0.75,0.15,0.19,0.24))
+	var ceiling_hazard := zone(Vector2((gap_start+gap_end)/2.0,165),Vector2(gap_end-gap_start+100,210),Color(0,0,0,0))
 	ceiling_hazard.body_entered.connect(func(body):
 		if body == player: respawn())
 	for x in range(gap_start-50,gap_end+50,40):
-		landscape_poly(PackedVector2Array([Vector2(x,60),Vector2(x+40,60),Vector2(x+20,105)]),Color("#b84646"),3)
+		landscape_poly(PackedVector2Array([Vector2(x,60),Vector2(x+40,60),Vector2(x+20,105)]),Color("#65452e") if level == 0 else Color("#52677d"),3)
 	var pit := zone(Vector2((gap_start+gap_end)/2.0,890),Vector2(gap_end-gap_start,40),Color("#476c38") if level == 0 else Color("#80c7ed"))
 	pit.body_entered.connect(func(body):
 		if body == player: respawn())
