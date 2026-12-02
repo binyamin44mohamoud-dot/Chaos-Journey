@@ -197,10 +197,10 @@ func _input(event):
 	if finished or intro_active: return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_F and not dying and not get_tree().paused and level == 0:
-		if in_secret:
-			if player.position.distance_to(secret_layout.get_node("SecretRoom/Return").global_position) < 100: leave_secret()
-		elif player.position.distance_to(secret_layout.get_node("HiddenPassage").position) < 85:
-			enter_secret()
+			if in_secret:
+				if player.position.distance_to(secret_layout.get_node("SecretRoom/Return").global_position) < 100: leave_secret()
+			elif player.position.distance_to(secret_layout.get_node("HiddenPassage").position) < 85:
+				enter_secret()
 		elif event.keycode == KEY_ESCAPE and not dying:
 			set_paused(not get_tree().paused)
 		elif event.keycode == KEY_R and not get_tree().paused:
