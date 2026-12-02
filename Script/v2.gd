@@ -29,6 +29,7 @@ func rectangle(parent: Node2D, size: Vector2, tint: Color):
 	var h := size / 2
 	visual.polygon = PackedVector2Array([-h, Vector2(h.x,-h.y),h,Vector2(-h.x,h.y)])
 	visual.color = tint
+	visual.name = "Polygon2D"
 	parent.add_child(visual)
 
 func block(pos: Vector2, size: Vector2, tint: Color):
@@ -77,7 +78,8 @@ func build_level():
 			warning.text = "SURPRISE! Jump!"
 			await get_tree().create_timer(0.8,false).timeout
 			if is_instance_valid(surprise):
-				surprise.get_node("Polygon2D").color = Color("#d94d55")
+				for child in surprise.get_children():
+					if child is Polygon2D: child.color = Color("#d94d55")
 				if surprise.overlaps_body(player): respawn()
 				await get_tree().create_timer(1.0,false).timeout
 				if is_instance_valid(surprise): surprise.queue_free())
@@ -192,7 +194,8 @@ func _process(delta):
 
 func add_slime(area: Area2D, variant: int, large: bool = false):
 	var path := "res://chaos-journey-/Asset/brackeys_platformer_assets/sprites/slime_green.png" if variant%2 == 0 else "res://chaos-journey-/Asset/brackeys_platformer_assets/sprites/slime_purple.png"
-	var texture: Texture2D = load(path)
+	var texture: Texture2D = null
+	if ResourceLoader.exists(path): texture = load(path)
 	var frames := SpriteFrames.new()
 	frames.set_animation_speed("default",8)
 	for i in range(4):
@@ -204,8 +207,11 @@ func add_slime(area: Area2D, variant: int, large: bool = false):
 	sprite.sprite_frames = frames
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	sprite.scale = Vector2.ONE * (7 if large else 3)
+	sprite.name = "AnimatedSprite2D"
 	area.add_child(sprite)
-	area.get_node("Polygon2D").hide()
+	if texture != null:
+		for child in area.get_children():
+			if child is Polygon2D: child.hide()
 	sprite.play("default")
 
 func add_sign(pos: Vector2, message: String) -> Label:
