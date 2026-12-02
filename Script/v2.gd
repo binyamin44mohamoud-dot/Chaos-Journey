@@ -54,12 +54,39 @@ func build_level():
 	world_width = 5200 if level == 0 else 2400
 	checkpoint = Vector2(120,420)
 	var tint := Color("#47785b") if level == 0 else Color("#71518f")
-	block(Vector2(world_width/2.0,850),Vector2(world_width,60),tint)
+	var gap_start := 1850 if level == 0 else 650
+	var gap_end := gap_start + 520
+	block(Vector2(gap_start/2.0,850),Vector2(gap_start,60),tint)
+	block(Vector2((gap_end+world_width)/2.0,850),Vector2(world_width-gap_end,60),tint)
+	for i in range(3):
+		block(Vector2(gap_start+95+i*165,760-i%2*85),Vector2(115,28),tint.lightened(0.15))
+	var pit := zone(Vector2(gap_start+260,890),Vector2(520,40),Color("#c94c58"))
+	pit.body_entered.connect(func(body):
+		if body == player: respawn())
+	add_sign(Vector2(gap_start-220,625),"PARKOUR: W / Space to jump\nCross the stepping stones or flip gravity.")
+	add_sign(Vector2(70,510),"A / D or arrows: move\nW / Space: jump\nS / G: reverse gravity")
+	add_sign(Vector2(520,120),"Blue zones flip gravity automatically.")
+	add_sign(Vector2(world_width-840,490),"BOSS AHEAD\nX: attack nearby | Gravity locked")
+	add_sign(Vector2(world_width-380,120),"Defeat the boss to unlock the exit.")
+	add_sign(Vector2(gap_end+100,620),"Watch your step...")
+	var surprise := zone(Vector2(gap_end+280,795),Vector2(100,45),Color(0.8,0.55,0.2,0.35))
+	var warning := add_sign(Vector2(gap_end+180,690),"Totally normal floor.")
+	surprise.body_entered.connect(func(body):
+		if body == player and not surprise.has_meta("used"):
+			surprise.set_meta("used",true)
+			warning.text = "SURPRISE! Jump!"
+			await get_tree().create_timer(0.8,false).timeout
+			if is_instance_valid(surprise):
+				surprise.get_node("Polygon2D").color = Color("#d94d55")
+				if surprise.overlaps_body(player): respawn()
+				await get_tree().create_timer(1.0,false).timeout
+				if is_instance_valid(surprise): surprise.queue_free())
 	block(Vector2(world_width/2.0,40),Vector2(world_width,40),tint)
 	block(Vector2(0,450),Vector2(40,900),tint)
 	block(Vector2(world_width,450),Vector2(40,900),tint)
 	for i in range(12 if level == 0 else 5):
 		var x := 350+i*340
+		if x > gap_start-100 and x < gap_end+100: continue
 		block(Vector2(x,570 if i%2==0 else 420),Vector2(220,36),tint)
 		block(Vector2(x+100,230 if i%2==0 else 300),Vector2(160,32),tint)
 	checkpoint = Vector2(120,720)
@@ -137,6 +164,9 @@ func _input(event):
 
 func _process(delta):
 	if get_tree().paused or not is_instance_valid(player): return
+	if player.position.y > 940 or player.position.y < -120:
+		respawn()
+		return
 	var t := Time.get_ticks_msec()/1000.0
 	for data in enemies:
 		var e: Area2D = data.node
@@ -157,7 +187,7 @@ func _process(delta):
 				boss.hide()
 				boss.set_deferred("monitoring",false)
 	last_gravity = player.gravity_direction
-	hud.text = "%s | Deaths: %d/5 | Gravity: %s | Boss HP: %d\nArrows: move | Space: jump | G: gravity | R: restart | Esc: pause\nX: attack near boss | Gravity locked in boss arena." % ["Gravity Dungeon" if level==0 else "Chaos Castle",deaths,"DOWN" if last_gravity==1 else "UP",hp]
+	hud.text = "%s | Deaths: %d/5 | Gravity: %s | Boss HP: %d\nA/D or arrows: move | W/Space: jump | S/G: gravity | R: restart | Esc: pause\nX: attack near boss | Gravity locked in boss arena." % ["Gravity Dungeon" if level==0 else "Chaos Castle",deaths,"DOWN" if last_gravity==1 else "UP",hp]
 	if finished: hud.text = "YOU WIN! Deaths: %d" % deaths
 
 func add_slime(area: Area2D, variant: int, large: bool = false):
@@ -177,3 +207,16 @@ func add_slime(area: Area2D, variant: int, large: bool = false):
 	area.add_child(sprite)
 	area.get_node("Polygon2D").hide()
 	sprite.play("default")
+
+func add_sign(pos: Vector2, message: String) -> Label:
+	var sign := Label.new()
+	sign.position = pos
+	sign.text = message
+	sign.add_theme_font_size_override("font_size",22)
+	sign.add_theme_color_override("font_color",Color.WHITE)
+	sign.add_theme_color_override("font_outline_color",Color("#17202c"))
+	sign.add_theme_constant_override("outline_size",6)
+	sign.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sign.z_index = 5
+	add_child(sign)
+	return sign
