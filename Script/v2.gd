@@ -61,12 +61,16 @@ func build_level():
 	block(Vector2(gap_start/2.0,850),Vector2(gap_start,60),tint)
 	block(Vector2((gap_end+world_width)/2.0,850),Vector2(world_width-gap_end,60),tint)
 	for i in range(3 if level == 0 else 4):
-		block(Vector2(gap_start+95+i*165,760-i%2*110),Vector2(115 if level == 0 else 85,28),tint.lightened(0.15))
+		var top := float(745-i%2*100)
+		var width := 115.0 if level == 0 else 85.0
+		var x := gap_start+95+i*165
+		block(Vector2(x,(top+900)/2),Vector2(width,900-top),tint)
+		block(Vector2(x,top),Vector2(width+12,16),tint.lightened(0.2))
 	var pit := zone(Vector2((gap_start+gap_end)/2.0,890),Vector2(gap_end-gap_start,40),Color("#c94c58"))
 	pit.body_entered.connect(func(body):
 		if body == player: respawn())
-	add_sign(Vector2(gap_start-220,625),"PARKOUR: W / Space to jump\nCross the stepping stones or flip gravity.")
-	add_sign(Vector2(70,510),"A / D or arrows: move\nW / Space: jump\nS / G: reverse gravity on a surface")
+	add_sign(Vector2(gap_start-220,625),"PARKOUR: W / Space to jump\nCross the raised pillars or use E to flip gravity.")
+	add_sign(Vector2(70,510),"A / D or arrows: move\nW / Space: jump\nE: reverse gravity on a surface")
 	add_sign(Vector2(520,120),"Blue zones flip gravity when touching a surface.")
 	add_sign(Vector2(world_width-840,490),"BOSS AHEAD\nX: ranged auto-target attack | Gravity locked")
 	add_sign(Vector2(world_width-380,120),"Defeat the boss to unlock the exit.")
@@ -87,11 +91,18 @@ func build_level():
 	block(Vector2(world_width/2.0,40),Vector2(world_width,40),tint)
 	block(Vector2(0,450),Vector2(40,900),tint)
 	block(Vector2(world_width,450),Vector2(40,900),tint)
-	for i in range(12 if level == 0 else 5):
-		var x := 350+i*340
-		if x > gap_start-100 and x < gap_end+100: continue
-		block(Vector2(x,570 if i%2==0 else 420),Vector2(300 if level == 0 else 180,36),tint)
-		block(Vector2(x+100,230 if i%2==0 else 300),Vector2(280 if level == 0 else 140,32),tint)
+	for i in range(8 if level == 0 else 3):
+		var x := 420+i*490
+		if x > gap_start-240 and x < gap_end+240: continue
+		if x > world_width-900: continue
+		var height := float(90+i%3*55)
+		block(Vector2(x,820-height/2),Vector2(210,height),tint)
+		block(Vector2(x,820-height),Vector2(230,18),tint.lightened(0.22))
+		var roof_height := float(90+i%2*65)
+		block(Vector2(x+120,60+roof_height/2),Vector2(250,roof_height),tint)
+		block(Vector2(x+120,60+roof_height),Vector2(270,16),tint.lightened(0.22))
+		for j in range(3):
+			decor_rect(Vector2(x-80+j*65,825-height),Vector2(32,9),Color("#9dcc58") if level == 0 else Color("#d58a45"),1)
 	checkpoint = Vector2(120,720)
 	player = preload("res://player.tscn").instantiate()
 	player.position = checkpoint
@@ -187,7 +198,7 @@ func _process(delta):
 	if Input.is_physical_key_pressed(KEY_X) and attack_wait == 0:
 		fire_magic()
 	last_gravity = player.gravity_direction
-	hud.text = "%s | Deaths: %d/5 | Gravity: %s | Boss HP: %d\nA/D or arrows: move | W/Space: jump | S/G: gravity | R: restart | Esc: pause\nX: ranged auto-target attack | Gravity locked in boss arena." % ["Gravity Dungeon" if level==0 else "Chaos Castle",deaths,"DOWN" if last_gravity==1 else "UP",hp]
+	hud.text = "%s | Deaths: %d/5 | Gravity: %s | Boss HP: %d\nA/D or arrows: move | W/Space: jump | E: gravity | R: restart | Esc: pause\nX: ranged auto-target attack | Gravity locked in boss arena." % ["Gravity Dungeon" if level==0 else "Chaos Castle",deaths,"DOWN" if last_gravity==1 else "UP",hp]
 	if finished: hud.text = "YOU WIN! Deaths: %d" % deaths
 
 func add_slime(area: Area2D, variant: int, large: bool = false):
