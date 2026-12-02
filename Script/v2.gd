@@ -37,7 +37,7 @@ func block(pos: Vector2, size: Vector2, tint: Color):
 	body.position = pos
 	rectangle(body,size,tint)
 	add_child(body)
-	var edge := Color("#9abf82") if level == 0 else Color("#d6a16b")
+	var edge := Color("#83c653") if level == 0 else Color("#e4f5ff")
 	decor_rect(pos-size/2,Vector2(size.x,5),edge,2)
 	decor_rect(pos+Vector2(-size.x/2,size.y/2-5),Vector2(size.x,5),edge.darkened(0.25),2)
 
@@ -59,8 +59,8 @@ func build_level():
 	dying = false
 	world_width = 5200 if level == 0 else 2400
 	checkpoint = Vector2(120,420)
-	var tint := Color("#263d32") if level == 0 else Color("#51463d")
-	decorate_industry()
+	var tint := Color("#65452e") if level == 0 else Color("#52677d")
+	decorate_landscape()
 	var gap_start := 1850 if level == 0 else 650
 	var gap_end := gap_start + (520 if level == 0 else 680)
 	block(Vector2(gap_start/2.0,850),Vector2(gap_start,60),tint)
@@ -71,7 +71,7 @@ func build_level():
 		var x := gap_start+95+i*165
 		block(Vector2(x,(top+900)/2),Vector2(width,900-top),tint)
 		block(Vector2(x,top),Vector2(width+12,16),tint.lightened(0.2))
-	var pit := zone(Vector2((gap_start+gap_end)/2.0,890),Vector2(gap_end-gap_start,40),Color("#c94c58"))
+	var pit := zone(Vector2((gap_start+gap_end)/2.0,890),Vector2(gap_end-gap_start,40),Color("#476c38") if level == 0 else Color("#80c7ed"))
 	pit.body_entered.connect(func(body):
 		if body == player: respawn())
 	var surprise := zone(Vector2(gap_end+280,795),Vector2(100,45),Color(0.8,0.55,0.2,0.35))
@@ -99,7 +99,7 @@ func build_level():
 		block(Vector2(x+120,60+roof_height/2),Vector2(250,roof_height),tint)
 		block(Vector2(x+120,60+roof_height),Vector2(270,16),tint.lightened(0.22))
 		for j in range(3):
-			decor_rect(Vector2(x-80+j*65,825-height),Vector2(32,9),Color("#9dcc58") if level == 0 else Color("#d58a45"),1)
+			decor_rect(Vector2(x-80+j*65,825-height),Vector2(32,9),Color("#b8e879") if level == 0 else Color("#b7e8ff"),1)
 	checkpoint = Vector2(120,720)
 	player = preload("res://player.tscn").instantiate()
 	player.position = checkpoint
@@ -237,21 +237,46 @@ func decor_rect(pos: Vector2, size: Vector2, tint: Color, depth: int = -5):
 	r.z_index = depth
 	add_child(r)
 
-func decorate_industry():
-	decor_rect(Vector2.ZERO,Vector2(world_width,900),Color("#344c3e") if level == 0 else Color("#302824"),-10)
-	for x in range(0,world_width,110):
-		decor_rect(Vector2(x,60),Vector2(3,760),Color("#42594a") if level == 0 else Color("#443832"))
-		if x%330 == 0:
-			decor_rect(Vector2(x+25,90),Vector2(70,650),Color("#253a30") if level == 0 else Color("#201d1b"))
-			decor_rect(Vector2(x+35,150),Vector2(48,12),Color("#9dcc58") if level == 0 else Color("#d58a45"))
-	for y in [180,380,650]:
-		decor_rect(Vector2(0,y),Vector2(world_width,8),Color("#20342a") if level == 0 else Color("#594437"))
-	if level == 0:
+func landscape_poly(points: PackedVector2Array, tint: Color, depth: int):
+	var poly := Polygon2D.new()
+	poly.polygon = points
+	poly.color = tint
+	poly.z_index = depth
+	add_child(poly)
+
+func decorate_landscape():
+	var forest := level == 0
+	decor_rect(Vector2.ZERO,Vector2(world_width,900),Color("#8dbb83") if forest else Color("#9ebbd5"),-20)
+	for i in range(12):
+		decor_rect(Vector2(0,i*75),Vector2(world_width,75),Color("#b7d6a0").lerp(Color("#416c55"),i/12.0) if forest else Color("#dcecf8").lerp(Color("#718fae"),i/12.0),-19)
+	for x in range(-500,world_width+700,440):
+		var peak := float(160+posmod(x,310))
+		landscape_poly(PackedVector2Array([Vector2(x,820),Vector2(x+300,peak),Vector2(x+680,820)]),Color("#648b68") if forest else Color("#718da9"),-17)
+		if not forest:
+			landscape_poly(PackedVector2Array([Vector2(x+300,peak),Vector2(x+180,peak+(820-peak)*0.4),Vector2(x+280,peak+(820-peak)*0.28),Vector2(x+350,peak+(820-peak)*0.38),Vector2(x+452,peak+(820-peak)*0.4)]),Color("#e4f1fa"),-16)
+	for x in range(70,world_width,175):
+		var h := float(240+posmod(x*7,220))
+		var base := Vector2(x,820)
+		decor_rect(base-Vector2(12,h),Vector2(24,h),Color("#594936") if forest else Color("#506477"),-12)
+		if forest:
+			for j in range(3):
+				var center := base-Vector2(0,h-j*55)
+				landscape_poly(PackedVector2Array([center+Vector2(-90,30),center+Vector2(-55,-55),center+Vector2(25,-75),center+Vector2(90,-20),center+Vector2(65,55),center+Vector2(-50,65)]),Color("#326748").lightened(j*0.06),-11)
+		else:
+			for j in range(3):
+				var y := 820-h+j*85
+				var w := 55+j*24
+				landscape_poly(PackedVector2Array([Vector2(x,y-60),Vector2(x-w,y+75),Vector2(x+w,y+75)]),Color("#35596b"),-11)
+				landscape_poly(PackedVector2Array([Vector2(x,y-60),Vector2(x-w*0.55,y+14),Vector2(x,y),Vector2(x+w*0.55,y+14)]),Color("#dcecf6"),-10)
+	for x in range(30,world_width,95):
+		var y := float(100+posmod(x*13,640))
+		decor_rect(Vector2(x,y),Vector2(4,4) if forest else Vector2(6,6),Color(0.9,1,0.65,0.65) if forest else Color(1,1,1,0.65),-7)
+	if forest:
 		for x in [900,2700,3900]:
-			block(Vector2(x,180),Vector2(36,260),Color("#192d25"))
-			block(Vector2(x,640),Vector2(36,220),Color("#192d25"))
+			block(Vector2(x,180),Vector2(36,260),Color("#634a36"))
+			block(Vector2(x,640),Vector2(36,220),Color("#634a36"))
 	else:
-		decor_rect(Vector2(0,860),Vector2(world_width,40),Color("#e65b24"),-1)
+		decor_rect(Vector2(0,860),Vector2(world_width,40),Color("#7bb6d5"),-1)
 
 func fire_magic():
 	var target: Area2D = null
