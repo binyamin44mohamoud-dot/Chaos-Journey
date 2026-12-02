@@ -14,6 +14,10 @@ var death_overlay: ColorRect
 var death_message: Label
 var pause_panel: Control
 var finished := false
+var coins := 0
+var coin_sign: Label
+var exit_portal: Area2D
+var victory_panel: Control
 var dying := false
 var world_width := 5200
 var attack_wait := 0.0
@@ -58,6 +62,7 @@ func build_level():
 		remove_child(child)
 		child.queue_free()
 	enemies.clear()
+	coins = 0
 	player_started = false
 	attack_wait = 0.0
 	finished = false
@@ -154,13 +159,11 @@ func build_level():
 	add_slime(boss, level, true)
 	boss.body_entered.connect(func(body):
 		if body == player and hp > 0 and player_started: respawn())
-	var exit := zone(Vector2(world_width-70,450),Vector2(50,780),Color(0.4,0.9,0.4,0.5))
-	exit.body_entered.connect(func(body):
-		if body == player and hp == 0:
-			if level == 0:
-				level = 1
-				call_deferred("build_level")
-			else: finished = true)
+	var coin_positions: Array[Vector2] = [Vector2(220,770),Vector2(1120,110),Vector2(1700,770),Vector2(2077,705),Vector2(3200,770),Vector2(4200,770)] if level == 0 else [Vector2(150,770),Vector2(450,110),Vector2(550,770),Vector2(850,705),Vector2(1250,705),Vector2(1520,770)]
+	for pos in coin_positions:
+		spawn_coin(pos)
+	exit_portal = zone(Vector2(world_width-70,450),Vector2(50,780),Color(0.4,0.9,0.4,0.5))
+	coin_sign = add_sign(Vector2(world_width-320,350),"coins : 0/6")
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	hud = Label.new()
@@ -187,6 +190,7 @@ func build_level():
 	death_message.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	death_overlay.hide()
 	build_pause_menu(layer)
+	build_victory_menu(layer)
 	last_gravity = player.gravity_direction
 
 func respawn():
@@ -219,6 +223,7 @@ func respawn():
 	dying = false
 
 func _input(event):
+	if finished: return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_ESCAPE and not dying:
 			set_paused(not get_tree().paused)
@@ -226,7 +231,18 @@ func _input(event):
 			respawn()
 
 func _process(delta):
-	if get_tree().paused or dying or not is_instance_valid(player): return
+	if get_tree().paused or dying or finished or not is_instance_valid(player): return
+	coin_sign.text = "coins : %d/6" % coins
+	if coins == 6 and hp == 0 and exit_portal.overlaps_body(player):
+		finished = true
+		if level == 0:
+			level = 1
+			call_deferred("build_level")
+		else:
+			victory_panel.show()
+			player.set_physics_process(false)
+			player.set_process_unhandled_input(false)
+		return
 	if player.position.y > 940 or player.position.y < -120:
 		respawn()
 		return
@@ -383,7 +399,8 @@ func build_pause_menu(layer: CanvasLayer):
 	options.offset_top = 42
 	options.offset_bottom = 80
 	layer.add_child(options)
-	options.pressed.connect(func(): set_paused(true))
+	options.pressed.connect(func():
+		if not finished: set_paused(true))
 	var overlay := ColorRect.new()
 	overlay.color = Color(0.035,0.06,0.055,0.94)
 	layer.add_child(overlay)
@@ -417,4 +434,52 @@ func build_pause_menu(layer: CanvasLayer):
 			"Main Menu": b.pressed.connect(func():
 				set_paused(false)
 				get_tree().call_deferred("change_scene_to_file","res://v2_menu.tscn"))
+	overlay.hide()
+
+func spawn_coin(pos: Vector2):
+	var coin := zone(pos,Vector2(46,52),Color(0,0,0,0))
+	var disc := Polygon2D.new()
+	var points := PackedVector2Array()
+	for i in range(16):
+		points.append(Vector2(cos(TAU*i/16.0)*20,sin(TAU*i/16.0)*24))
+	disc.polygon = points
+	disc.color = Color("#e9aa21")
+	disc.z_index = 4
+	coin.add_child(disc)
+	var inner := Polygon2D.new()
+	inner.polygon = points
+	inner.scale = Vector2(0.65,0.75)
+	inner.color = Color("#ffe578")
+	inner.z_index = 5
+	coin.add_child(inner)
+	coin.body_entered.connect(func(body):
+		if body != player or dying or finished or coin.has_meta("collected"): return
+		coin.set_meta("collected",true)
+		coins += 1
+		coin.queue_free())
+
+func build_victory_menu(layer: CanvasLayer):
+	var overlay := ColorRect.new()
+	overlay.color = Color("#172a38")
+	layer.add_child(overlay)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	victory_panel = overlay
+	var center := CenterContainer.new()
+	overlay.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation",24)
+	center.add_child(stack)
+	var message := Label.new()
+	message.text = "You have managed to beat this game.\nStay tuned for further update\nand please vote our game ;-;"
+	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	message.add_theme_font_size_override("font_size",30)
+	stack.add_child(message)
+	var close := Button.new()
+	close.text = "Closed"
+	close.custom_minimum_size = Vector2(240,54)
+	close.pressed.connect(func():
+		get_tree().paused = false
+		get_tree().call_deferred("change_scene_to_file","res://v2_menu.tscn"))
+	stack.add_child(close)
 	overlay.hide()
