@@ -50,19 +50,19 @@ func build_level():
 		remove_child(child)
 		child.queue_free()
 	enemies.clear()
-	hp = 3 + level
+	hp = 5 if level == 0 else 8
 	dying = false
 	world_width = 5200 if level == 0 else 2400
 	checkpoint = Vector2(120,420)
 	var tint := Color("#263d32") if level == 0 else Color("#51463d")
 	decorate_industry()
 	var gap_start := 1850 if level == 0 else 650
-	var gap_end := gap_start + 520
+	var gap_end := gap_start + (520 if level == 0 else 680)
 	block(Vector2(gap_start/2.0,850),Vector2(gap_start,60),tint)
 	block(Vector2((gap_end+world_width)/2.0,850),Vector2(world_width-gap_end,60),tint)
-	for i in range(3):
-		block(Vector2(gap_start+95+i*165,760-i%2*85),Vector2(115,28),tint.lightened(0.15))
-	var pit := zone(Vector2(gap_start+260,890),Vector2(520,40),Color("#c94c58"))
+	for i in range(3 if level == 0 else 4):
+		block(Vector2(gap_start+95+i*165,760-i%2*110),Vector2(115 if level == 0 else 85,28),tint.lightened(0.15))
+	var pit := zone(Vector2((gap_start+gap_end)/2.0,890),Vector2(gap_end-gap_start,40),Color("#c94c58"))
 	pit.body_entered.connect(func(body):
 		if body == player: respawn())
 	add_sign(Vector2(gap_start-220,625),"PARKOUR: W / Space to jump\nCross the stepping stones or flip gravity.")
@@ -105,10 +105,10 @@ func build_level():
 	camera.limit_top = 0
 	camera.limit_bottom = 900
 	player.add_child(camera)
-	for i in range(7 if level == 0 else 3):
-		var e := zone(Vector2(430+i*430,770),Vector2(55,55),Color("#d86b65"))
+	for i in range(9 if level == 0 else 5):
+		var e := zone(Vector2(430+i*(430 if level == 0 else 310),770),Vector2(55,55),Color("#d86b65"))
 		add_slime(e, i)
-		enemies.append({"node":e,"origin":e.position.x,"phase":float(i)})
+		enemies.append({"node":e,"origin":e.position.x,"phase":float(i),"hp":1 if level == 0 and i < 4 else 2})
 		e.body_entered.connect(func(body):
 			if body == player: respawn())
 	var grav := zone(Vector2(700,295),Vector2(65,400),Color(0.3,0.6,1,0.25))
@@ -175,14 +175,14 @@ func _process(delta):
 	for data in enemies:
 		var e: Area2D = data.node
 		var target: float = data.origin + sin(t*1.6+data.phase)*100
-		if abs(player.position.x-e.position.x)<180:
+		if abs(player.position.x-e.position.x)<(220 if level == 0 else 320):
 			target = player.position.x
-		e.position.x = move_toward(e.position.x,target,120*delta)
+		e.position.x = move_toward(e.position.x,target,(125.0 + 85.0 * level + 70.0 * data.origin / world_width)*delta)
 		e.get_node("AnimatedSprite2D").flip_h = target < e.position.x
 	player.gravity_locked = hp > 0 and player.position.x > world_width-850
 	attack_wait = maxf(0.0,attack_wait-delta)
 	if hp > 0:
-		boss.position.x = world_width-380+sin(t*1.4)*120
+		boss.position.x = world_width-380+sin(t*(1.6+level*0.8))* (140+level*35)
 		boss.get_node("AnimatedSprite2D").flip_h = cos(t*1.4)<0
 	if Input.is_physical_key_pressed(KEY_X) and attack_wait == 0:
 		fire_magic()
@@ -263,7 +263,7 @@ func fire_magic():
 	if hp > 0 and player.position.distance_to(boss.position) < distance:
 		target = boss
 	if target == null: return
-	attack_wait = 0.45
+	attack_wait = 0.65
 	var orb := Polygon2D.new()
 	orb.polygon = PackedVector2Array([Vector2(-9,0),Vector2(0,-9),Vector2(9,0),Vector2(0,9)])
 	orb.color = Color("#b8ff77")
@@ -281,5 +281,9 @@ func fire_magic():
 			boss.set_deferred("monitoring",false)
 	else:
 		for i in range(enemies.size()-1,-1,-1):
-			if enemies[i].node == target: enemies.remove_at(i)
-		target.queue_free()
+			if enemies[i].node == target:
+				enemies[i].hp -= 1
+				if enemies[i].hp <= 0:
+					enemies.remove_at(i)
+					target.queue_free()
+				break
