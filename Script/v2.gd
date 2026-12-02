@@ -495,7 +495,8 @@ func enter_secret():
 	player.gravity_locked = true
 	player.velocity = Vector2.ZERO
 	player.position = secret_layout.get_node("SecretRoom/Entrance").global_position
-	var camera: Camera2D = player.get_node("Camera2D")
+	var camera: Camera2D = get_viewport().get_camera_2d()
+	if not is_instance_valid(camera): return
 	camera.limit_top = 870
 	camera.limit_bottom = 1270
 	camera.limit_left = 2760
@@ -507,7 +508,8 @@ func leave_secret():
 	player.gravity_locked = false
 	player.velocity = Vector2.ZERO
 	player.position = secret_layout.get_node("HiddenPassage").position + Vector2(90,0)
-	var camera: Camera2D = player.get_node("Camera2D")
+	var camera: Camera2D = get_viewport().get_camera_2d()
+	if not is_instance_valid(camera): return
 	camera.limit_top = 0
 	camera.limit_bottom = 900
 	camera.limit_left = 0
