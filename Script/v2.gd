@@ -54,7 +54,8 @@ func build_level():
 	dying = false
 	world_width = 5200 if level == 0 else 2400
 	checkpoint = Vector2(120,420)
-	var tint := Color("#47785b") if level == 0 else Color("#71518f")
+	var tint := Color("#263d32") if level == 0 else Color("#51463d")
+	decorate_industry()
 	var gap_start := 1850 if level == 0 else 650
 	var gap_end := gap_start + 520
 	block(Vector2(gap_start/2.0,850),Vector2(gap_start,60),tint)
@@ -65,9 +66,9 @@ func build_level():
 	pit.body_entered.connect(func(body):
 		if body == player: respawn())
 	add_sign(Vector2(gap_start-220,625),"PARKOUR: W / Space to jump\nCross the stepping stones or flip gravity.")
-	add_sign(Vector2(70,510),"A / D or arrows: move\nW / Space: jump\nS / G: reverse gravity")
-	add_sign(Vector2(520,120),"Blue zones flip gravity automatically.")
-	add_sign(Vector2(world_width-840,490),"BOSS AHEAD\nX: attack nearby | Gravity locked")
+	add_sign(Vector2(70,510),"A / D or arrows: move\nW / Space: jump\nS / G: reverse gravity on a surface")
+	add_sign(Vector2(520,120),"Blue zones flip gravity when touching a surface.")
+	add_sign(Vector2(world_width-840,490),"BOSS AHEAD\nX: ranged auto-target attack | Gravity locked")
 	add_sign(Vector2(world_width-380,120),"Defeat the boss to unlock the exit.")
 	add_sign(Vector2(gap_end+100,620),"Watch your step...")
 	var surprise := zone(Vector2(gap_end+280,795),Vector2(100,45),Color(0.8,0.55,0.2,0.35))
@@ -89,11 +90,12 @@ func build_level():
 	for i in range(12 if level == 0 else 5):
 		var x := 350+i*340
 		if x > gap_start-100 and x < gap_end+100: continue
-		block(Vector2(x,570 if i%2==0 else 420),Vector2(220,36),tint)
-		block(Vector2(x+100,230 if i%2==0 else 300),Vector2(160,32),tint)
+		block(Vector2(x,570 if i%2==0 else 420),Vector2(300 if level == 0 else 180,36),tint)
+		block(Vector2(x+100,230 if i%2==0 else 300),Vector2(280 if level == 0 else 140,32),tint)
 	checkpoint = Vector2(120,720)
 	player = preload("res://player.tscn").instantiate()
 	player.position = checkpoint
+	player.scale = Vector2.ONE * 0.48
 	player.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(player)
 	var camera := Camera2D.new()
@@ -182,14 +184,10 @@ func _process(delta):
 	if hp > 0:
 		boss.position.x = world_width-380+sin(t*1.4)*120
 		boss.get_node("AnimatedSprite2D").flip_h = cos(t*1.4)<0
-		if Input.is_physical_key_pressed(KEY_X) and attack_wait == 0 and player.position.distance_to(boss.position)<220:
-			attack_wait = 0.6
-			hp -= 1
-			if hp == 0:
-				boss.hide()
-				boss.set_deferred("monitoring",false)
+	if Input.is_physical_key_pressed(KEY_X) and attack_wait == 0:
+		fire_magic()
 	last_gravity = player.gravity_direction
-	hud.text = "%s | Deaths: %d/5 | Gravity: %s | Boss HP: %d\nA/D or arrows: move | W/Space: jump | S/G: gravity | R: restart | Esc: pause\nX: attack near boss | Gravity locked in boss arena." % ["Gravity Dungeon" if level==0 else "Chaos Castle",deaths,"DOWN" if last_gravity==1 else "UP",hp]
+	hud.text = "%s | Deaths: %d/5 | Gravity: %s | Boss HP: %d\nA/D or arrows: move | W/Space: jump | S/G: gravity | R: restart | Esc: pause\nX: ranged auto-target attack | Gravity locked in boss arena." % ["Gravity Dungeon" if level==0 else "Chaos Castle",deaths,"DOWN" if last_gravity==1 else "UP",hp]
 	if finished: hud.text = "YOU WIN! Deaths: %d" % deaths
 
 func add_slime(area: Area2D, variant: int, large: bool = false):
@@ -226,3 +224,62 @@ func add_sign(pos: Vector2, message: String) -> Label:
 	sign.z_index = 5
 	add_child(sign)
 	return sign
+
+func decor_rect(pos: Vector2, size: Vector2, tint: Color, depth: int = -5):
+	var r := ColorRect.new()
+	r.position = pos
+	r.size = size
+	r.color = tint
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.z_index = depth
+	add_child(r)
+
+func decorate_industry():
+	decor_rect(Vector2.ZERO,Vector2(world_width,900),Color("#344c3e") if level == 0 else Color("#302824"),-10)
+	for x in range(0,world_width,110):
+		decor_rect(Vector2(x,60),Vector2(3,760),Color("#42594a") if level == 0 else Color("#443832"))
+		if x%330 == 0:
+			decor_rect(Vector2(x+25,90),Vector2(70,650),Color("#253a30") if level == 0 else Color("#201d1b"))
+			decor_rect(Vector2(x+35,150),Vector2(48,12),Color("#9dcc58") if level == 0 else Color("#d58a45"))
+	for y in [180,380,650]:
+		decor_rect(Vector2(0,y),Vector2(world_width,8),Color("#20342a") if level == 0 else Color("#594437"))
+	if level == 0:
+		for x in [900,2700,3900]:
+			block(Vector2(x,180),Vector2(36,260),Color("#192d25"))
+			block(Vector2(x,640),Vector2(36,220),Color("#192d25"))
+	else:
+		decor_rect(Vector2(0,860),Vector2(world_width,40),Color("#e65b24"),-1)
+
+func fire_magic():
+	var target: Area2D = null
+	var distance := 650.0
+	for data in enemies:
+		var e: Area2D = data.node
+		if not is_instance_valid(e) or e.is_queued_for_deletion(): continue
+		var d: float = player.position.distance_to(e.position)
+		if d < distance:
+			distance = d
+			target = e
+	if hp > 0 and player.position.distance_to(boss.position) < distance:
+		target = boss
+	if target == null: return
+	attack_wait = 0.45
+	var orb := Polygon2D.new()
+	orb.polygon = PackedVector2Array([Vector2(-9,0),Vector2(0,-9),Vector2(9,0),Vector2(0,9)])
+	orb.color = Color("#b8ff77")
+	orb.position = player.position
+	add_child(orb)
+	var tween := create_tween()
+	tween.tween_property(orb,"position",target.position,0.22)
+	await tween.finished
+	if is_instance_valid(orb): orb.queue_free()
+	if not is_instance_valid(target) or target.is_queued_for_deletion(): return
+	if target == boss:
+		hp = maxi(0,hp-1)
+		if hp == 0:
+			boss.hide()
+			boss.set_deferred("monitoring",false)
+	else:
+		for i in range(enemies.size()-1,-1,-1):
+			if enemies[i].node == target: enemies.remove_at(i)
+		target.queue_free()
