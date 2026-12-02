@@ -62,13 +62,13 @@ func build_level():
 	var tint := Color("#65452e") if level == 0 else Color("#52677d")
 	decorate_landscape()
 	var gap_start := 1850 if level == 0 else 650
-	var gap_end := gap_start + (520 if level == 0 else 680)
+	var gap_end := gap_start + (680 if level == 0 else 800)
 	block(Vector2(gap_start/2.0,850),Vector2(gap_start,60),tint)
 	block(Vector2((gap_end+world_width)/2.0,850),Vector2(world_width-gap_end,60),tint)
-	for i in range(3 if level == 0 else 4):
+	for i in range(2 if level == 0 else 3):
 		var top := float(755-i%2*65)
-		var width := 115.0 if level == 0 else 85.0
-		var x := gap_start+95+i*165
+		var width := 90.0 if level == 0 else 75.0
+		var x := gap_start+170+i*230
 		block(Vector2(x,(top+900)/2),Vector2(width,900-top),tint)
 		block(Vector2(x,top),Vector2(width+12,16),tint.lightened(0.2))
 	var pit := zone(Vector2((gap_start+gap_end)/2.0,890),Vector2(gap_end-gap_start,40),Color("#476c38") if level == 0 else Color("#80c7ed"))
@@ -91,6 +91,7 @@ func build_level():
 	for i in range(8 if level == 0 else 3):
 		var x := 420+i*490
 		if x > gap_start-240 and x < gap_end+240: continue
+		if abs(x-(gap_start-360)) < 350: continue
 		if x > world_width-900: continue
 		var height := float(70+i%3*40)
 		block(Vector2(x,820-height/2),Vector2(210,height),tint)
@@ -100,6 +101,10 @@ func build_level():
 		block(Vector2(x+120,60+roof_height),Vector2(270,16),tint.lightened(0.22))
 		for j in range(3):
 			decor_rect(Vector2(x-80+j*65,825-height),Vector2(32,9),Color("#b8e879") if level == 0 else Color("#b7e8ff"),1)
+	# A floor-to-midair barrier exceeds normal jump height; the ceiling route is open.
+	var barrier_x := float(gap_start-360)
+	block(Vector2(barrier_x,570),Vector2(100,500),tint)
+	decor_rect(Vector2(barrier_x-35,345),Vector2(70,12),Color("#83c653") if level == 0 else Color("#e4f5ff"),3)
 	checkpoint = Vector2(120,720)
 	player = preload("res://player.tscn").instantiate()
 	player.position = checkpoint
