@@ -1459,10 +1459,13 @@ color = Color(1,0.68,0.15,1)
 z_index = 2
 
 [node name="Message" type="Label" parent="SecretRoom"]
-offset_left = -205.0
+offset_left = -300.0
+offset_right = 300.0
 offset_top = -90.0
-text = "YOU FOUND THE SECRET ROOM!\nPress F near the glowing doorway to return."
-theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.85,0.22,0.18,1)
+text = "HE RAN OUT OF LIVES...\nSKILL ISSUE XD"
+theme_override_font_sizes/font_size = 32
 
 [node name="Entrance" type="Marker2D" parent="SecretRoom"]
 position = Vector2(-290, 115)
@@ -1482,3 +1485,49 @@ z_index = 1
 polygon = PackedVector2Array(3270, 810, 3330, 810, 3330, 818, 3270, 818)
 color = Color(0.25,0.55,0.25,1)
 z_index = 2
+
+[node name="GrassFloor" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(-380, 154, 380, 154, 380, 160, -380, 160)
+color = Color(0.35,0.65,0.2,1)
+z_index = 3
+
+[node name="GrassLedge" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(-235, 63, -85, 63, -85, 68, -235, 68)
+color = Color(0.35,0.65,0.2,1)
+z_index = 3
+
+[node name="Crate" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(-350, 120, -312, 120, -312, 154, -350, 154)
+color = Color(0.55,0.33,0.17,1)
+z_index = 3
+
+[node name="FrogBody" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(-28, 124, 44, 124, 44, 154, -28, 154)
+color = Color(0.35,0.65,0.19,1)
+z_index = 3
+
+[node name="FrogHead" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(24, 108, 66, 108, 66, 144, 24, 144)
+color = Color(0.45,0.75,0.25,1)
+z_index = 3
+
+[node name="FrogEye" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(43, 104, 62, 104, 62, 119, 43, 119)
+color = Color(0.94,0.95,0.8,1)
+z_index = 3
+
+[node name="ClosedEye" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(46, 111, 59, 111, 59, 114, 46, 114)
+color = Color(0.12,0.17,0.1,1)
+z_index = 3
+
+[node name="FallenCrown" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(-65, 151, -70, 132, -59, 139, -53, 126, -45, 138, -36, 131, -39, 151)
+color = Color(0.95,0.72,0.15,1)
+z_index = 3
+
+[node name="ReturnHint" type="Label" parent="SecretRoom"]
+offset_left = 230.0
+offset_top = 45.0
+text = "F to return"
+theme_override_font_sizes/font_size = 18
