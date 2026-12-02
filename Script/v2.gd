@@ -160,7 +160,7 @@ func build_level():
 	add_slime(boss, level, true)
 	boss.body_entered.connect(func(body):
 		if body == player and hp > 0 and player_started: respawn())
-	var coin_positions: Array = [Vector2(350,770),Vector2(1120,110),Vector2(2077,705),Vector2(2850,770),Vector2(3750,110),Vector2(4650,770)] if level == 0 else [Vector2(150,770),Vector2(450,110),Vector2(850,705),Vector2(1250,705),Vector2(1750,770),Vector2(2200,770)]
+	var coin_positions: Array = [Vector2(350,700),Vector2(1120,270),Vector2(2077,705),Vector2(2850,640),Vector2(3750,110),Vector2(4650,770)] if level == 0 else [Vector2(150,770),Vector2(450,110),Vector2(850,705),Vector2(1250,705),Vector2(1750,770),Vector2(2200,770)]
 	for pos in coin_positions:
 		spawn_coin(pos)
 	exit_portal = zone(Vector2(world_width-70,450),Vector2(50,780),Color(0.4,0.9,0.4,0.5))
