@@ -7,9 +7,10 @@ const JUMP_VELOCITY = -900.0
 
 var gravity_direction := 1
 var cooldown := 0.0
+var gravity_locked := false
 
 func reverse_gravity():
-	if cooldown > 0: return
+	if cooldown > 0 or gravity_locked: return
 	gravity_direction *= -1
 	up_direction = Vector2.UP * gravity_direction
 	velocity.y = 0
@@ -35,6 +36,7 @@ func _physics_process(delta: float) -> void:
 	var direction := Input.get_axis("ui_left", "ui_right")
 	if direction:
 		velocity.x = direction * SPEED
+		$AnimatedSprite2D.flip_h = direction < 0
 	else:
 		velocity.x = move_toward(velocity.x, 0, SPEED)
 
