@@ -9,6 +9,7 @@ var boss: Area2D
 var hp := 3
 var last_gravity := 1
 var hud: Label
+var death_counter: Label
 var pause_panel: Control
 var finished := false
 var dying := false
@@ -156,6 +157,13 @@ func build_level():
 	hud = Label.new()
 	hud.position = Vector2(16,12)
 	layer.add_child(hud)
+	death_counter = Label.new()
+	death_counter.position = Vector2(16,38)
+	death_counter.add_theme_font_size_override("font_size",18)
+	death_counter.add_theme_color_override("font_outline_color",Color("#263026"))
+	death_counter.add_theme_constant_override("outline_size",5)
+	death_counter.text = "Deaths: %d / 5" % deaths
+	layer.add_child(death_counter)
 	build_pause_menu(layer)
 	last_gravity = player.gravity_direction
 
@@ -165,6 +173,8 @@ func respawn():
 	player_started = false
 	spawn_position = checkpoint
 	deaths += 1
+	death_counter.text = "Deaths: %d / 5" % deaths
+	if deaths >= 4: death_counter.add_theme_color_override("font_color",Color("#ff7777"))
 	if deaths >= 5:
 		get_tree().call_deferred("change_scene_to_file","res://v2_death.tscn")
 		return
