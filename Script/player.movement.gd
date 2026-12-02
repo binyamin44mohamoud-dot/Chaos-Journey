@@ -19,7 +19,9 @@ func reverse_gravity():
 	$AnimatedSprite2D.flip_v = gravity_direction == -1
 	cooldown = 0.35
 
-func _unhandled_key_input(event):
+func _unhandled_input(event):
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+		reverse_gravity()
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E:
 		reverse_gravity()
 
