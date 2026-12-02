@@ -81,8 +81,15 @@ func build_level():
 	var ceiling_hazard := zone(Vector2((gap_start+gap_end)/2.0,165),Vector2(gap_end-gap_start+100,210),Color(0,0,0,0))
 	ceiling_hazard.body_entered.connect(func(body):
 		if body == player: respawn())
-	for x in range(gap_start-50,gap_end+50,40):
-		landscape_poly(PackedVector2Array([Vector2(x,60),Vector2(x+40,60),Vector2(x+20,105)]),Color("#b84646"),3)
+	if level == 0:
+		for x in range(gap_start-50,gap_end+50,40):
+			landscape_poly(PackedVector2Array([Vector2(x,60),Vector2(x+40,60),Vector2(x+20,105)]),Color("#b84646"),3)
+	else:
+		for x in range(gap_start-50,gap_end+50,55):
+			var length := float(145+posmod(x,55))
+			landscape_poly(PackedVector2Array([Vector2(x,60),Vector2(x+45,60),Vector2(x+48,105),Vector2(x+24,60+length),Vector2(x+4,110)]),Color("#3888ba"),3)
+			landscape_poly(PackedVector2Array([Vector2(x+10,65),Vector2(x+25,65),Vector2(x+24,60+length),Vector2(x+12,110)]),Color("#b9efff"),4)
+		ceiling_hazard.get_node("Polygon2D").color = Color(0.25,0.7,1.0,0.09)
 	var pit := zone(Vector2((gap_start+gap_end)/2.0,890),Vector2(gap_end-gap_start,40),Color("#476c38") if level == 0 else Color("#80c7ed"))
 	pit.body_entered.connect(func(body):
 		if body == player: respawn())
