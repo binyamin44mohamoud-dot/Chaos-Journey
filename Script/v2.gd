@@ -66,9 +66,9 @@ func build_level():
 	block(Vector2(gap_start/2.0,850),Vector2(gap_start,60),tint)
 	block(Vector2((gap_end+world_width)/2.0,850),Vector2(world_width-gap_end,60),tint)
 	for i in range(2 if level == 0 else 3):
-		var top := float(755-i%2*65)
+		var top := float(755-i%2*45)
 		var width := 90.0 if level == 0 else 75.0
-		var x := gap_start+170+i*230
+		var x := gap_start + float(gap_end-gap_start)*(i+1)/(3.0 if level == 0 else 4.0)
 		block(Vector2(x,(top+900)/2),Vector2(width,900-top),tint)
 		block(Vector2(x,top),Vector2(width+12,16),tint.lightened(0.2))
 	var pit := zone(Vector2((gap_start+gap_end)/2.0,890),Vector2(gap_end-gap_start,40),Color("#476c38") if level == 0 else Color("#80c7ed"))
@@ -93,7 +93,7 @@ func build_level():
 		if x > gap_start-240 and x < gap_end+240: continue
 		if abs(x-(gap_start-360)) < 350: continue
 		if x > world_width-900: continue
-		var height := float(70+i%3*40)
+		var height := float(70+i%3*30)
 		block(Vector2(x,820-height/2),Vector2(210,height),tint)
 		block(Vector2(x,820-height),Vector2(230,18),tint.lightened(0.22))
 		var roof_height := float(90+i%2*65)
@@ -195,7 +195,7 @@ func _process(delta):
 	if (Input.is_physical_key_pressed(KEY_X) or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)) and attack_wait == 0:
 		fire_magic()
 	last_gravity = player.gravity_direction
-	hud.text = "A / D: Move | Space: Jump | E: Gravity | X / LMB: Attack | R: Respawn | Esc: Pause"
+	hud.text = "A / D: Move | Space: Jump | E / RMB: Gravity | X / LMB: Attack | R: Respawn | Esc: Pause"
 	if finished: hud.text = "YOU WIN! Deaths: %d" % deaths
 
 func add_slime(area: Area2D, variant: int, large: bool = false):
