@@ -71,6 +71,12 @@ func build_level():
 		var x := gap_start + float(gap_end-gap_start)*(i+1)/(3.0 if level == 0 else 4.0)
 		block(Vector2(x,(top+900)/2),Vector2(width,900-top),tint)
 		block(Vector2(x,top),Vector2(width+12,16),tint.lightened(0.2))
+	# Visible ceiling hazard prevents bypassing the parkour using reversed gravity.
+	var ceiling_hazard := zone(Vector2((gap_start+gap_end)/2.0,165),Vector2(gap_end-gap_start+100,210),Color(0.75,0.15,0.19,0.24))
+	ceiling_hazard.body_entered.connect(func(body):
+		if body == player: respawn())
+	for x in range(gap_start-50,gap_end+50,40):
+		landscape_poly(PackedVector2Array([Vector2(x,60),Vector2(x+40,60),Vector2(x+20,105)]),Color("#b84646"),3)
 	var pit := zone(Vector2((gap_start+gap_end)/2.0,890),Vector2(gap_end-gap_start,40),Color("#476c38") if level == 0 else Color("#80c7ed"))
 	pit.body_entered.connect(func(body):
 		if body == player: respawn())
@@ -108,7 +114,7 @@ func build_level():
 	checkpoint = Vector2(120,720)
 	player = preload("res://player.tscn").instantiate()
 	player.position = checkpoint
-	player.gravity_locked = true
+	player.gravity_locked = false
 	player.scale = Vector2.ONE * 0.48
 	player.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(player)
@@ -156,7 +162,7 @@ func respawn():
 	if deaths >= 5:
 		get_tree().call_deferred("change_scene_to_file","res://v2_death.tscn")
 		return
-	player.gravity_locked = true
+	player.gravity_locked = false
 	player.gravity_direction = 1
 	player.up_direction = Vector2.UP
 	player.get_node("AnimatedSprite2D").flip_v = false
@@ -185,15 +191,7 @@ func _process(delta):
 			target = player.position.x
 		e.position.x = move_toward(e.position.x,target,(125.0 + 85.0 * level + 70.0 * data.origin / world_width)*delta)
 		e.get_node("AnimatedSprite2D").flip_h = target < e.position.x
-	var gap_start := 1850.0 if level == 0 else 650.0
-	var barrier_x := gap_start-360.0
-	var in_gravity_section: bool = player.position.x >= maxf(40.0,barrier_x-300.0) and player.position.x <= barrier_x+200.0
-	player.gravity_locked = not in_gravity_section or (hp > 0 and player.position.x > world_width-850)
-	if player.gravity_direction == -1 and not in_gravity_section:
-		player.gravity_direction = 1
-		player.up_direction = Vector2.UP
-		player.velocity.y = 0
-		player.get_node("AnimatedSprite2D").flip_v = false
+	player.gravity_locked = hp > 0 and player.position.x > world_width-850
 	attack_wait = maxf(0.0,attack_wait-delta)
 	if hp > 0:
 		boss.position.x = world_width-380+sin(t*(1.6+level*0.8))* (140+level*35)
