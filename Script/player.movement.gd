@@ -9,6 +9,7 @@ var gravity_direction := 1
 var cooldown := 0.0
 var gravity_locked := false
 var w_was_pressed := false
+@onready var animation_base_scale: Vector2 = $AnimatedSprite2D.scale
 
 func reverse_gravity():
 	if cooldown > 0 or gravity_locked: return
@@ -47,3 +48,21 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0, SPEED)
 
 	move_and_slide()
+	animate_player(delta)
+
+func animate_player(delta: float):
+	var sprite: AnimatedSprite2D = $AnimatedSprite2D
+	var desired := "Idle"
+	if not is_on_floor(): desired = "Jump"
+	elif absf(velocity.x) > 10: desired = "Run"
+	if Input.is_physical_key_pressed(KEY_X): desired = "Attack"
+	for anim in sprite.sprite_frames.get_animation_names():
+		if String(anim).to_lower() == desired.to_lower():
+			if sprite.animation != anim or not sprite.is_playing(): sprite.play(anim)
+			return
+	var t := Time.get_ticks_msec() / 1000.0
+	var target := Vector2.ONE
+	if desired == "Run": target = Vector2(1.0+sin(t*18)*0.06,1.0-sin(t*18)*0.08)
+	elif desired == "Jump": target = Vector2(0.94,1.08)
+	elif desired == "Attack": target = Vector2(1.15,0.92)
+	sprite.scale = sprite.scale.lerp(target * animation_base_scale, minf(delta*14,1.0))
