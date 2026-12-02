@@ -187,10 +187,10 @@ func _process(delta):
 	if hp > 0:
 		boss.position.x = world_width-380+sin(t*(1.6+level*0.8))* (140+level*35)
 		boss.get_node("AnimatedSprite2D").flip_h = cos(t*1.4)<0
-	if Input.is_physical_key_pressed(KEY_X) and attack_wait == 0:
+	if (Input.is_physical_key_pressed(KEY_X) or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)) and attack_wait == 0:
 		fire_magic()
 	last_gravity = player.gravity_direction
-	hud.text = "A / D: Move | Space: Jump | E: Gravity | X: Attack | R: Respawn | Esc: Pause"
+	hud.text = "A / D: Move | Space: Jump | E: Gravity | X / LMB: Attack | R: Respawn | Esc: Pause"
 	if finished: hud.text = "YOU WIN! Deaths: %d" % deaths
 
 func add_slime(area: Area2D, variant: int, large: bool = false):
