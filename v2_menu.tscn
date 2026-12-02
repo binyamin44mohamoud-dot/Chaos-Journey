@@ -98,5 +98,19 @@ theme_override_font_sizes/font_size = 40
 theme_override_styles/normal = SubResource("StyleBoxFlat_ugdbb")
 text = "EXIT"
 
+[node name="Credits" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -105.0
+offset_bottom = -20.0
+theme_override_colors/font_color = Color(0.72, 0.88, 0.55, 1)
+theme_override_font_sizes/font_size = 22
+text = "GAME CREATED BY: HARUN AND BINYAMIN\nAn original gravity platforming adventure"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [connection signal="pressed" from="VBoxContainer/Button3" to="." method="_on_start_pressed"]
 [connection signal="pressed" from="VBoxContainer/Button" to="." method="_on_exit_pressed"]
