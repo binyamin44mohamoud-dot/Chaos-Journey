@@ -69,18 +69,10 @@ func build_level():
 	var pit := zone(Vector2((gap_start+gap_end)/2.0,890),Vector2(gap_end-gap_start,40),Color("#c94c58"))
 	pit.body_entered.connect(func(body):
 		if body == player: respawn())
-	add_sign(Vector2(gap_start-220,625),"PARKOUR: W / Space to jump\nCross the raised pillars or use E to flip gravity.")
-	add_sign(Vector2(70,510),"A / D or arrows: move\nW / Space: jump\nE: reverse gravity on a surface")
-	add_sign(Vector2(520,120),"Blue zones flip gravity when touching a surface.")
-	add_sign(Vector2(world_width-840,490),"BOSS AHEAD\nX: ranged auto-target attack | Gravity locked")
-	add_sign(Vector2(world_width-380,120),"Defeat the boss to unlock the exit.")
-	add_sign(Vector2(gap_end+100,620),"Watch your step...")
 	var surprise := zone(Vector2(gap_end+280,795),Vector2(100,45),Color(0.8,0.55,0.2,0.35))
-	var warning := add_sign(Vector2(gap_end+180,690),"Totally normal floor.")
 	surprise.body_entered.connect(func(body):
 		if body == player and not surprise.has_meta("used"):
 			surprise.set_meta("used",true)
-			warning.text = "SURPRISE! Jump!"
 			await get_tree().create_timer(0.8,false).timeout
 			if is_instance_valid(surprise):
 				for child in surprise.get_children():
@@ -198,7 +190,7 @@ func _process(delta):
 	if Input.is_physical_key_pressed(KEY_X) and attack_wait == 0:
 		fire_magic()
 	last_gravity = player.gravity_direction
-	hud.text = "%s | Deaths: %d/5 | Gravity: %s | Boss HP: %d\nA/D or arrows: move | W/Space: jump | E: gravity | R: restart | Esc: pause\nX: ranged auto-target attack | Gravity locked in boss arena." % ["Gravity Dungeon" if level==0 else "Chaos Castle",deaths,"DOWN" if last_gravity==1 else "UP",hp]
+	hud.text = "A / D: Move | W / Space: Jump | E: Gravity | X: Attack | R: Respawn | Esc: Pause"
 	if finished: hud.text = "YOU WIN! Deaths: %d" % deaths
 
 func add_slime(area: Area2D, variant: int, large: bool = false):
