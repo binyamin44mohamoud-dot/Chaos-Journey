@@ -55,7 +55,7 @@ func animate_player(delta: float):
 	var desired := "Idle"
 	if not is_on_floor(): desired = "Jump"
 	elif absf(velocity.x) > 10: desired = "Run"
-	if Input.is_physical_key_pressed(KEY_X): desired = "Attack"
+	if Input.is_physical_key_pressed(KEY_X) or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT): desired = "Attack"
 	for anim in sprite.sprite_frames.get_animation_names():
 		if String(anim).to_lower() == desired.to_lower():
 			if sprite.animation != anim or not sprite.is_playing(): sprite.play(anim)
