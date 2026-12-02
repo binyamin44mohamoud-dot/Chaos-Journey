@@ -72,12 +72,12 @@ func draw_jungle(canvas: Control):
 		canvas.draw_rect(Rect2(x,470-posmod(i*37,90),105,178),Color("#326f3b"))
 		canvas.draw_rect(Rect2(x+12,450-posmod(i*37,90),75,45),Color("#468e43"))
 	# One daisy in the clearing.
-	canvas.draw_rect(Rect2(573,341,6,47),Color("#326b32"))
-	canvas.draw_rect(Rect2(558,365,18,8),Color("#408c38"))
+	canvas.draw_rect(Rect2(573,444,6,47),Color("#326b32"))
+	canvas.draw_rect(Rect2(558,468,18,8),Color("#408c38"))
 	for i in range(8):
 		var angle := TAU*i/8.0
-		canvas.draw_circle(Vector2(576,337)+Vector2(cos(angle),sin(angle))*12,8,Color("#fffbea"))
-	canvas.draw_circle(Vector2(576,337),8,Color("#efc43c"))
+		canvas.draw_circle(Vector2(576,440)+Vector2(cos(angle),sin(angle))*12,8,Color("#fffbea"))
+	canvas.draw_circle(Vector2(576,440),8,Color("#efc43c"))
 	# Peek the original frog sprite out of the left bush.
 	var scene := preload("res://player.tscn").instantiate()
 	var sprite := scene.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
