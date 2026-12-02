@@ -9,15 +9,22 @@ var gravity_direction := 1
 var cooldown := 0.0
 var gravity_locked := false
 var space_was_pressed := false
+@onready var sprite_base_position: Vector2 = $AnimatedSprite2D.position
+@onready var collision_base_position: Vector2 = $CollisionShape2D.position
 @onready var animation_base_scale: Vector2 = $AnimatedSprite2D.scale
 
 func reverse_gravity():
 	if cooldown > 0 or gravity_locked or not (is_on_floor() or is_on_ceiling() or is_on_wall()): return
 	gravity_direction *= -1
 	up_direction = Vector2.UP * gravity_direction
-	velocity.y = 0
-	$AnimatedSprite2D.flip_v = gravity_direction == -1
+	velocity.y = 100.0 * gravity_direction
+	floor_snap_length = 0.0
+	sync_gravity_visuals()
 	cooldown = 0.35
+
+func sync_gravity_visuals():
+	$AnimatedSprite2D.flip_v = gravity_direction == -1
+	$AnimatedSprite2D.position.y = collision_base_position.y + (sprite_base_position.y-collision_base_position.y)*gravity_direction
 
 func _unhandled_input(event):
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
@@ -28,8 +35,8 @@ func _unhandled_input(event):
 func _physics_process(delta: float) -> void:
 	cooldown = maxf(0.0, cooldown - delta)
 	# Add the gravity.
-	if not is_on_floor():
-		velocity += get_gravity() * delta * gravity_direction
+	velocity += get_gravity() * delta * gravity_direction
+	sync_gravity_visuals()
 
 	# Handle jump.
 	var space_pressed := Input.is_physical_key_pressed(KEY_SPACE)
