@@ -246,31 +246,20 @@ func landscape_poly(points: PackedVector2Array, tint: Color, depth: int):
 
 func decorate_landscape():
 	var forest := level == 0
-	decor_rect(Vector2.ZERO,Vector2(world_width,900),Color("#8dbb83") if forest else Color("#9ebbd5"),-20)
-	for i in range(12):
-		decor_rect(Vector2(0,i*75),Vector2(world_width,75),Color("#b7d6a0").lerp(Color("#416c55"),i/12.0) if forest else Color("#dcecf8").lerp(Color("#718fae"),i/12.0),-19)
-	for x in range(-500,world_width+700,440):
-		var peak := float(160+posmod(x,310))
-		landscape_poly(PackedVector2Array([Vector2(x,820),Vector2(x+300,peak),Vector2(x+680,820)]),Color("#648b68") if forest else Color("#718da9"),-17)
+	decor_rect(Vector2.ZERO,Vector2(world_width,900),Color("#92b68a") if forest else Color("#b5d2e8"),-20)
+	for x in range(-200,world_width+400,650):
 		if not forest:
-			landscape_poly(PackedVector2Array([Vector2(x+300,peak),Vector2(x+180,peak+(820-peak)*0.4),Vector2(x+280,peak+(820-peak)*0.28),Vector2(x+350,peak+(820-peak)*0.38),Vector2(x+452,peak+(820-peak)*0.4)]),Color("#e4f1fa"),-16)
-	for x in range(70,world_width,175):
-		var h := float(240+posmod(x*7,220))
-		var base := Vector2(x,820)
-		decor_rect(base-Vector2(12,h),Vector2(24,h),Color("#594936") if forest else Color("#506477"),-12)
+			landscape_poly(PackedVector2Array([Vector2(x,820),Vector2(x+320,180),Vector2(x+650,820)]),Color("#829bb4"),-17)
+			landscape_poly(PackedVector2Array([Vector2(x+320,180),Vector2(x+210,400),Vector2(x+430,400)]),Color("#f0f5fa"),-16)
+	for x in range(180,world_width,390):
+		var h := float(260+posmod(x,120))
+		decor_rect(Vector2(x-15,820-h),Vector2(30,h),Color("#72543b") if forest else Color("#64758a"),-12)
 		if forest:
-			for j in range(3):
-				var center := base-Vector2(0,h-j*55)
-				landscape_poly(PackedVector2Array([center+Vector2(-90,30),center+Vector2(-55,-55),center+Vector2(25,-75),center+Vector2(90,-20),center+Vector2(65,55),center+Vector2(-50,65)]),Color("#326748").lightened(j*0.06),-11)
+			decor_rect(Vector2(x-85,820-h-65),Vector2(170,130),Color("#487b43"),-11)
+			decor_rect(Vector2(x-55,820-h-95),Vector2(110,50),Color("#487b43"),-11)
 		else:
-			for j in range(3):
-				var y := 820-h+j*85
-				var w := 55+j*24
-				landscape_poly(PackedVector2Array([Vector2(x,y-60),Vector2(x-w,y+75),Vector2(x+w,y+75)]),Color("#35596b"),-11)
-				landscape_poly(PackedVector2Array([Vector2(x,y-60),Vector2(x-w*0.55,y+14),Vector2(x,y),Vector2(x+w*0.55,y+14)]),Color("#dcecf6"),-10)
-	for x in range(30,world_width,95):
-		var y := float(100+posmod(x*13,640))
-		decor_rect(Vector2(x,y),Vector2(4,4) if forest else Vector2(6,6),Color(0.9,1,0.65,0.65) if forest else Color(1,1,1,0.65),-7)
+			landscape_poly(PackedVector2Array([Vector2(x,820-h-100),Vector2(x-90,820-h+100),Vector2(x+90,820-h+100)]),Color("#486c68"),-11)
+			landscape_poly(PackedVector2Array([Vector2(x,820-h-100),Vector2(x-40,820-h-12),Vector2(x+40,820-h-12)]),Color("#f0f5fa"),-10)
 	if forest:
 		for x in [900,2700,3900]:
 			block(Vector2(x,180),Vector2(36,260),Color("#634a36"))
