@@ -71,35 +71,15 @@ func build_level():
 	dying = false
 	world_width = 5200 if level == 0 else 2400
 	checkpoint = Vector2(120,420)
-	var tint := Color("#65452e") if level == 0 else Color("#52677d")
-	decorate_landscape()
-	var gap_start := 1850 if level == 0 else 650
-	var gap_end := gap_start + (680 if level == 0 else 800)
-	block(Vector2(gap_start/2.0,850),Vector2(gap_start,60),tint)
-	block(Vector2((gap_end+world_width)/2.0,850),Vector2(world_width-gap_end,60),tint)
-	for i in range(2 if level == 0 else 3):
-		var top := float(755-i%2*45)
-		var width := 90.0 if level == 0 else 75.0
-		var x := gap_start + float(gap_end-gap_start)*(i+1)/(3.0 if level == 0 else 4.0)
-		block(Vector2(x,(top+900)/2),Vector2(width,900-top),tint)
-		decor_rect(Vector2(x-width/2,top),Vector2(width,8),tint.lightened(0.2),2)
-	# Visible ceiling hazard prevents bypassing the parkour using reversed gravity.
-	var ceiling_hazard := zone(Vector2((gap_start+gap_end)/2.0,165),Vector2(gap_end-gap_start+100,210),Color(0,0,0,0))
+	var layout: Node2D = (preload("res://forest_world_editable.tscn") if level == 0 else preload("res://ice_world_editable.tscn")).instantiate()
+	add_child(layout)
+	var ceiling_hazard: Area2D = layout.get_node("Hazards/CeilingHazard")
 	ceiling_hazard.body_entered.connect(func(body):
 		if body == player: respawn())
-	if level == 0:
-		for x in range(gap_start-50,gap_end+50,40):
-			landscape_poly(PackedVector2Array([Vector2(x,60),Vector2(x+40,60),Vector2(x+20,105)]),Color("#b84646"),3)
-	else:
-		for x in range(gap_start-50,gap_end+50,55):
-			var length := float(145+posmod(x,55))
-			landscape_poly(PackedVector2Array([Vector2(x,60),Vector2(x+45,60),Vector2(x+48,105),Vector2(x+24,60+length),Vector2(x+4,110)]),Color("#3888ba"),3)
-			landscape_poly(PackedVector2Array([Vector2(x+10,65),Vector2(x+25,65),Vector2(x+24,60+length),Vector2(x+12,110)]),Color("#b9efff"),4)
-		ceiling_hazard.get_node("Polygon2D").color = Color(0.25,0.7,1.0,0.09)
-	var pit := zone(Vector2((gap_start+gap_end)/2.0,890),Vector2(gap_end-gap_start,40),Color("#476c38") if level == 0 else Color("#80c7ed"))
+	var pit: Area2D = layout.get_node("Hazards/Pit")
 	pit.body_entered.connect(func(body):
 		if body == player: respawn())
-	var surprise := zone(Vector2(gap_end+280,795),Vector2(100,45),Color(0.8,0.55,0.2,0.35))
+	var surprise: Area2D = layout.get_node("Hazards/Surprise")
 	surprise.body_entered.connect(func(body):
 		if body == player and not surprise.has_meta("used"):
 			surprise.set_meta("used",true)
@@ -110,27 +90,7 @@ func build_level():
 				if surprise.overlaps_body(player): respawn()
 				await get_tree().create_timer(1.0,false).timeout
 				if is_instance_valid(surprise): surprise.queue_free())
-	block(Vector2(world_width/2.0,40),Vector2(world_width,40),tint)
-	block(Vector2(0,450),Vector2(40,900),tint)
-	block(Vector2(world_width,450),Vector2(40,900),tint)
-	for i in range(8 if level == 0 else 3):
-		var x := 420+i*490
-		if x > gap_start-240 and x < gap_end+240: continue
-		if abs(x-(gap_start-360)) < 350: continue
-		if x > world_width-900: continue
-		var height := float(70+i%3*30)
-		block(Vector2(x,820-height/2),Vector2(210,height),tint)
-		decor_rect(Vector2(x-105,820-height),Vector2(210,8),tint.lightened(0.22),2)
-		var roof_height := float(90+i%2*65)
-		block(Vector2(x+120,60+roof_height/2),Vector2(250,roof_height),tint)
-		decor_rect(Vector2(x-5,60+roof_height-8),Vector2(250,8),tint.lightened(0.22),2)
-		for j in range(3):
-			decor_rect(Vector2(x-80+j*65,825-height),Vector2(32,9),Color("#b8e879") if level == 0 else Color("#b7e8ff"),1)
-	# A floor-to-midair barrier exceeds normal jump height; the ceiling route is open.
-	var barrier_x := float(gap_start-360)
-	block(Vector2(barrier_x,570),Vector2(100,500),tint)
-	decor_rect(Vector2(barrier_x-35,345),Vector2(70,12),Color("#83c653") if level == 0 else Color("#e4f5ff"),3)
-	checkpoint = Vector2(120,720)
+	checkpoint = layout.get_node("PlayerSpawn").position
 	player = preload("res://player.tscn").instantiate()
 	player.position = checkpoint
 	spawn_position = checkpoint
@@ -146,25 +106,29 @@ func build_level():
 	camera.limit_bottom = 900
 	player.add_child(camera)
 	for i in range(9 if level == 0 else 5):
-		var e := zone(Vector2(430+i*(430 if level == 0 else 310),770),Vector2(55,55),Color("#d86b65"))
+		var e: Area2D = layout.get_node("Enemies/Slime%d" % (i+1))
 		add_slime(e, i)
 		enemies.append({"node":e,"origin":e.position.x,"phase":float(i),"hp":1 if level == 0 and i < 4 else 2})
 		e.body_entered.connect(func(body):
 			if body == player and player_started: respawn())
 	if level == 0:
 		for x in [1500, 3000]:
-			var save := zone(Vector2(x,450),Vector2(40,740),Color(0.2,1,0.5,0.25))
+			var save: Area2D = layout.get_node("Checkpoints/Checkpoint%d" % x)
 			save.body_entered.connect(func(body):
-				if body == player: checkpoint = Vector2(x+60,720))
-	boss = zone(Vector2(world_width-380,700),Vector2(110,110),Color("#d5a044"))
+				if body == player: checkpoint = Vector2(save.position.x+60,720))
+	boss = layout.get_node("Enemies/Boss")
+	boss.set_meta("origin",boss.position.x)
 	add_slime(boss, level, true)
 	boss.body_entered.connect(func(body):
 		if body == player and hp > 0 and player_started: respawn())
-	var coin_positions: Array = [Vector2(350,700),Vector2(1120,270),Vector2(2077,705),Vector2(2850,640),Vector2(3750,110),Vector2(4650,770)] if level == 0 else [Vector2(150,770),Vector2(450,110),Vector2(850,705),Vector2(1250,705),Vector2(1750,770),Vector2(2200,770)]
-	for pos in coin_positions:
-		spawn_coin(pos)
-	exit_portal = zone(Vector2(world_width-70,450),Vector2(50,780),Color(0.4,0.9,0.4,0.5))
-	coin_sign = add_sign(Vector2(world_width-320,350),"coins : 0/6")
+	for coin in layout.get_node("Collectibles").get_children():
+		coin.body_entered.connect(func(body):
+			if body != player or dying or finished or coin.has_meta("collected"): return
+			coin.set_meta("collected",true)
+			coins += 1
+			coin.queue_free())
+	exit_portal = layout.get_node("Teleport/Portal")
+	coin_sign = layout.get_node("Teleport/CoinCounter")
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	hud = Label.new()
@@ -262,7 +226,7 @@ func _process(delta):
 	player.gravity_locked = hp > 0 and player.position.x > world_width-850
 	attack_wait = maxf(0.0,attack_wait-delta)
 	if hp > 0 and player_started and not dying:
-		boss.position.x = world_width-380+sin(t*(1.6+level*0.8))* (140+level*35)
+		boss.position.x = float(boss.get_meta("origin",world_width-380))+sin(t*(1.6+level*0.8))* (140+level*35)
 		boss.get_node("AnimatedSprite2D").flip_h = cos(t*1.4)<0
 	if (Input.is_physical_key_pressed(KEY_X) or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)) and attack_wait == 0:
 		fire_magic()
