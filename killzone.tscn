@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://cwt5bmrm0koad"]
+
+[ext_resource type="Script" uid="uid://dbouqtodyqg6u" path="res://Script/killzone.gd" id="1_3brf5"]
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_lmb3u"]
+distance = -14.0
+
+[node name="Killzone" type="Area2D" unique_id=722956406]
+collision_mask = 2
+script = ExtResource("1_3brf5")
+
+[node name="Timer" type="Timer" parent="." unique_id=766623718]
+wait_time = 0.6
+one_shot = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1980655662]
+position = Vector2(46, 2)
+shape = SubResource("WorldBoundaryShape2D_lmb3u")
+
+[connection signal="area_shape_entered" from="." to="." method="_on_area_shape_entered"]
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
+[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]
