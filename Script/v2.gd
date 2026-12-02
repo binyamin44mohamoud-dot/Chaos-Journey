@@ -15,6 +15,7 @@ var death_message: Label
 var pause_panel: Control
 var finished := false
 var coins := 0
+var intro_active := false
 var coin_sign: Label
 var exit_portal: Area2D
 var victory_panel: Control
@@ -159,7 +160,7 @@ func build_level():
 	add_slime(boss, level, true)
 	boss.body_entered.connect(func(body):
 		if body == player and hp > 0 and player_started: respawn())
-	var coin_positions: Array[Vector2] = [Vector2(220,770),Vector2(1120,110),Vector2(1700,770),Vector2(2077,705),Vector2(3200,770),Vector2(4200,770)] if level == 0 else [Vector2(150,770),Vector2(450,110),Vector2(550,770),Vector2(850,705),Vector2(1250,705),Vector2(1520,770)]
+	var coin_positions: Array[Vector2] = [Vector2(350,770),Vector2(1120,110),Vector2(2077,705),Vector2(2850,770),Vector2(3750,110),Vector2(4650,770)] if level == 0 else [Vector2(150,770),Vector2(450,110),Vector2(850,705),Vector2(1250,705),Vector2(1750,770),Vector2(2200,770)]
 	for pos in coin_positions:
 		spawn_coin(pos)
 	exit_portal = zone(Vector2(world_width-70,450),Vector2(50,780),Color(0.4,0.9,0.4,0.5))
@@ -191,6 +192,7 @@ func build_level():
 	death_overlay.hide()
 	build_pause_menu(layer)
 	build_victory_menu(layer)
+	if level == 0 and deaths == 0: show_intro(layer)
 	last_gravity = player.gravity_direction
 
 func respawn():
@@ -223,7 +225,7 @@ func respawn():
 	dying = false
 
 func _input(event):
-	if finished: return
+	if finished or intro_active: return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_ESCAPE and not dying:
 			set_paused(not get_tree().paused)
@@ -231,7 +233,7 @@ func _input(event):
 			respawn()
 
 func _process(delta):
-	if get_tree().paused or dying or finished or not is_instance_valid(player): return
+	if get_tree().paused or dying or finished or intro_active or not is_instance_valid(player): return
 	coin_sign.text = "coins : %d/6" % coins
 	if coins == 6 and hp == 0 and exit_portal.overlaps_body(player):
 		finished = true
@@ -400,7 +402,7 @@ func build_pause_menu(layer: CanvasLayer):
 	options.offset_bottom = 80
 	layer.add_child(options)
 	options.pressed.connect(func():
-		if not finished: set_paused(true))
+		if not finished and not intro_active: set_paused(true))
 	var overlay := ColorRect.new()
 	overlay.color = Color(0.035,0.06,0.055,0.94)
 	layer.add_child(overlay)
@@ -471,7 +473,7 @@ func build_victory_menu(layer: CanvasLayer):
 	stack.add_theme_constant_override("separation",24)
 	center.add_child(stack)
 	var message := Label.new()
-	message.text = "You have managed to beat this game.\nStay tuned for further update\nand please vote our game ;-;"
+	message.text = "You have managed to beat this game.\n\nbe honest how many times did you die XD\n\nBuuuuuuuuuuuuuuut...\n\nStay tuned for further update\nand please vote our game ;-;"
 	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	message.add_theme_font_size_override("font_size",30)
 	stack.add_child(message)
@@ -483,3 +485,28 @@ func build_victory_menu(layer: CanvasLayer):
 		get_tree().call_deferred("change_scene_to_file","res://v2_menu.tscn"))
 	stack.add_child(close)
 	overlay.hide()
+
+func show_intro(layer: CanvasLayer):
+	intro_active = true
+	player.set_physics_process(false)
+	player.set_process_unhandled_input(false)
+	var screen := ColorRect.new()
+	screen.color = Color.BLACK
+	layer.add_child(screen)
+	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var label := Label.new()
+	label.text = "Find the 6 coins and you shall gain access to a new world"
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_font_size_override("font_size",32)
+	screen.add_child(label)
+	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	await get_tree().create_timer(2.0).timeout
+	var fade := create_tween()
+	fade.tween_property(screen,"modulate:a",0.0,0.6)
+	await fade.finished
+	screen.queue_free()
+	intro_active = false
+	player.set_physics_process(true)
+	player.set_process_unhandled_input(true)
