@@ -20,7 +20,7 @@ func reverse_gravity():
 	cooldown = 0.35
 
 func _unhandled_key_input(event):
-	if event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_G or event.physical_keycode == KEY_S):
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E:
 		reverse_gravity()
 
 func _physics_process(delta: float) -> void:
