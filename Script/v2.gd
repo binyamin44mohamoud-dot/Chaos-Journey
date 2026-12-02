@@ -82,7 +82,7 @@ func build_level():
 	ceiling_hazard.body_entered.connect(func(body):
 		if body == player: respawn())
 	for x in range(gap_start-50,gap_end+50,40):
-		landscape_poly(PackedVector2Array([Vector2(x,60),Vector2(x+40,60),Vector2(x+20,105)]),Color("#65452e") if level == 0 else Color("#52677d"),3)
+		landscape_poly(PackedVector2Array([Vector2(x,60),Vector2(x+40,60),Vector2(x+20,105)]),Color("#b84646"),3)
 	var pit := zone(Vector2((gap_start+gap_end)/2.0,890),Vector2(gap_end-gap_start,40),Color("#476c38") if level == 0 else Color("#80c7ed"))
 	pit.body_entered.connect(func(body):
 		if body == player: respawn())
