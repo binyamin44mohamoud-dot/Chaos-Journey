@@ -2,13 +2,13 @@ extends CharacterBody2D
 
 
 const SPEED = 450.0
-const JUMP_VELOCITY = -900.0
+const JUMP_VELOCITY = -680.0
 
 
 var gravity_direction := 1
 var cooldown := 0.0
 var gravity_locked := false
-var w_was_pressed := false
+var space_was_pressed := false
 @onready var animation_base_scale: Vector2 = $AnimatedSprite2D.scale
 
 func reverse_gravity():
@@ -30,10 +30,10 @@ func _physics_process(delta: float) -> void:
 		velocity += get_gravity() * delta * gravity_direction
 
 	# Handle jump.
-	var w_pressed := Input.is_physical_key_pressed(KEY_W)
-	var w_jump := w_pressed and not w_was_pressed
-	w_was_pressed = w_pressed
-	if (Input.is_action_just_pressed("ui_accept") or Input.is_action_just_pressed("ui_up") or w_jump) and is_on_floor():
+	var space_pressed := Input.is_physical_key_pressed(KEY_SPACE)
+	var space_jump := space_pressed and not space_was_pressed
+	space_was_pressed = space_pressed
+	if space_jump and is_on_floor():
 		velocity.y = JUMP_VELOCITY * gravity_direction
 
 	# Get the input direction and handle the movement/deceleration.
