@@ -14,6 +14,8 @@ var finished := false
 var dying := false
 var world_width := 5200
 var attack_wait := 0.0
+var player_started := false
+var spawn_position := Vector2.ZERO
 
 func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -53,6 +55,7 @@ func build_level():
 		remove_child(child)
 		child.queue_free()
 	enemies.clear()
+	player_started = false
 	attack_wait = 0.0
 	finished = false
 	hp = 5 if level == 0 else 8
@@ -114,6 +117,7 @@ func build_level():
 	checkpoint = Vector2(120,720)
 	player = preload("res://player.tscn").instantiate()
 	player.position = checkpoint
+	spawn_position = checkpoint
 	player.gravity_locked = false
 	player.scale = Vector2.ONE * 0.48
 	player.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -130,7 +134,7 @@ func build_level():
 		add_slime(e, i)
 		enemies.append({"node":e,"origin":e.position.x,"phase":float(i),"hp":1 if level == 0 and i < 4 else 2})
 		e.body_entered.connect(func(body):
-			if body == player: respawn())
+			if body == player and player_started: respawn())
 	if level == 0:
 		for x in [1500, 3000]:
 			var save := zone(Vector2(x,450),Vector2(40,740),Color(0.2,1,0.5,0.25))
@@ -139,7 +143,7 @@ func build_level():
 	boss = zone(Vector2(world_width-380,700),Vector2(110,110),Color("#d5a044"))
 	add_slime(boss, level, true)
 	boss.body_entered.connect(func(body):
-		if body == player and hp > 0: respawn())
+		if body == player and hp > 0 and player_started: respawn())
 	var exit := zone(Vector2(world_width-70,450),Vector2(50,780),Color(0.4,0.9,0.4,0.5))
 	exit.body_entered.connect(func(body):
 		if body == player and hp == 0:
@@ -158,6 +162,8 @@ func build_level():
 func respawn():
 	if dying or finished: return
 	dying = true
+	player_started = false
+	spawn_position = checkpoint
 	deaths += 1
 	if deaths >= 5:
 		get_tree().call_deferred("change_scene_to_file","res://v2_death.tscn")
@@ -183,8 +189,11 @@ func _process(delta):
 	if player.position.y > 940 or player.position.y < -120:
 		respawn()
 		return
+	if not dying and (Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_LEFT) or Input.is_physical_key_pressed(KEY_RIGHT) or Input.is_physical_key_pressed(KEY_SPACE) or Input.is_physical_key_pressed(KEY_E) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or Input.is_physical_key_pressed(KEY_X) or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)):
+		player_started = true
 	var t := Time.get_ticks_msec()/1000.0
 	for data in enemies:
+		if not player_started or dying: break
 		var e: Area2D = data.node
 		var target: float = data.origin + sin(t*1.6+data.phase)*100
 		if abs(player.position.x-e.position.x)<(220 if level == 0 else 320):
@@ -193,11 +202,17 @@ func _process(delta):
 		e.get_node("AnimatedSprite2D").flip_h = target < e.position.x
 	player.gravity_locked = hp > 0 and player.position.x > world_width-850
 	attack_wait = maxf(0.0,attack_wait-delta)
-	if hp > 0:
+	if hp > 0 and player_started and not dying:
 		boss.position.x = world_width-380+sin(t*(1.6+level*0.8))* (140+level*35)
 		boss.get_node("AnimatedSprite2D").flip_h = cos(t*1.4)<0
 	if (Input.is_physical_key_pressed(KEY_X) or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)) and attack_wait == 0:
 		fire_magic()
+	if player_started and not dying:
+		for data in enemies:
+			if is_instance_valid(data.node) and data.node.overlaps_body(player):
+				respawn()
+				break
+		if hp > 0 and boss.overlaps_body(player): respawn()
 	last_gravity = player.gravity_direction
 	hud.text = "A / D: Move | Space: Jump | E / RMB: Gravity | X / LMB: Attack | R: Respawn | Esc: Pause"
 	if finished: hud.text = "YOU WIN! Deaths: %d" % deaths
