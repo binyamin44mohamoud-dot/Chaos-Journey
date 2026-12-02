@@ -12,7 +12,7 @@ var w_was_pressed := false
 @onready var animation_base_scale: Vector2 = $AnimatedSprite2D.scale
 
 func reverse_gravity():
-	if cooldown > 0 or gravity_locked: return
+	if cooldown > 0 or gravity_locked or not (is_on_floor() or is_on_ceiling() or is_on_wall()): return
 	gravity_direction *= -1
 	up_direction = Vector2.UP * gravity_direction
 	velocity.y = 0
