@@ -101,7 +101,8 @@ func build_level():
 	secret_layout = layout
 	extend_world(layout)
 	var ceiling_hazard: Area2D = layout.get_node("Hazards/CeilingHazard")
-	vertical_spikes(ceiling_hazard)
+	if campaign == 1 and level == 0:
+		vertical_spikes(ceiling_hazard)
 	ceiling_hazard.body_entered.connect(func(body):
 		if body == player: respawn())
 	var pit: Area2D = layout.get_node("Hazards/Pit")
