@@ -106,10 +106,12 @@ func build_level():
 	pit.body_entered.connect(func(body):
 		if body == player: respawn())
 	var surprise: Area2D = layout.get_node("Hazards/Surprise")
+	for child in surprise.get_children():
+		if child is Polygon2D: child.color = Color("#ffb52e")
 	surprise.body_entered.connect(func(body):
 		if body == player and not surprise.has_meta("used"):
 			surprise.set_meta("used",true)
-			await get_tree().create_timer(0.8,false).timeout
+			await get_tree().create_timer(0.3,false).timeout
 			if is_instance_valid(surprise):
 				for child in surprise.get_children():
 					if child is Polygon2D: child.color = Color("#d94d55")
@@ -747,22 +749,22 @@ func extend_world(layout: Node2D):
 	var tint := Color("#65452e") if level == 0 else Color("#52677d")
 	if campaign == 2 and level == 1: tint = Color("#b88648")
 	var platforms := layout.get_node("Platforms")
-	# Shorter jumps need intermediate stepping stones across the original pit.
-	var gap_start := (1850.0 if level == 0 else 650.0)*1.2
-	var gap_width := (680.0 if level == 0 else 800.0)*1.2
-	for n in range(1,8):
-		var x := gap_start+gap_width*n/8.0
-		block(Vector2(x,680),Vector2(76,34),tint)
 	var wall := platforms.get_node("RightWall") as StaticBody2D
 	wall.position.x = world_width
 	solid_bounds.clear()
 	# Keep the original map and add a second stretch with open arenas.
-	block(Vector2(old_width*1.5,722.5),Vector2(old_width,51),tint)
+	var cursor := float(old_width)
+	for n in range(6):
+		var pit_x := old_width+old_width*(n+1)/8.0+220.0
+		var gap := 150.0+float(n%3)*15.0
+		block(Vector2((cursor+pit_x)/2,722.5),Vector2(pit_x-cursor,51),tint)
+		cursor = pit_x+gap
+	block(Vector2((cursor+world_width)/2,722.5),Vector2(world_width-cursor,51),tint)
 	block(Vector2(old_width*1.5,34),Vector2(old_width,34),tint)
 	decor_rect(Vector2(old_width,0),Vector2(old_width,765),Color("#92b68a") if level == 0 else Color("#b5d2e8"),-20)
 	for n in range(6):
 		var x := old_width+old_width*(n+1)/8.0
-		var height := 55.0+float(n%2)*25
+		var height := 45.0+float(n%3)*22
 		block(Vector2(x,697-height/2),Vector2(100,height),tint)
 		solid_bounds.append(Rect2(x-50,697-height,100,height))
 		var fly := Area2D.new()
@@ -770,15 +772,22 @@ func extend_world(layout: Node2D):
 		fly.position = Vector2(x,697-height-42)
 		rectangle(fly,Vector2(46,52),Color.TRANSPARENT)
 		layout.get_node("Collectibles").add_child(fly)
-		if n%2 == 0:
-			var trap := zone(Vector2(x+145,681),Vector2(64,32),Color("#c34c39"))
-			trap.body_entered.connect(func(body):
-				if body == player: respawn())
+		block(Vector2(x+95,697-height/2-35),Vector2(70,height+70),tint)
+		solid_bounds.append(Rect2(x+60,627-height,70,height+70))
+		add_quick_trap(Vector2(x-85,681))
+		if n%2 == 1:
+			block(Vector2(x,110),Vector2(125,95),tint)
+			solid_bounds.append(Rect2(x-62.5,62.5,125,95))
 		var enemy := Area2D.new()
 		enemy.name = "ExtraSlime%d" % n
 		enemy.position = Vector2(x-190,669)
 		rectangle(enemy,Vector2(55,55),Color("#d86b65"))
 		layout.get_node("Enemies").add_child(enemy)
+		var extra := Area2D.new()
+		extra.name = "ExtraGuard%d" % n
+		extra.position = Vector2(x-270,669)
+		rectangle(extra,Vector2(55,55),Color("#d86b65"))
+		layout.get_node("Enemies").add_child(extra)
 	var save := Area2D.new()
 	save.name = "ExtensionCheckpoint"
 	save.position = Vector2(old_width+100,370)
@@ -841,3 +850,17 @@ func celebrate_world():
 		get_tree().change_scene_to_file("res://v2_menu.tscn")
 	else:
 		victory_panel.show()
+
+func add_quick_trap(pos: Vector2):
+	var trap := zone(pos,Vector2(65,32),Color("#ffb52e"))
+	trap.body_entered.connect(func(body):
+		if body != player or trap.has_meta("active"): return
+		trap.set_meta("active",true)
+		await get_tree().create_timer(0.25,false).timeout
+		if not is_instance_valid(trap): return
+		trap.get_node("Polygon2D").color = Color("#ff3030")
+		if trap.overlaps_body(player): respawn()
+		await get_tree().create_timer(0.65,false).timeout
+		if is_instance_valid(trap):
+			trap.get_node("Polygon2D").color = Color("#ffb52e")
+			trap.remove_meta("active"))
