@@ -2,7 +2,7 @@ extends CharacterBody2D
 
 
 const SPEED = 450.0
-const JUMP_VELOCITY = -680.0
+const JUMP_VELOCITY = -480.0
 
 
 var gravity_direction := 1
