@@ -145,6 +145,7 @@ func build_level():
 			coin.queue_free())
 	exit_portal = layout.get_node("Teleport/Portal")
 	coin_sign = layout.get_node("Teleport/CoinCounter")
+	coin_sign.text = "flies : 0/6"
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	hud = Label.new()
@@ -255,7 +256,6 @@ func _process(delta):
 		e.get_node("AnimatedSprite2D").flip_h = target < e.position.x
 	player.gravity_locked = hp > 0 and player.position.x > world_width-850
 	attack_wait = maxf(0.0,attack_wait-delta)
-	update_shots(delta)
 	if hp > 0 and player_started and not dying:
 		update_boss_attack(delta)
 		boss.position.x = float(boss.get_meta("origin",world_width-380))+sin(t*(1.6+level*0.8))* (140+level*35)
@@ -359,6 +359,10 @@ func fire_magic():
 	add_child(orb)
 	shots.append({"orb":orb,"direction":direction,"remaining":300.0})
 
+func _physics_process(delta: float):
+	if get_tree().paused or dying or finished or intro_active or in_secret: return
+	update_shots(delta)
+
 func update_shots(delta: float):
 	for i in range(shots.size()-1,-1,-1):
 		var shot: Dictionary = shots[i]
@@ -367,7 +371,11 @@ func update_shots(delta: float):
 		var end: Vector2 = orb.position + shot.direction*step
 		var query := PhysicsRayQueryParameters2D.create(orb.position,end)
 		query.collide_with_areas = true
-		query.exclude = [player.get_rid()]
+		var excluded: Array[RID] = [player.get_rid()]
+		for group in ["Collectibles","Hazards","Checkpoints","Teleport"]:
+			for node in secret_layout.get_node(group).get_children():
+				if node is Area2D: excluded.append(node.get_rid())
+		query.exclude = excluded
 		var hit := get_world_2d().direct_space_state.intersect_ray(query)
 		if not hit.is_empty():
 			var target = hit.collider
