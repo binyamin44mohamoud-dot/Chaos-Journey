@@ -625,10 +625,13 @@ func leave_secret():
 
 func install_boss_frames():
 	var path := "res://boss_sprites/crystal.png" if level == 0 else "res://boss_sprites/void.png"
-	if not ResourceLoader.exists(path): return
+	if not ResourceLoader.exists(path):
+		push_warning("Missing boss sprite sheet: " + path)
+		return
 	var texture := load(path) as Texture2D
 	if texture == null: return
 	var frames := SpriteFrames.new()
+	var cell := texture.get_size() / Vector2(4,5)
 	var names := ["idle","move","attack","hurt","death"]
 	for row in range(5):
 		var anim: String = names[row]
@@ -638,10 +641,11 @@ func install_boss_frames():
 		for col in range(2 if row == 3 else 4):
 			var atlas := AtlasTexture.new()
 			atlas.atlas = texture
-			atlas.region = Rect2(col*128,row*112,128,112)
+			atlas.region = Rect2(Vector2(col,row)*cell,cell)
 			frames.add_frame(anim,atlas)
 	var sprite := boss.get_node("AnimatedSprite2D") as AnimatedSprite2D
 	sprite.sprite_frames = frames
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	sprite.scale = Vector2.ONE * 1.25
 	for child in boss.get_children():
 		if child is Polygon2D: child.hide()
@@ -650,5 +654,5 @@ func install_boss_frames():
 func boss_animation(anim: String):
 	var sprite := boss.get_node("AnimatedSprite2D") as AnimatedSprite2D
 	if not sprite.sprite_frames.has_animation(anim): return
-	if sprite.animation == "hurt" and sprite.is_playing() and anim == "move": return
+	if sprite.animation == "hurt" and sprite.is_playing() and anim != "death" and anim != "hurt": return
 	if sprite.animation != anim or not sprite.is_playing(): sprite.play(anim)
