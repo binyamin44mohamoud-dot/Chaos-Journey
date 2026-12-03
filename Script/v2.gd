@@ -399,7 +399,7 @@ func update_shots(delta: float):
 	for i in range(shots.size()-1,-1,-1):
 		var shot: Dictionary = shots[i]
 		var orb: Polygon2D = shot.orb
-		var step: float = minf(shot.remaining,650.0*delta)
+		var step: float = minf(shot.remaining,1000.0*delta)
 		var end: Vector2 = orb.position + shot.direction*step
 		var query := PhysicsRayQueryParameters2D.create(orb.position,end)
 		query.collide_with_areas = true
