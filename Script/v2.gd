@@ -791,6 +791,13 @@ func extend_world(layout: Node2D):
 				block(Vector2(start+180,550),Vector2(105,30),tint)
 				block(Vector2(start+290,615),Vector2(85,30),tint)
 				fly_pos = Vector2(start+180,493)
+		# Optional trick platforms over solid ground, never required for a fly.
+		if pattern == 0:
+			add_trick_platform(Vector2(start+290,610),tint,0)
+		elif pattern == 2:
+			add_trick_platform(Vector2(start+310,590),tint,1)
+		elif pattern == 3:
+			add_trick_platform(Vector2(start+390,610),tint,2)
 		var fly := Area2D.new()
 		fly.name = "ExtraFly%d" % n
 		fly.position = fly_pos
@@ -976,3 +983,46 @@ func add_gravity_patch(pos: Vector2, direction: int):
 		player.velocity.y = 100.0 * direction
 		player.cooldown = 0.35
 		player.sync_gravity_visuals())
+
+# Original variations on reactive platform mechanics.
+func add_trick_platform(pos: Vector2, tint: Color, kind: int):
+	var platform := AnimatableBody2D.new()
+	platform.position = pos
+	rectangle(platform,Vector2(82,20),tint.lightened(0.12))
+	add_child(platform)
+	var sensor := Area2D.new()
+	sensor.position = Vector2.ZERO
+	sensor.collision_layer = 0
+	rectangle(sensor,Vector2(94,72),Color.TRANSPARENT)
+	platform.add_child(sensor)
+	var stripe := Polygon2D.new()
+	stripe.polygon = PackedVector2Array([Vector2(-35,-10),Vector2(35,-10),Vector2(35,-7),Vector2(-35,-7)])
+	stripe.color = Color(0.9,0.8,0.5,0.55)
+	platform.add_child(stripe)
+	sensor.body_entered.connect(func(body):
+		if body != player or dying or finished or in_secret or platform.has_meta("busy"): return
+		platform.set_meta("busy",true)
+		stripe.color = Color("#ffb34f")
+		await get_tree().create_timer(0.55,false).timeout
+		if not is_instance_valid(platform): return
+		if kind == 0:
+			var collision := platform.get_node("CollisionShape2D") as CollisionShape2D
+			collision.set_deferred("disabled",true)
+			platform.modulate.a = 0.15
+			await get_tree().create_timer(1.8,false).timeout
+			if not is_instance_valid(platform): return
+			while sensor.overlaps_body(player):
+				await get_tree().create_timer(0.2,false).timeout
+				if not is_instance_valid(platform): return
+			collision.set_deferred("disabled",false)
+			platform.modulate.a = 1.0
+		else:
+			var offset := Vector2(45,0) if kind == 1 else Vector2(0,-45)
+			var motion := platform.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+			motion.tween_property(platform,"position",pos+offset,0.65)
+			motion.tween_interval(0.7)
+			motion.tween_property(platform,"position",pos,0.65)
+			await motion.finished
+			if not is_instance_valid(platform): return
+		stripe.color = Color(0.9,0.8,0.5,0.55)
+		platform.remove_meta("busy"))
