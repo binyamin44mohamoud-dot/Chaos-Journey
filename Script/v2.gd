@@ -8,6 +8,8 @@ var boss_warning: Polygon2D
 var shots: Array[Dictionary] = []
 var deaths := 0
 var checkpoint := Vector2(120, 420)
+var checkpoint_gravity := 1
+var checkpoint_zones: Array[Area2D] = []
 var enemies: Array[Dictionary] = []
 var boss: Area2D
 var hp := 3
@@ -70,6 +72,8 @@ func build_level():
 		remove_child(child)
 		child.queue_free()
 	enemies.clear()
+	checkpoint_zones.clear()
+	checkpoint_gravity = 1
 	shots.clear()
 	boss_clock = 0.0
 	boss_warning = null
@@ -120,17 +124,20 @@ func build_level():
 	camera.limit_top = 0
 	camera.limit_bottom = 900
 	player.add_child(camera)
+	for node in layout.get_node("Checkpoints").get_children():
+		if node is Area2D: checkpoint_zones.append(node)
 	for i in range(9 if level == 0 else 5):
 		var e: Area2D = layout.get_node("Enemies/Slime%d" % (i+1))
+		var near_checkpoint := false
+		for save in checkpoint_zones:
+			if absf(e.position.x-save.position.x) < 300: near_checkpoint = true
+		if near_checkpoint:
+			e.queue_free()
+			continue
 		add_slime(e, i)
 		enemies.append({"node":e,"origin":e.position.x,"phase":float(i),"hp":1 if level == 0 and i < 4 else 2})
 		e.body_entered.connect(func(body):
 			if body == player and player_started: respawn())
-	if level == 0:
-		for x in [1500, 3000]:
-			var save: Area2D = layout.get_node("Checkpoints/Checkpoint%d" % x)
-			save.body_entered.connect(func(body):
-				if body == player: checkpoint = Vector2(save.position.x+60,720))
 	boss = layout.get_node("Enemies/Boss")
 	boss.set_meta("origin",boss.position.x)
 	add_slime(boss, level, true)
@@ -197,9 +204,9 @@ func respawn(cost: int = 1):
 		get_tree().call_deferred("change_scene_to_file","res://v2_death.tscn")
 		return
 	player.gravity_locked = false
-	player.gravity_direction = 1
-	player.up_direction = Vector2.UP
-	player.get_node("AnimatedSprite2D").flip_v = false
+	player.gravity_direction = checkpoint_gravity
+	player.up_direction = Vector2.UP * checkpoint_gravity
+	player.get_node("AnimatedSprite2D").flip_v = checkpoint_gravity == -1
 	player.set_deferred("position",checkpoint)
 	player.velocity = Vector2.ZERO
 	await get_tree().physics_frame
@@ -253,6 +260,9 @@ func _process(delta):
 		var target: float = data.origin + sin(t*1.6+data.phase)*100
 		if abs(player.position.x-e.position.x)<(220 if level == 0 else 320):
 			target = player.position.x
+		for save in checkpoint_zones:
+			if absf(target-save.position.x) < 220:
+				target = save.position.x + (220.0 if data.origin > save.position.x else -220.0)
 		e.position.x = move_toward(e.position.x,target,(125.0 + 85.0 * level + 70.0 * data.origin / world_width)*delta)
 		e.get_node("AnimatedSprite2D").flip_h = target < e.position.x
 	player.gravity_locked = hp > 0 and player.position.x > world_width-850
@@ -363,6 +373,10 @@ func fire_magic():
 
 func _physics_process(delta: float):
 	if get_tree().paused or dying or finished or intro_active or in_secret: return
+	for save in checkpoint_zones:
+		if save.overlaps_body(player) and player.is_on_floor():
+			checkpoint = player.position
+			checkpoint_gravity = player.gravity_direction
 	update_shots(delta)
 
 func update_shots(delta: float):
