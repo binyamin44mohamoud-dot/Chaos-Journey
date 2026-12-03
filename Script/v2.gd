@@ -21,6 +21,8 @@ var death_message: Label
 var pause_panel: Control
 var finished := false
 var flies := 0
+const FLY_GOAL := 12
+var door_block: StaticBody2D
 var intro_active := false
 var secret_layout: Node2D
 var in_secret := false
@@ -95,6 +97,7 @@ func build_level():
 	resize_map(layout)
 	add_child(layout)
 	secret_layout = layout
+	extend_world(layout)
 	var ceiling_hazard: Area2D = layout.get_node("Hazards/CeilingHazard")
 	ceiling_hazard.body_entered.connect(func(body):
 		if body == player: respawn())
@@ -129,8 +132,11 @@ func build_level():
 	player.add_child(camera)
 	for node in layout.get_node("Checkpoints").get_children():
 		if node is Area2D: checkpoint_zones.append(node)
-	for i in range(9 if level == 0 else 5):
-		var e: Area2D = layout.get_node("Enemies/Slime%d" % (i+1))
+	var i := -1
+	for enemy in layout.get_node("Enemies").get_children():
+		if enemy.name == "Boss": continue
+		i += 1
+		var e: Area2D = enemy
 		var near_checkpoint := false
 		for save in checkpoint_zones:
 			if absf(e.position.x-save.position.x) < 300: near_checkpoint = true
@@ -155,8 +161,7 @@ func build_level():
 			flies += 1
 			coin.queue_free())
 	exit_portal = layout.get_node("Teleport/Portal")
-	coin_sign = layout.get_node("Teleport/CoinCounter")
-	coin_sign.text = "flies : 0/6"
+	layout.get_node("Teleport/CoinCounter").hide()
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	hud = Label.new()
@@ -170,6 +175,14 @@ func build_level():
 	death_counter.add_theme_constant_override("outline_size",12)
 	death_counter.text = "Deaths: %d / 5" % deaths
 	layer.add_child(death_counter)
+	coin_sign = Label.new()
+	coin_sign.position = Vector2(16,100)
+	coin_sign.add_theme_font_size_override("font_size",28)
+	coin_sign.add_theme_color_override("font_color",Color("#9fffee"))
+	coin_sign.add_theme_color_override("font_outline_color",Color.BLACK)
+	coin_sign.add_theme_constant_override("outline_size",7)
+	coin_sign.text = "Flies caught: 0 / 12"
+	layer.add_child(coin_sign)
 	death_overlay = ColorRect.new()
 	death_overlay.color = Color(0.12,0.04,0.04,0.8)
 	layer.add_child(death_overlay)
@@ -235,21 +248,13 @@ func _process(delta):
 	if in_secret:
 		if player.position.y > 1300 or player.position.y < 850: leave_secret()
 		return
-	coin_sign.text = "flies : %d/6" % flies
-	if flies == 6 and hp == 0 and exit_portal.overlaps_body(player):
+	coin_sign.text = "Flies caught: %d / %d" % [flies,FLY_GOAL]
+	if flies >= FLY_GOAL and hp == 0 and is_instance_valid(door_block):
+		door_block.queue_free()
+		door_block = null
+	if flies >= FLY_GOAL and hp == 0 and exit_portal.overlaps_body(player):
 		finished = true
-		if level == 0:
-			call_deferred("transition_world")
-		else:
-			if campaign == 1:
-				get_tree().set_meta("level2_unlocked",true)
-				var cfg := ConfigFile.new()
-				cfg.set_value("progress","level2",true)
-				cfg.save("user://progress.cfg")
-				get_tree().call_deferred("change_scene_to_file","res://v2_menu.tscn")
-			else: victory_panel.show()
-			player.set_physics_process(false)
-			player.set_process_unhandled_input(false)
+		call_deferred("celebrate_world")
 		return
 	if player.position.y > 805 or player.position.y < -120:
 		respawn()
@@ -600,7 +605,7 @@ func show_intro(layer: CanvasLayer):
 	layer.add_child(screen)
 	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var label := Label.new()
-	label.text = "Find the 6 flies and you shall gain access to a new world"
+	label.text = "Find the 12 flies and you shall gain access to a new world"
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -733,3 +738,92 @@ func safe_enemy_x(enemy: Area2D, target: float, radius: float) -> float:
 		elif target < current and current >= rock.end.x+radius and target < rock.end.x+radius:
 			target = maxf(target,rock.end.x+radius+1)
 	return target
+
+func extend_world(layout: Node2D):
+	var old_width := world_width
+	world_width *= 2
+	var tint := Color("#65452e") if level == 0 else Color("#52677d")
+	if campaign == 2 and level == 1: tint = Color("#b88648")
+	var platforms := layout.get_node("Platforms")
+	var wall := platforms.get_node("RightWall") as StaticBody2D
+	wall.position.x = world_width
+	solid_bounds.clear()
+	# Keep the original map and add a second stretch with open arenas.
+	block(Vector2(old_width*1.5,722.5),Vector2(old_width,51),tint)
+	block(Vector2(old_width*1.5,34),Vector2(old_width,34),tint)
+	decor_rect(Vector2(old_width,0),Vector2(old_width,765),Color("#92b68a") if level == 0 else Color("#b5d2e8"),-20)
+	for n in range(6):
+		var x := old_width+old_width*(n+1)/8.0
+		var height := 55.0+float(n%2)*25
+		block(Vector2(x,697-height/2),Vector2(100,height),tint)
+		solid_bounds.append(Rect2(x-50,697-height,100,height))
+		var fly := Area2D.new()
+		fly.name = "ExtraFly%d" % n
+		fly.position = Vector2(x,697-height-42)
+		rectangle(fly,Vector2(46,52),Color.TRANSPARENT)
+		layout.get_node("Collectibles").add_child(fly)
+		if n%2 == 0:
+			var trap := zone(Vector2(x+145,681),Vector2(64,32),Color("#c34c39"))
+			trap.body_entered.connect(func(body):
+				if body == player: respawn())
+		var enemy := Area2D.new()
+		enemy.name = "ExtraSlime%d" % n
+		enemy.position = Vector2(x-190,669)
+		rectangle(enemy,Vector2(55,55),Color("#d86b65"))
+		layout.get_node("Enemies").add_child(enemy)
+	var save := Area2D.new()
+	save.name = "ExtensionCheckpoint"
+	save.position = Vector2(old_width+100,370)
+	rectangle(save,Vector2(40,650),Color(0.2,1,0.5,0.25))
+	layout.get_node("Checkpoints").add_child(save)
+	var boss_node := layout.get_node("Enemies/Boss") as Area2D
+	boss_node.position = Vector2(world_width-380,642)
+	var portal := layout.get_node("Teleport/Portal") as Area2D
+	portal.position = Vector2(world_width-70,645)
+	for child in portal.get_children():
+		if child is Polygon2D: child.hide()
+	door_block = StaticBody2D.new()
+	door_block.position = Vector2(world_width-115,637)
+	rectangle(door_block,Vector2(40,120),Color("#754522"))
+	add_child(door_block)
+	decor_rect(Vector2(world_width-124,637),Vector2(8,8),Color.GOLD,3)
+	for node in platforms.get_children():
+		if node is StaticBody2D:
+			var shape := node.get_node("CollisionShape2D") as CollisionShape2D
+			var size: Vector2 = shape.shape.size
+			solid_bounds.append(Rect2(node.position-size/2,size))
+	# Give enemies space away from the narrow opening and the pit.
+	for enemy in layout.get_node("Enemies").get_children():
+		if enemy.name == "Boss" or String(enemy.name).begins_with("Extra"): continue
+		if enemy.position.x < 850 or absf(enemy.position.x-(1100 if level == 1 else 2600)) < 450:
+			enemy.position.x = old_width+250+float(enemy.position.x)*0.08
+
+func celebrate_world():
+	player.set_physics_process(false)
+	player.set_process_unhandled_input(false)
+	var layer := CanvasLayer.new()
+	layer.layer = 25
+	add_child(layer)
+	var cover := ColorRect.new()
+	cover.color = Color(0.03,0.12,0.09,0.78)
+	layer.add_child(cover)
+	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var message := Label.new()
+	message.text = "WORLD CLEARED!\\nThe crown survives another adventure.\\n12 flies caught. Boss defeated.\\nNot bad for a frog XD".replace("\\n","\n")
+	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	message.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	message.add_theme_font_size_override("font_size",36)
+	cover.add_child(message)
+	message.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	await get_tree().create_timer(2.5).timeout
+	layer.queue_free()
+	if level == 0:
+		transition_world()
+	elif campaign == 1:
+		get_tree().set_meta("level2_unlocked",true)
+		var cfg := ConfigFile.new()
+		cfg.set_value("progress","level2",true)
+		cfg.save("user://progress.cfg")
+		get_tree().change_scene_to_file("res://v2_menu.tscn")
+	else:
+		victory_panel.show()
