@@ -841,6 +841,12 @@ func extend_world(layout: Node2D):
 			3:
 				add_trick_platform(Vector2(extra_x,610),tint,1)
 				add_trick_platform(Vector2(extra_x+95,540),tint,0)
+		match (n+stage)%5:
+			0: add_extra_surprise(Vector2(start+430,665),0)
+			1: add_extra_surprise(Vector2(start+430,665),1)
+			2: add_extra_surprise(Vector2(start+430,590),2)
+			3: add_extra_surprise(Vector2(start+430,665),3)
+			4: add_trick_platform(Vector2(start+430,100),tint,0)
 		if n == 2 or n == 4:
 			var mid_save := Area2D.new()
 			mid_save.name = "ParkourCheckpoint%d" % n
@@ -1083,3 +1089,38 @@ func add_bounce_pad(pos: Vector2):
 		if body != player or dying or finished or in_secret: return
 		if player.gravity_direction != 1: return
 		player.velocity.y = -680.0)
+
+func add_extra_surprise(pos: Vector2, kind: int):
+	var patch := zone(pos,Vector2(48,64),Color(0.65,0.4,0.9,0.13))
+	patch.collision_layer = 0
+	var art := patch.get_node("Polygon2D") as Polygon2D
+	if kind == 2:
+		art.polygon = PackedVector2Array([Vector2(-13,0),Vector2(0,-12),Vector2(13,0),Vector2(0,12)])
+		art.color = Color("#f9dc64")
+	elif kind == 3:
+		art.color = Color(0.2,0.85,0.7,0.5)
+	patch.body_entered.connect(func(body):
+		if body != player or dying or finished or in_secret or patch.has_meta("used"): return
+		patch.set_meta("used",true)
+		activate_extra_surprise(patch,art,kind))
+
+func activate_extra_surprise(patch: Area2D, art: Polygon2D, kind: int):
+	match kind:
+		0:
+			player.set_meta("reverse_until",Time.get_ticks_msec()+900)
+			art.color = Color("#db8fff")
+		1:
+			art.color = Color("#ffb34f")
+			for i in range(3):
+				await get_tree().create_timer(0.4,false).timeout
+				if not is_instance_valid(patch): return
+				add_quick_trap(patch.position+Vector2(i*35,16))
+		2:
+			var escape := patch.create_tween()
+			escape.tween_property(art,"position",Vector2(0,-100),0.4)
+			escape.tween_property(art,"modulate:a",0.0,0.4)
+		3:
+			var sign := Label.new()
+			sign.text = "Wrong exit XD"
+			sign.position = Vector2(-60,-65)
+			patch.add_child(sign)
