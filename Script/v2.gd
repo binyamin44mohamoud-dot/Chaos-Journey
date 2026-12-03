@@ -749,49 +749,59 @@ func safe_enemy_x(enemy: Area2D, target: float, radius: float) -> float:
 
 func extend_world(layout: Node2D):
 	var old_width := world_width
-	world_width *= 2
-	var tint := Color("#65452e") if level == 0 else Color("#52677d")
-	if campaign == 2 and level == 1: tint = Color("#b88648")
+	var stage := (campaign-1)*2+level
+	var section_width := 460 if level == 0 else 390
+	world_width = old_width + section_width*6 + 1000
+	var tint: Color = [Color("#65452e"),Color("#52677d"),Color("#6d5035"),Color("#b88648")][stage]
+	var sky: Color = [Color("#92b68a"),Color("#b5d2e8"),Color("#b4d6a1"),Color("#f1d59b")][stage]
 	var platforms := layout.get_node("Platforms")
 	var wall := platforms.get_node("RightWall") as StaticBody2D
 	wall.position.x = world_width
 	solid_bounds.clear()
-	# Keep the original map and add a second stretch with open arenas.
+	decor_rect(Vector2(old_width,0),Vector2(world_width-old_width,765),sky,-20)
+	block(Vector2((old_width+world_width)/2.0,34),Vector2(world_width-old_width,34),tint)
 	var cursor := float(old_width)
+	var patterns := [[0,1,2,0,3,1],[2,3,1,2,0,3],[1,0,3,1,2,0],[3,2,0,3,1,2]]
 	for n in range(6):
-		var pit_x := old_width+old_width*(n+1)/8.0+220.0
-		var gap := 150.0+float(n%3)*15.0
+		var start := float(old_width+180+n*section_width)
+		var pattern: int = patterns[stage][n]
+		var gap := 105.0+stage*10.0
+		var pit_x := start+section_width-100.0
 		block(Vector2((cursor+pit_x)/2,722.5),Vector2(pit_x-cursor,51),tint)
 		cursor = pit_x+gap
-	block(Vector2((cursor+world_width)/2,722.5),Vector2(world_width-cursor,51),tint)
-	block(Vector2(old_width*1.5,34),Vector2(old_width,34),tint)
-	decor_rect(Vector2(old_width,0),Vector2(old_width,765),Color("#92b68a") if level == 0 else Color("#b5d2e8"),-20)
-	for n in range(6):
-		var x := old_width+old_width*(n+1)/8.0
-		var height := 45.0+float(n%3)*22
-		block(Vector2(x,697-height/2),Vector2(100,height),tint)
-		solid_bounds.append(Rect2(x-50,697-height,100,height))
+		var fly_pos := Vector2(start+110,600)
+		match pattern:
+			0:
+				block(Vector2(start+60,675),Vector2(90,44),tint)
+				block(Vector2(start+170,647),Vector2(90,100),tint)
+				fly_pos = Vector2(start+170,554)
+			1:
+				block(Vector2(start+90,100),Vector2(115,98),tint)
+				block(Vector2(start+220,130),Vector2(105,158),tint)
+				fly_pos = Vector2(start+220,250)
+				add_gravity_patch(Vector2(start+35,665),-1)
+				add_gravity_patch(Vector2(start+300,80),1)
+			2:
+				block(Vector2(start+85,660),Vector2(100,74),tint)
+				block(Vector2(start+215,655),Vector2(85,84),tint)
+				add_quick_trap(Vector2(start+150,681))
+				fly_pos = Vector2(start+215,570)
+			3:
+				block(Vector2(start+65,615),Vector2(95,30),tint)
+				block(Vector2(start+180,550),Vector2(105,30),tint)
+				block(Vector2(start+290,615),Vector2(85,30),tint)
+				fly_pos = Vector2(start+180,493)
 		var fly := Area2D.new()
 		fly.name = "ExtraFly%d" % n
-		fly.position = Vector2(x,697-height-42)
+		fly.position = fly_pos
 		rectangle(fly,Vector2(46,52),Color.TRANSPARENT)
 		layout.get_node("Collectibles").add_child(fly)
-		block(Vector2(x+95,697-height/2-35),Vector2(70,height+70),tint)
-		solid_bounds.append(Rect2(x+60,627-height,70,height+70))
-		add_quick_trap(Vector2(x-85,681))
-		if n%2 == 1:
-			block(Vector2(x,110),Vector2(125,95),tint)
-			solid_bounds.append(Rect2(x-62.5,62.5,125,95))
 		var enemy := Area2D.new()
 		enemy.name = "ExtraSlime%d" % n
-		enemy.position = Vector2(x-190,669)
+		enemy.position = Vector2(start+15,669)
 		rectangle(enemy,Vector2(55,55),Color("#d86b65"))
 		layout.get_node("Enemies").add_child(enemy)
-		var extra := Area2D.new()
-		extra.name = "ExtraGuard%d" % n
-		extra.position = Vector2(x-270,669)
-		rectangle(extra,Vector2(55,55),Color("#d86b65"))
-		layout.get_node("Enemies").add_child(extra)
+	block(Vector2((cursor+world_width)/2,722.5),Vector2(world_width-cursor,51),tint)
 	var save := Area2D.new()
 	save.name = "ExtensionCheckpoint"
 	save.position = Vector2(old_width+100,370)
@@ -948,3 +958,21 @@ func vertical_spikes(hazard: Area2D):
 		spike.color = Color("#bc4545") if level == 0 else Color("#459fc9")
 		spike.z_index = 3
 		hazard.add_child(spike)
+
+# A faint patch changes gravity once per entry, only in the indicated direction.
+func add_gravity_patch(pos: Vector2, direction: int):
+	var patch := zone(pos,Vector2(52,70),Color(0.65,0.35,0.95,0.10))
+	patch.collision_layer = 0
+	var mark := Polygon2D.new()
+	mark.polygon = PackedVector2Array([Vector2(-9,5),Vector2(0,-8),Vector2(9,5)])
+	mark.scale.y = -direction
+	mark.color = Color(0.8,0.65,1.0,0.35)
+	patch.add_child(mark)
+	patch.body_entered.connect(func(body):
+		if body != player or dying or finished or in_secret: return
+		if player.gravity_locked or player.gravity_direction == direction: return
+		player.gravity_direction = direction
+		player.up_direction = Vector2.UP * direction
+		player.velocity.y = 100.0 * direction
+		player.cooldown = 0.35
+		player.sync_gravity_visuals())
