@@ -1,0 +1,860 @@
+[gd_scene load_steps=26 format=3]
+
+[sub_resource type="RectangleShape2D" id="Shape_1"]
+size = Vector2(650, 60)
+
+[sub_resource type="RectangleShape2D" id="Shape_2"]
+size = Vector2(950, 60)
+
+[sub_resource type="RectangleShape2D" id="Shape_3"]
+size = Vector2(75, 145)
+
+[sub_resource type="RectangleShape2D" id="Shape_4"]
+size = Vector2(75, 190)
+
+[sub_resource type="RectangleShape2D" id="Shape_5"]
+size = Vector2(75, 145)
+
+[sub_resource type="RectangleShape2D" id="Shape_6"]
+size = Vector2(2400, 40)
+
+[sub_resource type="RectangleShape2D" id="Shape_7"]
+size = Vector2(40, 900)
+
+[sub_resource type="RectangleShape2D" id="Shape_8"]
+size = Vector2(40, 900)
+
+[sub_resource type="RectangleShape2D" id="Shape_9"]
+size = Vector2(100, 500)
+
+[sub_resource type="RectangleShape2D" id="Shape_10"]
+size = Vector2(900, 210)
+
+[sub_resource type="RectangleShape2D" id="Shape_11"]
+size = Vector2(800, 40)
+
+[sub_resource type="RectangleShape2D" id="Shape_12"]
+size = Vector2(100, 45)
+
+[sub_resource type="RectangleShape2D" id="Shape_13"]
+size = Vector2(46, 52)
+
+[sub_resource type="RectangleShape2D" id="Shape_14"]
+size = Vector2(46, 52)
+
+[sub_resource type="RectangleShape2D" id="Shape_15"]
+size = Vector2(46, 52)
+
+[sub_resource type="RectangleShape2D" id="Shape_16"]
+size = Vector2(46, 52)
+
+[sub_resource type="RectangleShape2D" id="Shape_17"]
+size = Vector2(46, 52)
+
+[sub_resource type="RectangleShape2D" id="Shape_18"]
+size = Vector2(46, 52)
+
+[sub_resource type="RectangleShape2D" id="Shape_19"]
+size = Vector2(55, 55)
+
+[sub_resource type="RectangleShape2D" id="Shape_20"]
+size = Vector2(55, 55)
+
+[sub_resource type="RectangleShape2D" id="Shape_21"]
+size = Vector2(55, 55)
+
+[sub_resource type="RectangleShape2D" id="Shape_22"]
+size = Vector2(55, 55)
+
+[sub_resource type="RectangleShape2D" id="Shape_23"]
+size = Vector2(55, 55)
+
+[sub_resource type="RectangleShape2D" id="Shape_24"]
+size = Vector2(110, 110)
+
+[sub_resource type="RectangleShape2D" id="Shape_25"]
+size = Vector2(50, 780)
+
+[node name="DesertWorld" type="Node2D"]
+
+[node name="Background" type="Node2D" parent="."]
+
+[node name="Sky" type="Polygon2D" parent="Background"]
+polygon = PackedVector2Array(0, 0, 2400, 0, 2400, 900, 0, 900)
+color = Color(0.95,0.82,0.57,1)
+z_index = -20
+
+[node name="Mountain0" type="Polygon2D" parent="Background"]
+polygon = PackedVector2Array(-200, 820, 120, 180, 450, 820)
+color = Color(0.78,0.56,0.3,1)
+z_index = -17
+
+[node name="Snow0" type="Polygon2D" parent="Background"]
+polygon = PackedVector2Array(120, 180, 10, 400, 230, 400)
+color = Color(0.9,0.7,0.42,1)
+z_index = -16
+
+[node name="Mountain1" type="Polygon2D" parent="Background"]
+polygon = PackedVector2Array(450, 820, 770, 180, 1100, 820)
+color = Color(0.78,0.56,0.3,1)
+z_index = -17
+
+[node name="Snow1" type="Polygon2D" parent="Background"]
+polygon = PackedVector2Array(770, 180, 660, 400, 880, 400)
+color = Color(0.9,0.7,0.42,1)
+z_index = -16
+
+[node name="Mountain2" type="Polygon2D" parent="Background"]
+polygon = PackedVector2Array(1100, 820, 1420, 180, 1750, 820)
+color = Color(0.78,0.56,0.3,1)
+z_index = -17
+
+[node name="Snow2" type="Polygon2D" parent="Background"]
+polygon = PackedVector2Array(1420, 180, 1310, 400, 1530, 400)
+color = Color(0.9,0.7,0.42,1)
+z_index = -16
+
+[node name="Mountain3" type="Polygon2D" parent="Background"]
+polygon = PackedVector2Array(1750, 820, 2070, 180, 2400, 820)
+color = Color(0.78,0.56,0.3,1)
+z_index = -17
+
+[node name="Snow3" type="Polygon2D" parent="Background"]
+polygon = PackedVector2Array(2070, 180, 1960, 400, 2180, 400)
+color = Color(0.9,0.7,0.42,1)
+z_index = -16
+
+[node name="Mountain4" type="Polygon2D" parent="Background"]
+polygon = PackedVector2Array(2400, 820, 2720, 180, 3050, 820)
+color = Color(0.78,0.56,0.3,1)
+z_index = -17
+
+[node name="Snow4" type="Polygon2D" parent="Background"]
+polygon = PackedVector2Array(2720, 180, 2610, 400, 2830, 400)
+color = Color(0.9,0.7,0.42,1)
+z_index = -16
+
+[node name="Trunk0" type="Polygon2D" parent="Background"]
+visible = false
+polygon = PackedVector2Array(165, 500, 195, 500, 195, 820, 165, 820)
+color = Color(0.39215686274509803, 0.4588235294117647, 0.5411764705882353, 1)
+z_index = -12
+
+[node name="Tree0" type="Polygon2D" parent="Background"]
+visible = false
+polygon = PackedVector2Array(180, 400, 90, 600, 270, 600)
+color = Color(0.2823529411764706, 0.4235294117647059, 0.40784313725490196, 1)
+z_index = -11
+
+[node name="TreeSnow0" type="Polygon2D" parent="Background"]
+visible = false
+polygon = PackedVector2Array(180, 400, 140, 488, 220, 488)
+color = Color(0.9411764705882353, 0.9607843137254902, 0.9803921568627451, 1)
+z_index = -10
+
+[node name="Trunk1" type="Polygon2D" parent="Background"]
+visible = false
+polygon = PackedVector2Array(555, 470, 585, 470, 585, 820, 555, 820)
+color = Color(0.39215686274509803, 0.4588235294117647, 0.5411764705882353, 1)
+z_index = -12
+
+[node name="Tree1" type="Polygon2D" parent="Background"]
+visible = false
+polygon = PackedVector2Array(570, 370, 480, 570, 660, 570)
+color = Color(0.2823529411764706, 0.4235294117647059, 0.40784313725490196, 1)
+z_index = -11
+
+[node name="TreeSnow1" type="Polygon2D" parent="Background"]
+visible = false
+polygon = PackedVector2Array(570, 370, 530, 458, 610, 458)
+color = Color(0.9411764705882353, 0.9607843137254902, 0.9803921568627451, 1)
+z_index = -10
+
+[node name="Trunk2" type="Polygon2D" parent="Background"]
+visible = false
+polygon = PackedVector2Array(945, 560, 975, 560, 975, 820, 945, 820)
+color = Color(0.39215686274509803, 0.4588235294117647, 0.5411764705882353, 1)
+z_index = -12
+
+[node name="Tree2" type="Polygon2D" parent="Background"]
+visible = false
+polygon = PackedVector2Array(960, 460, 870, 660, 1050, 660)
+color = Color(0.2823529411764706, 0.4235294117647059, 0.40784313725490196, 1)
+z_index = -11
+
+[node name="TreeSnow2" type="Polygon2D" parent="Background"]
+visible = false
+polygon = PackedVector2Array(960, 460, 920, 548, 1000, 548)
+color = Color(0.9411764705882353, 0.9607843137254902, 0.9803921568627451, 1)
+z_index = -10
+
+[node name="Trunk3" type="Polygon2D" parent="Background"]
+visible = false
+polygon = PackedVector2Array(1335, 530, 1365, 530, 1365, 820, 1335, 820)
+color = Color(0.39215686274509803, 0.4588235294117647, 0.5411764705882353, 1)
+z_index = -12
+
+[node name="Tree3" type="Polygon2D" parent="Background"]
+visible = false
+polygon = PackedVector2Array(1350, 430, 1260, 630, 1440, 630)
+color = Color(0.2823529411764706, 0.4235294117647059, 0.40784313725490196, 1)
+z_index = -11
+
+[node name="TreeSnow3" type="Polygon2D" parent="Background"]
+visible = false
+polygon = PackedVector2Array(1350, 430, 1310, 518, 1390, 518)
+color = Color(0.9411764705882353, 0.9607843137254902, 0.9803921568627451, 1)
+z_index = -10
+
+[node name="Trunk4" type="Polygon2D" parent="Background"]
+visible = false
+polygon = PackedVector2Array(1725, 500, 1755, 500, 1755, 820, 1725, 820)
+color = Color(0.39215686274509803, 0.4588235294117647, 0.5411764705882353, 1)
+z_index = -12
+
+[node name="Tree4" type="Polygon2D" parent="Background"]
+visible = false
+polygon = PackedVector2Array(1740, 400, 1650, 600, 1830, 600)
+color = Color(0.2823529411764706, 0.4235294117647059, 0.40784313725490196, 1)
+z_index = -11
+
+[node name="TreeSnow4" type="Polygon2D" parent="Background"]
+visible = false
+polygon = PackedVector2Array(1740, 400, 1700, 488, 1780, 488)
+color = Color(0.9411764705882353, 0.9607843137254902, 0.9803921568627451, 1)
+z_index = -10
+
+[node name="Trunk5" type="Polygon2D" parent="Background"]
+visible = false
+polygon = PackedVector2Array(2115, 470, 2145, 470, 2145, 820, 2115, 820)
+color = Color(0.39215686274509803, 0.4588235294117647, 0.5411764705882353, 1)
+z_index = -12
+
+[node name="Tree5" type="Polygon2D" parent="Background"]
+visible = false
+polygon = PackedVector2Array(2130, 370, 2040, 570, 2220, 570)
+color = Color(0.2823529411764706, 0.4235294117647059, 0.40784313725490196, 1)
+z_index = -11
+
+[node name="TreeSnow5" type="Polygon2D" parent="Background"]
+visible = false
+polygon = PackedVector2Array(2130, 370, 2090, 458, 2170, 458)
+color = Color(0.9411764705882353, 0.9607843137254902, 0.9803921568627451, 1)
+z_index = -10
+
+[node name="Platforms" type="Node2D" parent="."]
+
+[node name="GroundLeft" type="StaticBody2D" parent="Platforms"]
+position = Vector2(325, 850)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/GroundLeft"]
+shape = SubResource("Shape_1")
+
+[node name="Polygon2D" type="Polygon2D" parent="Platforms/GroundLeft"]
+polygon = PackedVector2Array(-325, -30, 325, -30, 325, 30, -325, 30)
+color = Color(0.76,0.48,0.23,1)
+z_index = 0
+
+[node name="TopEdge" type="Polygon2D" parent="Platforms/GroundLeft"]
+polygon = PackedVector2Array(-325, -30, 325, -30, 325, -25, -325, -25)
+color = Color(0.76,0.48,0.23,1)
+z_index = 2
+
+[node name="BottomEdge" type="Polygon2D" parent="Platforms/GroundLeft"]
+polygon = PackedVector2Array(-325, 25, 325, 25, 325, 30, -325, 30)
+color = Color(0.76,0.48,0.23,1)
+z_index = 2
+
+[node name="GroundRight" type="StaticBody2D" parent="Platforms"]
+position = Vector2(1925, 850)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/GroundRight"]
+shape = SubResource("Shape_2")
+
+[node name="Polygon2D" type="Polygon2D" parent="Platforms/GroundRight"]
+polygon = PackedVector2Array(-475, -30, 475, -30, 475, 30, -475, 30)
+color = Color(0.76,0.48,0.23,1)
+z_index = 0
+
+[node name="TopEdge" type="Polygon2D" parent="Platforms/GroundRight"]
+polygon = PackedVector2Array(-475, -30, 475, -30, 475, -25, -475, -25)
+color = Color(0.76,0.48,0.23,1)
+z_index = 2
+
+[node name="BottomEdge" type="Polygon2D" parent="Platforms/GroundRight"]
+polygon = PackedVector2Array(-475, 25, 475, 25, 475, 30, -475, 30)
+color = Color(0.76,0.48,0.23,1)
+z_index = 2
+
+[node name="Parkour1" type="StaticBody2D" parent="Platforms"]
+position = Vector2(850, 827.5)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/Parkour1"]
+shape = SubResource("Shape_3")
+
+[node name="Polygon2D" type="Polygon2D" parent="Platforms/Parkour1"]
+polygon = PackedVector2Array(-37.5, -72.5, 37.5, -72.5, 37.5, 72.5, -37.5, 72.5)
+color = Color(0.76,0.48,0.23,1)
+z_index = 0
+
+[node name="TopEdge" type="Polygon2D" parent="Platforms/Parkour1"]
+polygon = PackedVector2Array(-37.5, -72.5, 37.5, -72.5, 37.5, -67.5, -37.5, -67.5)
+color = Color(0.76,0.48,0.23,1)
+z_index = 2
+
+[node name="BottomEdge" type="Polygon2D" parent="Platforms/Parkour1"]
+polygon = PackedVector2Array(-37.5, 67.5, 37.5, 67.5, 37.5, 72.5, -37.5, 72.5)
+color = Color(0.76,0.48,0.23,1)
+z_index = 2
+
+[node name="Parkour2" type="StaticBody2D" parent="Platforms"]
+position = Vector2(1050, 805)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/Parkour2"]
+shape = SubResource("Shape_4")
+
+[node name="Polygon2D" type="Polygon2D" parent="Platforms/Parkour2"]
+polygon = PackedVector2Array(-37.5, -95, 37.5, -95, 37.5, 95, -37.5, 95)
+color = Color(0.76,0.48,0.23,1)
+z_index = 0
+
+[node name="TopEdge" type="Polygon2D" parent="Platforms/Parkour2"]
+polygon = PackedVector2Array(-37.5, -95, 37.5, -95, 37.5, -90, -37.5, -90)
+color = Color(0.76,0.48,0.23,1)
+z_index = 2
+
+[node name="BottomEdge" type="Polygon2D" parent="Platforms/Parkour2"]
+polygon = PackedVector2Array(-37.5, 90, 37.5, 90, 37.5, 95, -37.5, 95)
+color = Color(0.76,0.48,0.23,1)
+z_index = 2
+
+[node name="Parkour3" type="StaticBody2D" parent="Platforms"]
+position = Vector2(1250, 827.5)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/Parkour3"]
+shape = SubResource("Shape_5")
+
+[node name="Polygon2D" type="Polygon2D" parent="Platforms/Parkour3"]
+polygon = PackedVector2Array(-37.5, -72.5, 37.5, -72.5, 37.5, 72.5, -37.5, 72.5)
+color = Color(0.76,0.48,0.23,1)
+z_index = 0
+
+[node name="TopEdge" type="Polygon2D" parent="Platforms/Parkour3"]
+polygon = PackedVector2Array(-37.5, -72.5, 37.5, -72.5, 37.5, -67.5, -37.5, -67.5)
+color = Color(0.76,0.48,0.23,1)
+z_index = 2
+
+[node name="BottomEdge" type="Polygon2D" parent="Platforms/Parkour3"]
+polygon = PackedVector2Array(-37.5, 67.5, 37.5, 67.5, 37.5, 72.5, -37.5, 72.5)
+color = Color(0.76,0.48,0.23,1)
+z_index = 2
+
+[node name="Ceiling" type="StaticBody2D" parent="Platforms"]
+position = Vector2(1200, 40)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/Ceiling"]
+shape = SubResource("Shape_6")
+
+[node name="Polygon2D" type="Polygon2D" parent="Platforms/Ceiling"]
+polygon = PackedVector2Array(-1200, -20, 1200, -20, 1200, 20, -1200, 20)
+color = Color(0.76,0.48,0.23,1)
+z_index = 0
+
+[node name="TopEdge" type="Polygon2D" parent="Platforms/Ceiling"]
+polygon = PackedVector2Array(-1200, -20, 1200, -20, 1200, -15, -1200, -15)
+color = Color(0.76,0.48,0.23,1)
+z_index = 2
+
+[node name="BottomEdge" type="Polygon2D" parent="Platforms/Ceiling"]
+polygon = PackedVector2Array(-1200, 15, 1200, 15, 1200, 20, -1200, 20)
+color = Color(0.76,0.48,0.23,1)
+z_index = 2
+
+[node name="LeftWall" type="StaticBody2D" parent="Platforms"]
+position = Vector2(0, 450)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/LeftWall"]
+shape = SubResource("Shape_7")
+
+[node name="Polygon2D" type="Polygon2D" parent="Platforms/LeftWall"]
+polygon = PackedVector2Array(-20, -450, 20, -450, 20, 450, -20, 450)
+color = Color(0.76,0.48,0.23,1)
+z_index = 0
+
+[node name="TopEdge" type="Polygon2D" parent="Platforms/LeftWall"]
+polygon = PackedVector2Array(-20, -450, 20, -450, 20, -445, -20, -445)
+color = Color(0.76,0.48,0.23,1)
+z_index = 2
+
+[node name="BottomEdge" type="Polygon2D" parent="Platforms/LeftWall"]
+polygon = PackedVector2Array(-20, 445, 20, 445, 20, 450, -20, 450)
+color = Color(0.76,0.48,0.23,1)
+z_index = 2
+
+[node name="RightWall" type="StaticBody2D" parent="Platforms"]
+position = Vector2(2400, 450)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/RightWall"]
+shape = SubResource("Shape_8")
+
+[node name="Polygon2D" type="Polygon2D" parent="Platforms/RightWall"]
+polygon = PackedVector2Array(-20, -450, 20, -450, 20, 450, -20, 450)
+color = Color(0.76,0.48,0.23,1)
+z_index = 0
+
+[node name="TopEdge" type="Polygon2D" parent="Platforms/RightWall"]
+polygon = PackedVector2Array(-20, -450, 20, -450, 20, -445, -20, -445)
+color = Color(0.76,0.48,0.23,1)
+z_index = 2
+
+[node name="BottomEdge" type="Polygon2D" parent="Platforms/RightWall"]
+polygon = PackedVector2Array(-20, 445, 20, 445, 20, 450, -20, 450)
+color = Color(0.76,0.48,0.23,1)
+z_index = 2
+
+[node name="GravityBarrier" type="StaticBody2D" parent="Platforms"]
+position = Vector2(290, 570)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/GravityBarrier"]
+shape = SubResource("Shape_9")
+
+[node name="Polygon2D" type="Polygon2D" parent="Platforms/GravityBarrier"]
+polygon = PackedVector2Array(-50, -250, 50, -250, 50, 250, -50, 250)
+color = Color(0.76,0.48,0.23,1)
+z_index = 0
+
+[node name="TopEdge" type="Polygon2D" parent="Platforms/GravityBarrier"]
+polygon = PackedVector2Array(-50, -250, 50, -250, 50, -245, -50, -245)
+color = Color(0.76,0.48,0.23,1)
+z_index = 2
+
+[node name="BottomEdge" type="Polygon2D" parent="Platforms/GravityBarrier"]
+polygon = PackedVector2Array(-50, 245, 50, 245, 50, 250, -50, 250)
+color = Color(0.76,0.48,0.23,1)
+z_index = 2
+
+[node name="Hazards" type="Node2D" parent="."]
+
+[node name="CeilingHazard" type="Area2D" parent="Hazards"]
+position = Vector2(1050, 165)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hazards/CeilingHazard"]
+shape = SubResource("Shape_10")
+
+[node name="Polygon2D" type="Polygon2D" parent="Hazards/CeilingHazard"]
+polygon = PackedVector2Array(-450, -105, 450, -105, 450, 105, -450, 105)
+color = Color(0.25,0.7,1,0.09)
+z_index = 0
+
+[node name="Crystal0" type="Polygon2D" parent="Hazards"]
+polygon = PackedVector2Array(600, 60, 645, 60, 648, 105, 624, 255, 604, 110)
+color = Color(0.2196078431372549, 0.5333333333333333, 0.7294117647058823, 1)
+z_index = 3
+
+[node name="CrystalHighlight0" type="Polygon2D" parent="Hazards"]
+polygon = PackedVector2Array(610, 65, 625, 65, 624, 255, 612, 110)
+color = Color(0.7254901960784313, 0.9372549019607843, 1, 1)
+z_index = 4
+
+[node name="Crystal1" type="Polygon2D" parent="Hazards"]
+polygon = PackedVector2Array(655, 60, 700, 60, 703, 105, 679, 255, 659, 110)
+color = Color(0.2196078431372549, 0.5333333333333333, 0.7294117647058823, 1)
+z_index = 3
+
+[node name="CrystalHighlight1" type="Polygon2D" parent="Hazards"]
+polygon = PackedVector2Array(665, 65, 680, 65, 679, 255, 667, 110)
+color = Color(0.7254901960784313, 0.9372549019607843, 1, 1)
+z_index = 4
+
+[node name="Crystal2" type="Polygon2D" parent="Hazards"]
+polygon = PackedVector2Array(710, 60, 755, 60, 758, 105, 734, 255, 714, 110)
+color = Color(0.2196078431372549, 0.5333333333333333, 0.7294117647058823, 1)
+z_index = 3
+
+[node name="CrystalHighlight2" type="Polygon2D" parent="Hazards"]
+polygon = PackedVector2Array(720, 65, 735, 65, 734, 255, 722, 110)
+color = Color(0.7254901960784313, 0.9372549019607843, 1, 1)
+z_index = 4
+
+[node name="Crystal3" type="Polygon2D" parent="Hazards"]
+polygon = PackedVector2Array(765, 60, 810, 60, 813, 105, 789, 255, 769, 110)
+color = Color(0.2196078431372549, 0.5333333333333333, 0.7294117647058823, 1)
+z_index = 3
+
+[node name="CrystalHighlight3" type="Polygon2D" parent="Hazards"]
+polygon = PackedVector2Array(775, 65, 790, 65, 789, 255, 777, 110)
+color = Color(0.7254901960784313, 0.9372549019607843, 1, 1)
+z_index = 4
+
+[node name="Crystal4" type="Polygon2D" parent="Hazards"]
+polygon = PackedVector2Array(820, 60, 865, 60, 868, 105, 844, 255, 824, 110)
+color = Color(0.2196078431372549, 0.5333333333333333, 0.7294117647058823, 1)
+z_index = 3
+
+[node name="CrystalHighlight4" type="Polygon2D" parent="Hazards"]
+polygon = PackedVector2Array(830, 65, 845, 65, 844, 255, 832, 110)
+color = Color(0.7254901960784313, 0.9372549019607843, 1, 1)
+z_index = 4
+
+[node name="Crystal5" type="Polygon2D" parent="Hazards"]
+polygon = PackedVector2Array(875, 60, 920, 60, 923, 105, 899, 255, 879, 110)
+color = Color(0.2196078431372549, 0.5333333333333333, 0.7294117647058823, 1)
+z_index = 3
+
+[node name="CrystalHighlight5" type="Polygon2D" parent="Hazards"]
+polygon = PackedVector2Array(885, 65, 900, 65, 899, 255, 887, 110)
+color = Color(0.7254901960784313, 0.9372549019607843, 1, 1)
+z_index = 4
+
+[node name="Crystal6" type="Polygon2D" parent="Hazards"]
+polygon = PackedVector2Array(930, 60, 975, 60, 978, 105, 954, 255, 934, 110)
+color = Color(0.2196078431372549, 0.5333333333333333, 0.7294117647058823, 1)
+z_index = 3
+
+[node name="CrystalHighlight6" type="Polygon2D" parent="Hazards"]
+polygon = PackedVector2Array(940, 65, 955, 65, 954, 255, 942, 110)
+color = Color(0.7254901960784313, 0.9372549019607843, 1, 1)
+z_index = 4
+
+[node name="Crystal7" type="Polygon2D" parent="Hazards"]
+polygon = PackedVector2Array(985, 60, 1030, 60, 1033, 105, 1009, 255, 989, 110)
+color = Color(0.2196078431372549, 0.5333333333333333, 0.7294117647058823, 1)
+z_index = 3
+
+[node name="CrystalHighlight7" type="Polygon2D" parent="Hazards"]
+polygon = PackedVector2Array(995, 65, 1010, 65, 1009, 255, 997, 110)
+color = Color(0.7254901960784313, 0.9372549019607843, 1, 1)
+z_index = 4
+
+[node name="Crystal8" type="Polygon2D" parent="Hazards"]
+polygon = PackedVector2Array(1040, 60, 1085, 60, 1088, 105, 1064, 255, 1044, 110)
+color = Color(0.2196078431372549, 0.5333333333333333, 0.7294117647058823, 1)
+z_index = 3
+
+[node name="CrystalHighlight8" type="Polygon2D" parent="Hazards"]
+polygon = PackedVector2Array(1050, 65, 1065, 65, 1064, 255, 1052, 110)
+color = Color(0.7254901960784313, 0.9372549019607843, 1, 1)
+z_index = 4
+
+[node name="Crystal9" type="Polygon2D" parent="Hazards"]
+polygon = PackedVector2Array(1095, 60, 1140, 60, 1143, 105, 1119, 255, 1099, 110)
+color = Color(0.2196078431372549, 0.5333333333333333, 0.7294117647058823, 1)
+z_index = 3
+
+[node name="CrystalHighlight9" type="Polygon2D" parent="Hazards"]
+polygon = PackedVector2Array(1105, 65, 1120, 65, 1119, 255, 1107, 110)
+color = Color(0.7254901960784313, 0.9372549019607843, 1, 1)
+z_index = 4
+
+[node name="Crystal10" type="Polygon2D" parent="Hazards"]
+polygon = PackedVector2Array(1150, 60, 1195, 60, 1198, 105, 1174, 255, 1154, 110)
+color = Color(0.2196078431372549, 0.5333333333333333, 0.7294117647058823, 1)
+z_index = 3
+
+[node name="CrystalHighlight10" type="Polygon2D" parent="Hazards"]
+polygon = PackedVector2Array(1160, 65, 1175, 65, 1174, 255, 1162, 110)
+color = Color(0.7254901960784313, 0.9372549019607843, 1, 1)
+z_index = 4
+
+[node name="Crystal11" type="Polygon2D" parent="Hazards"]
+polygon = PackedVector2Array(1205, 60, 1250, 60, 1253, 105, 1229, 255, 1209, 110)
+color = Color(0.2196078431372549, 0.5333333333333333, 0.7294117647058823, 1)
+z_index = 3
+
+[node name="CrystalHighlight11" type="Polygon2D" parent="Hazards"]
+polygon = PackedVector2Array(1215, 65, 1230, 65, 1229, 255, 1217, 110)
+color = Color(0.7254901960784313, 0.9372549019607843, 1, 1)
+z_index = 4
+
+[node name="Crystal12" type="Polygon2D" parent="Hazards"]
+polygon = PackedVector2Array(1260, 60, 1305, 60, 1308, 105, 1284, 255, 1264, 110)
+color = Color(0.2196078431372549, 0.5333333333333333, 0.7294117647058823, 1)
+z_index = 3
+
+[node name="CrystalHighlight12" type="Polygon2D" parent="Hazards"]
+polygon = PackedVector2Array(1270, 65, 1285, 65, 1284, 255, 1272, 110)
+color = Color(0.7254901960784313, 0.9372549019607843, 1, 1)
+z_index = 4
+
+[node name="Crystal13" type="Polygon2D" parent="Hazards"]
+polygon = PackedVector2Array(1315, 60, 1360, 60, 1363, 105, 1339, 255, 1319, 110)
+color = Color(0.2196078431372549, 0.5333333333333333, 0.7294117647058823, 1)
+z_index = 3
+
+[node name="CrystalHighlight13" type="Polygon2D" parent="Hazards"]
+polygon = PackedVector2Array(1325, 65, 1340, 65, 1339, 255, 1327, 110)
+color = Color(0.7254901960784313, 0.9372549019607843, 1, 1)
+z_index = 4
+
+[node name="Crystal14" type="Polygon2D" parent="Hazards"]
+polygon = PackedVector2Array(1370, 60, 1415, 60, 1418, 105, 1394, 255, 1374, 110)
+color = Color(0.2196078431372549, 0.5333333333333333, 0.7294117647058823, 1)
+z_index = 3
+
+[node name="CrystalHighlight14" type="Polygon2D" parent="Hazards"]
+polygon = PackedVector2Array(1380, 65, 1395, 65, 1394, 255, 1382, 110)
+color = Color(0.7254901960784313, 0.9372549019607843, 1, 1)
+z_index = 4
+
+[node name="Crystal15" type="Polygon2D" parent="Hazards"]
+polygon = PackedVector2Array(1425, 60, 1470, 60, 1473, 105, 1449, 255, 1429, 110)
+color = Color(0.2196078431372549, 0.5333333333333333, 0.7294117647058823, 1)
+z_index = 3
+
+[node name="CrystalHighlight15" type="Polygon2D" parent="Hazards"]
+polygon = PackedVector2Array(1435, 65, 1450, 65, 1449, 255, 1437, 110)
+color = Color(0.7254901960784313, 0.9372549019607843, 1, 1)
+z_index = 4
+
+[node name="Crystal16" type="Polygon2D" parent="Hazards"]
+polygon = PackedVector2Array(1480, 60, 1525, 60, 1528, 105, 1504, 255, 1484, 110)
+color = Color(0.2196078431372549, 0.5333333333333333, 0.7294117647058823, 1)
+z_index = 3
+
+[node name="CrystalHighlight16" type="Polygon2D" parent="Hazards"]
+polygon = PackedVector2Array(1490, 65, 1505, 65, 1504, 255, 1492, 110)
+color = Color(0.7254901960784313, 0.9372549019607843, 1, 1)
+z_index = 4
+
+[node name="Pit" type="Area2D" parent="Hazards"]
+position = Vector2(1050, 890)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hazards/Pit"]
+shape = SubResource("Shape_11")
+
+[node name="Polygon2D" type="Polygon2D" parent="Hazards/Pit"]
+polygon = PackedVector2Array(-400, -20, 400, -20, 400, 20, -400, 20)
+color = Color(0.5019607843137255, 0.7803921568627451, 0.9294117647058824, 1)
+z_index = 0
+
+[node name="Surprise" type="Area2D" parent="Hazards"]
+position = Vector2(1730, 795)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hazards/Surprise"]
+shape = SubResource("Shape_12")
+
+[node name="Polygon2D" type="Polygon2D" parent="Hazards/Surprise"]
+polygon = PackedVector2Array(-50, -22.5, 50, -22.5, 50, 22.5, -50, 22.5)
+color = Color(0.8,0.55,0.2,0.35)
+z_index = 0
+
+[node name="Collectibles" type="Node2D" parent="."]
+
+[node name="Coin1" type="Area2D" parent="Collectibles"]
+position = Vector2(150, 770)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Collectibles/Coin1"]
+shape = SubResource("Shape_13")
+
+[node name="Polygon2D" type="Polygon2D" parent="Collectibles/Coin1"]
+polygon = PackedVector2Array(-23, -26, 23, -26, 23, 26, -23, 26)
+color = Color(0,0,0,0)
+z_index = 0
+
+[node name="Gold0" type="Polygon2D" parent="Collectibles/Coin1"]
+polygon = PackedVector2Array(20, 0, 18.477590650225736, 9.184402376762154, 14.142135623730951, 16.97056274847714, 7.653668647301797, 22.17310878027088, 1.2246467991473533e-15, 24, -7.653668647301794, 22.17310878027088, -14.14213562373095, 16.970562748477143, -18.477590650225736, 9.184402376762158, -20, 2.9391523179536475e-15, -18.477590650225736, -9.184402376762153, -14.142135623730955, -16.97056274847714, -7.6536686473018065, -22.173108780270876, -3.673940397442059e-15, -24, 7.6536686473018, -22.17310878027088, 14.142135623730947, -16.970562748477143, 18.47759065022573, -9.184402376762169)
+color = Color(0.9137254901960784, 0.6666666666666666, 0.12941176470588237, 1)
+z_index = 4
+
+[node name="Gold1" type="Polygon2D" parent="Collectibles/Coin1"]
+polygon = PackedVector2Array(13, 0, 12.010433922646728, 6.888301782571616, 9.19238815542512, 12.727922061357855, 4.974884620746168, 16.62983158520316, 7.960204194457796e-16, 18, -4.974884620746166, 16.62983158520316, -9.192388155425117, 12.727922061357857, -12.010433922646728, 6.888301782571618, -13, 2.204364238465236e-15, -12.010433922646728, -6.888301782571615, -9.192388155425121, -12.727922061357855, -4.974884620746175, -16.629831585203156, -2.3880612583373385e-15, -18, 4.97488462074617, -16.62983158520316, 9.192388155425116, -12.727922061357857, 12.010433922646724, -6.888301782571626)
+color = Color(1, 0.8980392156862745, 0.47058823529411764, 1)
+z_index = 5
+
+[node name="Coin2" type="Area2D" parent="Collectibles"]
+position = Vector2(450, 110)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Collectibles/Coin2"]
+shape = SubResource("Shape_14")
+
+[node name="Polygon2D" type="Polygon2D" parent="Collectibles/Coin2"]
+polygon = PackedVector2Array(-23, -26, 23, -26, 23, 26, -23, 26)
+color = Color(0,0,0,0)
+z_index = 0
+
+[node name="Gold0" type="Polygon2D" parent="Collectibles/Coin2"]
+polygon = PackedVector2Array(20, 0, 18.477590650225736, 9.184402376762154, 14.142135623730951, 16.97056274847714, 7.653668647301797, 22.17310878027088, 1.2246467991473533e-15, 24, -7.653668647301794, 22.17310878027088, -14.14213562373095, 16.970562748477143, -18.477590650225736, 9.184402376762158, -20, 2.9391523179536475e-15, -18.477590650225736, -9.184402376762153, -14.142135623730955, -16.97056274847714, -7.6536686473018065, -22.173108780270876, -3.673940397442059e-15, -24, 7.6536686473018, -22.17310878027088, 14.142135623730947, -16.970562748477143, 18.47759065022573, -9.184402376762169)
+color = Color(0.9137254901960784, 0.6666666666666666, 0.12941176470588237, 1)
+z_index = 4
+
+[node name="Gold1" type="Polygon2D" parent="Collectibles/Coin2"]
+polygon = PackedVector2Array(13, 0, 12.010433922646728, 6.888301782571616, 9.19238815542512, 12.727922061357855, 4.974884620746168, 16.62983158520316, 7.960204194457796e-16, 18, -4.974884620746166, 16.62983158520316, -9.192388155425117, 12.727922061357857, -12.010433922646728, 6.888301782571618, -13, 2.204364238465236e-15, -12.010433922646728, -6.888301782571615, -9.192388155425121, -12.727922061357855, -4.974884620746175, -16.629831585203156, -2.3880612583373385e-15, -18, 4.97488462074617, -16.62983158520316, 9.192388155425116, -12.727922061357857, 12.010433922646724, -6.888301782571626)
+color = Color(1, 0.8980392156862745, 0.47058823529411764, 1)
+z_index = 5
+
+[node name="Coin3" type="Area2D" parent="Collectibles"]
+position = Vector2(850, 705)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Collectibles/Coin3"]
+shape = SubResource("Shape_15")
+
+[node name="Polygon2D" type="Polygon2D" parent="Collectibles/Coin3"]
+polygon = PackedVector2Array(-23, -26, 23, -26, 23, 26, -23, 26)
+color = Color(0,0,0,0)
+z_index = 0
+
+[node name="Gold0" type="Polygon2D" parent="Collectibles/Coin3"]
+polygon = PackedVector2Array(20, 0, 18.477590650225736, 9.184402376762154, 14.142135623730951, 16.97056274847714, 7.653668647301797, 22.17310878027088, 1.2246467991473533e-15, 24, -7.653668647301794, 22.17310878027088, -14.14213562373095, 16.970562748477143, -18.477590650225736, 9.184402376762158, -20, 2.9391523179536475e-15, -18.477590650225736, -9.184402376762153, -14.142135623730955, -16.97056274847714, -7.6536686473018065, -22.173108780270876, -3.673940397442059e-15, -24, 7.6536686473018, -22.17310878027088, 14.142135623730947, -16.970562748477143, 18.47759065022573, -9.184402376762169)
+color = Color(0.9137254901960784, 0.6666666666666666, 0.12941176470588237, 1)
+z_index = 4
+
+[node name="Gold1" type="Polygon2D" parent="Collectibles/Coin3"]
+polygon = PackedVector2Array(13, 0, 12.010433922646728, 6.888301782571616, 9.19238815542512, 12.727922061357855, 4.974884620746168, 16.62983158520316, 7.960204194457796e-16, 18, -4.974884620746166, 16.62983158520316, -9.192388155425117, 12.727922061357857, -12.010433922646728, 6.888301782571618, -13, 2.204364238465236e-15, -12.010433922646728, -6.888301782571615, -9.192388155425121, -12.727922061357855, -4.974884620746175, -16.629831585203156, -2.3880612583373385e-15, -18, 4.97488462074617, -16.62983158520316, 9.192388155425116, -12.727922061357857, 12.010433922646724, -6.888301782571626)
+color = Color(1, 0.8980392156862745, 0.47058823529411764, 1)
+z_index = 5
+
+[node name="Coin4" type="Area2D" parent="Collectibles"]
+position = Vector2(1250, 705)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Collectibles/Coin4"]
+shape = SubResource("Shape_16")
+
+[node name="Polygon2D" type="Polygon2D" parent="Collectibles/Coin4"]
+polygon = PackedVector2Array(-23, -26, 23, -26, 23, 26, -23, 26)
+color = Color(0,0,0,0)
+z_index = 0
+
+[node name="Gold0" type="Polygon2D" parent="Collectibles/Coin4"]
+polygon = PackedVector2Array(20, 0, 18.477590650225736, 9.184402376762154, 14.142135623730951, 16.97056274847714, 7.653668647301797, 22.17310878027088, 1.2246467991473533e-15, 24, -7.653668647301794, 22.17310878027088, -14.14213562373095, 16.970562748477143, -18.477590650225736, 9.184402376762158, -20, 2.9391523179536475e-15, -18.477590650225736, -9.184402376762153, -14.142135623730955, -16.97056274847714, -7.6536686473018065, -22.173108780270876, -3.673940397442059e-15, -24, 7.6536686473018, -22.17310878027088, 14.142135623730947, -16.970562748477143, 18.47759065022573, -9.184402376762169)
+color = Color(0.9137254901960784, 0.6666666666666666, 0.12941176470588237, 1)
+z_index = 4
+
+[node name="Gold1" type="Polygon2D" parent="Collectibles/Coin4"]
+polygon = PackedVector2Array(13, 0, 12.010433922646728, 6.888301782571616, 9.19238815542512, 12.727922061357855, 4.974884620746168, 16.62983158520316, 7.960204194457796e-16, 18, -4.974884620746166, 16.62983158520316, -9.192388155425117, 12.727922061357857, -12.010433922646728, 6.888301782571618, -13, 2.204364238465236e-15, -12.010433922646728, -6.888301782571615, -9.192388155425121, -12.727922061357855, -4.974884620746175, -16.629831585203156, -2.3880612583373385e-15, -18, 4.97488462074617, -16.62983158520316, 9.192388155425116, -12.727922061357857, 12.010433922646724, -6.888301782571626)
+color = Color(1, 0.8980392156862745, 0.47058823529411764, 1)
+z_index = 5
+
+[node name="Coin5" type="Area2D" parent="Collectibles"]
+position = Vector2(1750, 770)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Collectibles/Coin5"]
+shape = SubResource("Shape_17")
+
+[node name="Polygon2D" type="Polygon2D" parent="Collectibles/Coin5"]
+polygon = PackedVector2Array(-23, -26, 23, -26, 23, 26, -23, 26)
+color = Color(0,0,0,0)
+z_index = 0
+
+[node name="Gold0" type="Polygon2D" parent="Collectibles/Coin5"]
+polygon = PackedVector2Array(20, 0, 18.477590650225736, 9.184402376762154, 14.142135623730951, 16.97056274847714, 7.653668647301797, 22.17310878027088, 1.2246467991473533e-15, 24, -7.653668647301794, 22.17310878027088, -14.14213562373095, 16.970562748477143, -18.477590650225736, 9.184402376762158, -20, 2.9391523179536475e-15, -18.477590650225736, -9.184402376762153, -14.142135623730955, -16.97056274847714, -7.6536686473018065, -22.173108780270876, -3.673940397442059e-15, -24, 7.6536686473018, -22.17310878027088, 14.142135623730947, -16.970562748477143, 18.47759065022573, -9.184402376762169)
+color = Color(0.9137254901960784, 0.6666666666666666, 0.12941176470588237, 1)
+z_index = 4
+
+[node name="Gold1" type="Polygon2D" parent="Collectibles/Coin5"]
+polygon = PackedVector2Array(13, 0, 12.010433922646728, 6.888301782571616, 9.19238815542512, 12.727922061357855, 4.974884620746168, 16.62983158520316, 7.960204194457796e-16, 18, -4.974884620746166, 16.62983158520316, -9.192388155425117, 12.727922061357857, -12.010433922646728, 6.888301782571618, -13, 2.204364238465236e-15, -12.010433922646728, -6.888301782571615, -9.192388155425121, -12.727922061357855, -4.974884620746175, -16.629831585203156, -2.3880612583373385e-15, -18, 4.97488462074617, -16.62983158520316, 9.192388155425116, -12.727922061357857, 12.010433922646724, -6.888301782571626)
+color = Color(1, 0.8980392156862745, 0.47058823529411764, 1)
+z_index = 5
+
+[node name="Coin6" type="Area2D" parent="Collectibles"]
+position = Vector2(2200, 770)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Collectibles/Coin6"]
+shape = SubResource("Shape_18")
+
+[node name="Polygon2D" type="Polygon2D" parent="Collectibles/Coin6"]
+polygon = PackedVector2Array(-23, -26, 23, -26, 23, 26, -23, 26)
+color = Color(0,0,0,0)
+z_index = 0
+
+[node name="Gold0" type="Polygon2D" parent="Collectibles/Coin6"]
+polygon = PackedVector2Array(20, 0, 18.477590650225736, 9.184402376762154, 14.142135623730951, 16.97056274847714, 7.653668647301797, 22.17310878027088, 1.2246467991473533e-15, 24, -7.653668647301794, 22.17310878027088, -14.14213562373095, 16.970562748477143, -18.477590650225736, 9.184402376762158, -20, 2.9391523179536475e-15, -18.477590650225736, -9.184402376762153, -14.142135623730955, -16.97056274847714, -7.6536686473018065, -22.173108780270876, -3.673940397442059e-15, -24, 7.6536686473018, -22.17310878027088, 14.142135623730947, -16.970562748477143, 18.47759065022573, -9.184402376762169)
+color = Color(0.9137254901960784, 0.6666666666666666, 0.12941176470588237, 1)
+z_index = 4
+
+[node name="Gold1" type="Polygon2D" parent="Collectibles/Coin6"]
+polygon = PackedVector2Array(13, 0, 12.010433922646728, 6.888301782571616, 9.19238815542512, 12.727922061357855, 4.974884620746168, 16.62983158520316, 7.960204194457796e-16, 18, -4.974884620746166, 16.62983158520316, -9.192388155425117, 12.727922061357857, -12.010433922646728, 6.888301782571618, -13, 2.204364238465236e-15, -12.010433922646728, -6.888301782571615, -9.192388155425121, -12.727922061357855, -4.974884620746175, -16.629831585203156, -2.3880612583373385e-15, -18, 4.97488462074617, -16.62983158520316, 9.192388155425116, -12.727922061357857, 12.010433922646724, -6.888301782571626)
+color = Color(1, 0.8980392156862745, 0.47058823529411764, 1)
+z_index = 5
+
+[node name="Enemies" type="Node2D" parent="."]
+
+[node name="Slime1" type="Area2D" parent="Enemies"]
+position = Vector2(430, 770)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Enemies/Slime1"]
+shape = SubResource("Shape_19")
+
+[node name="Polygon2D" type="Polygon2D" parent="Enemies/Slime1"]
+polygon = PackedVector2Array(-27.5, -27.5, 27.5, -27.5, 27.5, 27.5, -27.5, 27.5)
+color = Color(0.8470588235294118, 0.4196078431372549, 0.396078431372549, 1)
+z_index = 0
+
+[node name="Slime2" type="Area2D" parent="Enemies"]
+position = Vector2(740, 770)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Enemies/Slime2"]
+shape = SubResource("Shape_20")
+
+[node name="Polygon2D" type="Polygon2D" parent="Enemies/Slime2"]
+polygon = PackedVector2Array(-27.5, -27.5, 27.5, -27.5, 27.5, 27.5, -27.5, 27.5)
+color = Color(0.8470588235294118, 0.4196078431372549, 0.396078431372549, 1)
+z_index = 0
+
+[node name="Slime3" type="Area2D" parent="Enemies"]
+position = Vector2(1050, 770)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Enemies/Slime3"]
+shape = SubResource("Shape_21")
+
+[node name="Polygon2D" type="Polygon2D" parent="Enemies/Slime3"]
+polygon = PackedVector2Array(-27.5, -27.5, 27.5, -27.5, 27.5, 27.5, -27.5, 27.5)
+color = Color(0.8470588235294118, 0.4196078431372549, 0.396078431372549, 1)
+z_index = 0
+
+[node name="Slime4" type="Area2D" parent="Enemies"]
+position = Vector2(1360, 770)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Enemies/Slime4"]
+shape = SubResource("Shape_22")
+
+[node name="Polygon2D" type="Polygon2D" parent="Enemies/Slime4"]
+polygon = PackedVector2Array(-27.5, -27.5, 27.5, -27.5, 27.5, 27.5, -27.5, 27.5)
+color = Color(0.8470588235294118, 0.4196078431372549, 0.396078431372549, 1)
+z_index = 0
+
+[node name="Slime5" type="Area2D" parent="Enemies"]
+position = Vector2(1670, 770)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Enemies/Slime5"]
+shape = SubResource("Shape_23")
+
+[node name="Polygon2D" type="Polygon2D" parent="Enemies/Slime5"]
+polygon = PackedVector2Array(-27.5, -27.5, 27.5, -27.5, 27.5, 27.5, -27.5, 27.5)
+color = Color(0.8470588235294118, 0.4196078431372549, 0.396078431372549, 1)
+z_index = 0
+
+[node name="Boss" type="Area2D" parent="Enemies"]
+position = Vector2(2020, 700)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Enemies/Boss"]
+shape = SubResource("Shape_24")
+
+[node name="Polygon2D" type="Polygon2D" parent="Enemies/Boss"]
+polygon = PackedVector2Array(-55, -55, 55, -55, 55, 55, -55, 55)
+color = Color(0.8352941176470589, 0.6274509803921569, 0.26666666666666666, 1)
+z_index = 0
+
+[node name="Checkpoints" type="Node2D" parent="."]
+
+[node name="Teleport" type="Node2D" parent="."]
+
+[node name="Portal" type="Area2D" parent="Teleport"]
+position = Vector2(2330, 450)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Teleport/Portal"]
+shape = SubResource("Shape_25")
+
+[node name="Polygon2D" type="Polygon2D" parent="Teleport/Portal"]
+polygon = PackedVector2Array(-25, -390, 25, -390, 25, 390, -25, 390)
+color = Color(0.4,0.9,0.4,0.5)
+z_index = 0
+
+[node name="CoinCounter" type="Label" parent="Teleport"]
+offset_left = 2080.0
+offset_top = 350.0
+text = "coins : 0/6"
+theme_override_font_sizes/font_size = 22
+z_index = 5
+
+[node name="PlayerSpawn" type="Marker2D" parent="."]
+position = Vector2(120,720)
