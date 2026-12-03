@@ -23,6 +23,7 @@ var finished := false
 var flies := 0
 const FLY_GOAL := 12
 var door_block: StaticBody2D
+var door_handle: ColorRect
 var intro_active := false
 var secret_layout: Node2D
 var in_secret := false
@@ -252,6 +253,7 @@ func _process(delta):
 	if flies >= FLY_GOAL and hp == 0 and is_instance_valid(door_block):
 		door_block.queue_free()
 		door_block = null
+		if is_instance_valid(door_handle): door_handle.queue_free()
 	if flies >= FLY_GOAL and hp == 0 and exit_portal.overlaps_body(player):
 		finished = true
 		call_deferred("celebrate_world")
@@ -745,6 +747,12 @@ func extend_world(layout: Node2D):
 	var tint := Color("#65452e") if level == 0 else Color("#52677d")
 	if campaign == 2 and level == 1: tint = Color("#b88648")
 	var platforms := layout.get_node("Platforms")
+	# Shorter jumps need intermediate stepping stones across the original pit.
+	var gap_start := (1850.0 if level == 0 else 650.0)*1.2
+	var gap_width := (680.0 if level == 0 else 800.0)*1.2
+	for n in range(1,8):
+		var x := gap_start+gap_width*n/8.0
+		block(Vector2(x,680),Vector2(76,34),tint)
 	var wall := platforms.get_node("RightWall") as StaticBody2D
 	wall.position.x = world_width
 	solid_bounds.clear()
@@ -786,7 +794,12 @@ func extend_world(layout: Node2D):
 	door_block.position = Vector2(world_width-115,637)
 	rectangle(door_block,Vector2(40,120),Color("#754522"))
 	add_child(door_block)
-	decor_rect(Vector2(world_width-124,637),Vector2(8,8),Color.GOLD,3)
+	door_handle = ColorRect.new()
+	door_handle.position = Vector2(world_width-124,637)
+	door_handle.size = Vector2(8,8)
+	door_handle.color = Color.GOLD
+	door_handle.z_index = 3
+	add_child(door_handle)
 	for node in platforms.get_children():
 		if node is StaticBody2D:
 			var shape := node.get_node("CollisionShape2D") as CollisionShape2D
@@ -797,6 +810,7 @@ func extend_world(layout: Node2D):
 		if enemy.name == "Boss" or String(enemy.name).begins_with("Extra"): continue
 		if enemy.position.x < 850 or absf(enemy.position.x-(1100 if level == 1 else 2600)) < 450:
 			enemy.position.x = old_width+250+float(enemy.position.x)*0.08
+			enemy.position.y = 669
 
 func celebrate_world():
 	player.set_physics_process(false)
