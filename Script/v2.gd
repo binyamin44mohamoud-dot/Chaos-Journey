@@ -106,15 +106,13 @@ func build_level():
 	pit.body_entered.connect(func(body):
 		if body == player: respawn())
 	var surprise: Area2D = layout.get_node("Hazards/Surprise")
-	for child in surprise.get_children():
-		if child is Polygon2D: child.color = Color("#ffb52e")
+	style_trap(surprise)
 	surprise.body_entered.connect(func(body):
 		if body == player and not surprise.has_meta("used"):
 			surprise.set_meta("used",true)
 			await get_tree().create_timer(0.3,false).timeout
 			if is_instance_valid(surprise):
-				for child in surprise.get_children():
-					if child is Polygon2D: child.color = Color("#d94d55")
+				set_trap_active(surprise,true)
 				if surprise.overlaps_body(player): respawn()
 				await get_tree().create_timer(1.0,false).timeout
 				if is_instance_valid(surprise): surprise.queue_free())
@@ -853,14 +851,58 @@ func celebrate_world():
 
 func add_quick_trap(pos: Vector2):
 	var trap := zone(pos,Vector2(65,32),Color("#ffb52e"))
+	style_trap(trap)
 	trap.body_entered.connect(func(body):
 		if body != player or trap.has_meta("active"): return
 		trap.set_meta("active",true)
 		await get_tree().create_timer(0.25,false).timeout
 		if not is_instance_valid(trap): return
-		trap.get_node("Polygon2D").color = Color("#ff3030")
+		set_trap_active(trap,true)
 		if trap.overlaps_body(player): respawn()
 		await get_tree().create_timer(0.65,false).timeout
 		if is_instance_valid(trap):
-			trap.get_node("Polygon2D").color = Color("#ffb52e")
+			set_trap_active(trap,false)
 			trap.remove_meta("active"))
+
+func style_trap(trap: Area2D):
+	var original := trap.get_node("Polygon2D") as Polygon2D
+	original.hide()
+	var bounds := Rect2(original.polygon[0],Vector2.ZERO)
+	for point in original.polygon: bounds = bounds.expand(point)
+	var art := Node2D.new()
+	art.name = "TrapArt"
+	trap.add_child(art)
+	var base := Polygon2D.new()
+	var w := bounds.size.x
+	var h := bounds.size.y
+	var x := bounds.position.x
+	var y := bounds.end.y
+	base.polygon = PackedVector2Array([Vector2(x,y-5),Vector2(x+w,y-5),Vector2(x+w,y),Vector2(x,y)])
+	base.color = Color("#39733b") if level == 0 else Color("#567e99")
+	if campaign == 2 and level == 1: base.color = Color("#387447")
+	art.add_child(base)
+	for i in range(5):
+		var spike := Polygon2D.new()
+		var left := x+w*i/5.0
+		var width := w/5.0
+		var height := h*(0.75 if i%2 == 0 else 1.0)
+		if level == 1 and campaign == 1:
+			spike.polygon = PackedVector2Array([Vector2(left,y-4),Vector2(left+width*0.2,y-height*0.65),Vector2(left+width*0.65,y-height),Vector2(left+width,y-4)])
+		else:
+			spike.polygon = PackedVector2Array([Vector2(left,y-4),Vector2(left+width*0.25,y-height*0.55),Vector2(left+width*0.7,y-height),Vector2(left+width*0.65,y-height*0.35),Vector2(left+width,y-4)])
+		spike.add_to_group("trap_tips")
+		art.add_child(spike)
+	set_trap_active(trap,false)
+
+func set_trap_active(trap: Area2D, active: bool):
+	var art := trap.get_node_or_null("TrapArt")
+	if art == null: return
+	for part in art.get_children():
+		if not part.is_in_group("trap_tips"): continue
+		part.color = Color("#ff3838") if active else Color("#ffbf49")
+		if not active and campaign == 1 and level == 1:
+			part.color = Color("#a6eaff")
+		if not active and campaign == 2 and level == 0:
+			part.color = Color("#e5ca52")
+		if not active and campaign == 2 and level == 1:
+			part.color = Color("#d6b34c")
