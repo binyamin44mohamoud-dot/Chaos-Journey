@@ -50,6 +50,8 @@ func _physics_process(delta: float) -> void:
 	var direction := Input.get_axis("ui_left", "ui_right")
 	if Input.is_physical_key_pressed(KEY_A): direction = -1.0
 	if Input.is_physical_key_pressed(KEY_D): direction = 1.0
+	if Time.get_ticks_msec() < int(get_meta("reverse_until",0)):
+		direction *= -1.0
 	if direction:
 		velocity.x = direction * SPEED
 		$AnimatedSprite2D.flip_h = direction < 0
