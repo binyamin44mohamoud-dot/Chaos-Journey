@@ -9,6 +9,9 @@ var shots: Array[Dictionary] = []
 var deaths := 0
 var checkpoint := Vector2(120, 420)
 var checkpoint_gravity := 1
+var pending_checkpoint: Area2D
+var checkpoint_progress := 0.0
+var respawn_grace := 0.0
 var checkpoint_zones: Array[Area2D] = []
 var enemies: Array[Dictionary] = []
 var boss: Area2D
@@ -79,6 +82,9 @@ func build_level():
 		child.queue_free()
 	enemies.clear()
 	checkpoint_zones.clear()
+	pending_checkpoint = null
+	checkpoint_progress = 0.0
+	respawn_grace = 0.0
 	checkpoint_gravity = 1
 	shots.clear()
 	boss_clock = 0.0
@@ -207,7 +213,8 @@ func build_level():
 	last_gravity = player.gravity_direction
 
 func respawn(cost: int = 1):
-	if dying or finished: return
+	if dying or finished or respawn_grace > 0.0: return
+	pending_checkpoint = null
 	if in_secret: leave_secret()
 	dying = true
 	player_started = false
@@ -231,6 +238,9 @@ func respawn(cost: int = 1):
 	player.get_node("AnimatedSprite2D").flip_v = checkpoint_gravity == -1
 	player.set_deferred("position",checkpoint)
 	player.velocity = Vector2.ZERO
+	player.cooldown = 0.0
+	player.sync_gravity_visuals()
+	respawn_grace = 1.0
 	await get_tree().physics_frame
 	player.set_physics_process(true)
 	player.set_process_unhandled_input(true)
@@ -389,10 +399,28 @@ func fire_magic():
 
 func _physics_process(delta: float):
 	if get_tree().paused or dying or finished or intro_active or in_secret: return
+	respawn_grace = maxf(0.0,respawn_grace-delta)
 	for save in checkpoint_zones:
-		if save.overlaps_body(player) and player.is_on_floor():
-			checkpoint = player.position
-			checkpoint_gravity = player.gravity_direction
+		if save.position.x > checkpoint_progress and save.overlaps_body(player):
+			if not is_instance_valid(pending_checkpoint) or save.position.x > pending_checkpoint.position.x:
+				pending_checkpoint = save
+	if is_instance_valid(pending_checkpoint):
+		var distance := absf(player.position.x-pending_checkpoint.position.x)
+		if distance > 280:
+			pending_checkpoint = null
+		elif player.is_on_floor() and respawn_grace <= 0.0:
+			var safe := false
+			for rock in solid_bounds:
+				if player.position.x > rock.position.x+20 and player.position.x < rock.end.x-20:
+					var surface := rock.position.y if player.gravity_direction == 1 else rock.end.y
+					if absf(player.position.y-surface) < 90: safe = true
+			if safe:
+				checkpoint = player.position
+				checkpoint_gravity = player.gravity_direction
+				checkpoint_progress = pending_checkpoint.position.x
+				var visual := pending_checkpoint.get_node_or_null("Polygon2D") as Polygon2D
+				if visual != null: visual.color = Color(0.25,1.0,0.45,0.65)
+				pending_checkpoint = null
 	update_shots(delta)
 
 func update_shots(delta: float):
