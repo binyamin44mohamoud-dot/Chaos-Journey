@@ -134,6 +134,7 @@ func build_level():
 	boss = layout.get_node("Enemies/Boss")
 	boss.set_meta("origin",boss.position.x)
 	add_slime(boss, level, true)
+	if campaign == 2: install_boss_frames()
 	boss.body_entered.connect(func(body):
 		if body == player and hp > 0 and player_started: respawn())
 	for coin in layout.get_node("Collectibles").get_children():
@@ -260,6 +261,7 @@ func _process(delta):
 		update_boss_attack(delta)
 		boss.position.x = float(boss.get_meta("origin",world_width-380))+sin(t*(1.6+level*0.8))* (140+level*35)
 		boss.get_node("AnimatedSprite2D").flip_h = cos(t*1.4)<0
+		if campaign == 2: boss_animation("attack" if is_instance_valid(boss_warning) else "move")
 	if (Input.is_physical_key_pressed(KEY_X) or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)) and attack_wait == 0:
 		fire_magic()
 	if player_started and not dying:
@@ -381,9 +383,15 @@ func update_shots(delta: float):
 			var target = hit.collider
 			if target == boss and hp > 0:
 				hp -= 1
+				if campaign == 2: boss_animation("hurt")
 				if hp == 0:
 					if is_instance_valid(boss_warning): boss_warning.queue_free()
-					boss.hide()
+					if campaign == 2 and boss.get_node("AnimatedSprite2D").sprite_frames.has_animation("death"):
+						boss_animation("death")
+						var defeated := boss
+						get_tree().create_timer(0.6).timeout.connect(func():
+							if is_instance_valid(defeated): defeated.hide())
+					else: boss.hide()
 					boss.set_deferred("monitoring",false)
 					boss.set_deferred("monitorable",false)
 			else:
@@ -614,3 +622,33 @@ func leave_secret():
 	camera.limit_left = 0
 	camera.limit_right = world_width
 	camera.reset_smoothing()
+
+func install_boss_frames():
+	var path := "res://boss_sprites/crystal.png" if level == 0 else "res://boss_sprites/void.png"
+	if not ResourceLoader.exists(path): return
+	var texture := load(path) as Texture2D
+	if texture == null: return
+	var frames := SpriteFrames.new()
+	var names := ["idle","move","attack","hurt","death"]
+	for row in range(5):
+		var anim: String = names[row]
+		frames.add_animation(anim)
+		frames.set_animation_speed(anim,8)
+		frames.set_animation_loop(anim,row < 3)
+		for col in range(2 if row == 3 else 4):
+			var atlas := AtlasTexture.new()
+			atlas.atlas = texture
+			atlas.region = Rect2(col*128,row*112,128,112)
+			frames.add_frame(anim,atlas)
+	var sprite := boss.get_node("AnimatedSprite2D") as AnimatedSprite2D
+	sprite.sprite_frames = frames
+	sprite.scale = Vector2.ONE * 1.25
+	for child in boss.get_children():
+		if child is Polygon2D: child.hide()
+	sprite.play("idle")
+
+func boss_animation(anim: String):
+	var sprite := boss.get_node("AnimatedSprite2D") as AnimatedSprite2D
+	if not sprite.sprite_frames.has_animation(anim): return
+	if sprite.animation == "hurt" and sprite.is_playing() and anim == "move": return
+	if sprite.animation != anim or not sprite.is_playing(): sprite.play(anim)
