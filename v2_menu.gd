@@ -16,7 +16,7 @@ func _ready():
 	$Credits.add_theme_constant_override("outline_size",6)
 	$VBoxContainer.position.y -= 65
 	$VBoxContainer/Button2.pressed.connect(show_controls)
-	var levels := $VBoxContainer/Button3.duplicate() as Button
+	var levels := $VBoxContainer/Button3.duplicate(0) as Button
 	levels.text = "LEVELS"
 	$VBoxContainer.add_child(levels)
 	$VBoxContainer.move_child(levels,1)
