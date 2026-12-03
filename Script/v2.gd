@@ -2,6 +2,10 @@ extends Node2D
 
 var player
 var level := 0
+var campaign := 1
+var boss_clock := 0.0
+var boss_warning: Polygon2D
+var shots: Array[Dictionary] = []
 var deaths := 0
 var checkpoint := Vector2(120, 420)
 var enemies: Array[Dictionary] = []
@@ -14,7 +18,7 @@ var death_overlay: ColorRect
 var death_message: Label
 var pause_panel: Control
 var finished := false
-var coins := 0
+var flies := 0
 var intro_active := false
 var secret_layout: Node2D
 var in_secret := false
@@ -29,6 +33,7 @@ var spawn_position := Vector2.ZERO
 
 func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	campaign = int(get_tree().get_meta("campaign",1))
 	build_level()
 
 func rectangle(parent: Node2D, size: Vector2, tint: Color):
@@ -65,6 +70,9 @@ func build_level():
 		remove_child(child)
 		child.queue_free()
 	enemies.clear()
+	shots.clear()
+	boss_clock = 0.0
+	boss_warning = null
 	coins = 0
 	in_secret = false
 	player_started = false
@@ -74,7 +82,10 @@ func build_level():
 	dying = false
 	world_width = 5200 if level == 0 else 2400
 	checkpoint = Vector2(120,420)
-	var layout: Node2D = (preload("res://forest_world_editable.tscn") if level == 0 else preload("res://ice_world_editable.tscn")).instantiate()
+	var paths := ["res://forest_world_editable.tscn","res://ice_world_editable.tscn"] if campaign == 1 else ["res://grass_world_editable.tscn","res://desert_world_editable.tscn"]
+	var layout: Node2D = load(paths[level]).instantiate()
+	var dark := layout.get_node_or_null("Hazards/DarkSpikeBackground") as CanvasItem
+	if dark != null: dark.hide()
 	add_child(layout)
 	secret_layout = layout
 	var ceiling_hazard: Area2D = layout.get_node("Hazards/CeilingHazard")
@@ -126,6 +137,7 @@ func build_level():
 	boss.body_entered.connect(func(body):
 		if body == player and hp > 0 and player_started: respawn())
 	for coin in layout.get_node("Collectibles").get_children():
+		style_fly(coin)
 		coin.body_entered.connect(func(body):
 			if body != player or dying or finished or coin.has_meta("collected"): return
 			coin.set_meta("collected",true)
@@ -163,13 +175,13 @@ func build_level():
 	if level == 0 and deaths == 0: show_intro(layer)
 	last_gravity = player.gravity_direction
 
-func respawn():
+func respawn(cost: int = 1):
 	if dying or finished: return
 	if in_secret: leave_secret()
 	dying = true
 	player_started = false
 	spawn_position = checkpoint
-	deaths += 1
+	deaths = mini(5,deaths+cost)
 	death_counter.text = "Deaths: %d / 5" % deaths
 	if deaths >= 4: death_counter.add_theme_color_override("font_color",Color("#ffcc00"))
 	var lives_left := maxi(0,5-deaths)
@@ -196,7 +208,7 @@ func respawn():
 func _input(event):
 	if finished or intro_active: return
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_F and not dying and not get_tree().paused and level == 0:
+		if event.keycode == KEY_F and not dying and not get_tree().paused and level == 0 and campaign == 1:
 			if in_secret:
 				if player.position.distance_to(secret_layout.get_node("SecretRoom/Return").global_position) < 100: leave_secret()
 			elif player.position.distance_to(secret_layout.get_node("HiddenPassage").position) < 85:
@@ -211,14 +223,19 @@ func _process(delta):
 	if in_secret:
 		if player.position.y > 1300 or player.position.y < 850: leave_secret()
 		return
-	coin_sign.text = "coins : %d/6" % coins
+	coin_sign.text = "flies : %d/6" % coins
 	if coins == 6 and hp == 0 and exit_portal.overlaps_body(player):
 		finished = true
 		if level == 0:
-			level = 1
-			call_deferred("build_level")
+			call_deferred("transition_world")
 		else:
-			victory_panel.show()
+			if campaign == 1:
+				get_tree().set_meta("level2_unlocked",true)
+				var cfg := ConfigFile.new()
+				cfg.set_value("progress","level2",true)
+				cfg.save("user://progress.cfg")
+				get_tree().call_deferred("change_scene_to_file","res://v2_menu.tscn")
+			else: victory_panel.show()
 			player.set_physics_process(false)
 			player.set_process_unhandled_input(false)
 		return
@@ -238,7 +255,9 @@ func _process(delta):
 		e.get_node("AnimatedSprite2D").flip_h = target < e.position.x
 	player.gravity_locked = hp > 0 and player.position.x > world_width-850
 	attack_wait = maxf(0.0,attack_wait-delta)
+	update_shots(delta)
 	if hp > 0 and player_started and not dying:
+		update_boss_attack(delta)
 		boss.position.x = float(boss.get_meta("origin",world_width-380))+sin(t*(1.6+level*0.8))* (140+level*35)
 		boss.get_node("AnimatedSprite2D").flip_h = cos(t*1.4)<0
 	if (Input.is_physical_key_pressed(KEY_X) or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)) and attack_wait == 0:
@@ -250,7 +269,7 @@ func _process(delta):
 				break
 		if hp > 0 and boss.overlaps_body(player): respawn()
 	last_gravity = player.gravity_direction
-	hud.text = "A / D: Move | Space: Jump | E / RMB: Gravity | X / LMB: Attack | R: Respawn | Esc: Pause"
+	hud.text = "A / D: Move | Space: Jump | E / RMB: Gravity | X / LMB: Aim & shoot | R: Respawn | Esc: Pause"
 	if finished: hud.text = "YOU WIN! Deaths: %d" % deaths
 
 func add_slime(area: Area2D, variant: int, large: bool = false):
@@ -328,42 +347,114 @@ func decorate_landscape():
 		decor_rect(Vector2(0,860),Vector2(world_width,40),Color("#7bb6d5"),-1)
 
 func fire_magic():
-	var target: Area2D = null
-	var distance := 650.0
-	for data in enemies:
-		var e: Area2D = data.node
-		if not is_instance_valid(e) or e.is_queued_for_deletion(): continue
-		var d: float = player.position.distance_to(e.position)
-		if d < distance:
-			distance = d
-			target = e
-	if hp > 0 and player.position.distance_to(boss.position) < distance:
-		target = boss
-	if target == null: return
-	attack_wait = 0.65
+	var origin: Vector2 = player.position
+	var direction: Vector2 = (get_global_mouse_position()-origin).normalized()
+	if direction == Vector2.ZERO: return
+	attack_wait = 0.45
 	var orb := Polygon2D.new()
-	orb.polygon = PackedVector2Array([Vector2(-9,0),Vector2(0,-9),Vector2(9,0),Vector2(0,9)])
-	orb.color = Color("#b8ff77")
-	orb.position = player.position
+	orb.polygon = PackedVector2Array([Vector2(-14,0),Vector2(0,-14),Vector2(14,0),Vector2(0,14)])
+	orb.color = Color("#ffea38")
+	orb.z_index = 12
+	orb.position = origin
 	add_child(orb)
-	var tween := create_tween()
-	tween.tween_property(orb,"position",target.position,0.22)
-	await tween.finished
-	if is_instance_valid(orb): orb.queue_free()
-	if not is_instance_valid(target) or target.is_queued_for_deletion(): return
-	if target == boss:
-		hp = maxi(0,hp-1)
-		if hp == 0:
-			boss.hide()
-			boss.set_deferred("monitoring",false)
-	else:
-		for i in range(enemies.size()-1,-1,-1):
-			if enemies[i].node == target:
-				enemies[i].hp -= 1
-				if enemies[i].hp <= 0:
-					enemies.remove_at(i)
-					target.queue_free()
-				break
+	shots.append({"orb":orb,"direction":direction,"remaining":300.0})
+
+func update_shots(delta: float):
+	for i in range(shots.size()-1,-1,-1):
+		var shot: Dictionary = shots[i]
+		var orb: Polygon2D = shot.orb
+		var step: float = minf(shot.remaining,650.0*delta)
+		var end: Vector2 = orb.position + shot.direction*step
+		var query := PhysicsRayQueryParameters2D.create(orb.position,end)
+		query.collide_with_areas = true
+		query.exclude = [player.get_rid()]
+		var hit := get_world_2d().direct_space_state.intersect_ray(query)
+		if not hit.is_empty():
+			var target = hit.collider
+			if target == boss and hp > 0:
+				hp -= 1
+				if hp == 0:
+					if is_instance_valid(boss_warning): boss_warning.queue_free()
+					boss.hide()
+					boss.set_deferred("monitoring",false)
+					boss.set_deferred("monitorable",false)
+			else:
+				for j in range(enemies.size()-1,-1,-1):
+					if enemies[j].node == target:
+						enemies[j].hp -= 1
+						if enemies[j].hp <= 0:
+							enemies.remove_at(j)
+							target.queue_free()
+						break
+			orb.queue_free()
+			shots.remove_at(i)
+		else:
+			orb.position = end
+			shot.remaining -= step
+			if shot.remaining <= 0:
+				orb.queue_free()
+				shots.remove_at(i)
+
+func update_boss_attack(delta: float):
+	if player.position.x < world_width-850:
+		boss_clock = 0.0
+		if is_instance_valid(boss_warning): boss_warning.queue_free()
+		boss_warning = null
+		return
+	boss_clock += delta
+	if boss_clock >= 2.5 and not is_instance_valid(boss_warning):
+		boss_warning = Polygon2D.new()
+		boss_warning.polygon = PackedVector2Array([Vector2(-95,-750),Vector2(95,-750),Vector2(95,0),Vector2(-95,0)])
+		boss_warning.position = Vector2(player.position.x,820)
+		boss_warning.color = Color(1,0.35,0.1,0.35)
+		boss_warning.z_index = 8
+		add_child(boss_warning)
+	if boss_clock >= 3.6 and is_instance_valid(boss_warning):
+		var hit: bool = absf(player.position.x-boss_warning.position.x) < 105
+		boss_warning.queue_free()
+		boss_warning = null
+		boss_clock = 0.0
+		if hit: respawn(2)
+
+func style_fly(coin: Node2D):
+	for child in coin.get_children():
+		if child is Polygon2D: child.hide()
+	for i in range(3):
+		var part := Polygon2D.new()
+		var center := Vector2.ZERO if i == 0 else Vector2(-12 if i == 1 else 12,-10)
+		var size := Vector2(8,13) if i == 0 else Vector2(12,7)
+		var pts := PackedVector2Array()
+		for j in range(12):
+			pts.append(center+Vector2(cos(TAU*j/12.0)*size.x,sin(TAU*j/12.0)*size.y))
+		part.polygon = pts
+		part.color = Color("#242b35") if i == 0 else Color("#e4faff")
+		part.z_index = 6 if i == 0 else 5
+		coin.add_child(part)
+
+func transition_world():
+	player.set_physics_process(false)
+	player.set_process_unhandled_input(false)
+	var layer := CanvasLayer.new()
+	layer.layer = 20
+	add_child(layer)
+	var cover := ColorRect.new()
+	cover.color = Color.BLACK
+	layer.add_child(cover)
+	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	cover.modulate.a = 0.0
+	var label := Label.new()
+	label.text = "Entering the Frozen Mountains..." if campaign == 1 else "Entering the Desert..."
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size",32)
+	cover.add_child(label)
+	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var fade := create_tween()
+	fade.tween_property(cover,"modulate:a",1.0,0.6)
+	fade.tween_interval(1.4)
+	await fade.finished
+	level = 1
+	build_level()
 
 func set_paused(value: bool):
 	get_tree().paused = value
@@ -472,7 +563,7 @@ func show_intro(layer: CanvasLayer):
 	layer.add_child(screen)
 	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var label := Label.new()
-	label.text = "Find the 6 coins and you shall gain access to a new world"
+	label.text = "Find the 6 flies and you shall gain access to a new world"
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
