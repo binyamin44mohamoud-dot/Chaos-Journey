@@ -73,7 +73,7 @@ func build_level():
 	shots.clear()
 	boss_clock = 0.0
 	boss_warning = null
-	coins = 0
+	flies = 0
 	in_secret = false
 	player_started = false
 	attack_wait = 0.0
@@ -142,7 +142,7 @@ func build_level():
 		coin.body_entered.connect(func(body):
 			if body != player or dying or finished or coin.has_meta("collected"): return
 			coin.set_meta("collected",true)
-			coins += 1
+			flies += 1
 			coin.queue_free())
 	exit_portal = layout.get_node("Teleport/Portal")
 	coin_sign = layout.get_node("Teleport/CoinCounter")
@@ -225,8 +225,8 @@ func _process(delta):
 	if in_secret:
 		if player.position.y > 1300 or player.position.y < 850: leave_secret()
 		return
-	coin_sign.text = "flies : %d/6" % coins
-	if coins == 6 and hp == 0 and exit_portal.overlaps_body(player):
+	coin_sign.text = "flies : %d/6" % flies
+	if flies == 6 and hp == 0 and exit_portal.overlaps_body(player):
 		finished = true
 		if level == 0:
 			call_deferred("transition_world")
@@ -541,7 +541,7 @@ func spawn_coin(pos: Vector2):
 	coin.body_entered.connect(func(body):
 		if body != player or dying or finished or coin.has_meta("collected"): return
 		coin.set_meta("collected",true)
-		coins += 1
+		flies += 1
 		coin.queue_free())
 
 func build_victory_menu(layer: CanvasLayer):
@@ -624,7 +624,9 @@ func leave_secret():
 	camera.reset_smoothing()
 
 func install_boss_frames():
-	var path := "res://boss_sprites/crystal.png" if level == 0 else "res://boss_sprites/void.png"
+	var filename := "crystal.png" if level == 0 else "void.png"
+	var path := "res://Boss_asset/" + filename
+	if not ResourceLoader.exists(path): path = "res://boss_sprites/" + filename
 	if not ResourceLoader.exists(path):
 		push_warning("Missing boss sprite sheet: " + path)
 		return
