@@ -61,6 +61,7 @@ func block(pos: Vector2, size: Vector2, tint: Color):
 	body.position = pos
 	rectangle(body,size,tint)
 	add_child(body)
+	solid_bounds.append(Rect2(pos-size/2,size))
 	var edge := Color("#83c653") if level == 0 else Color("#e4f5ff")
 	decor_rect(pos-size/2,Vector2(size.x,5),edge,2)
 	decor_rect(pos+Vector2(-size.x/2,size.y/2-5),Vector2(size.x,5),edge.darkened(0.25),2)
@@ -100,6 +101,7 @@ func build_level():
 	secret_layout = layout
 	extend_world(layout)
 	var ceiling_hazard: Area2D = layout.get_node("Hazards/CeilingHazard")
+	vertical_spikes(ceiling_hazard)
 	ceiling_hazard.body_entered.connect(func(body):
 		if body == player: respawn())
 	var pit: Area2D = layout.get_node("Hazards/Pit")
@@ -138,6 +140,9 @@ func build_level():
 		if enemy.name == "Boss": continue
 		i += 1
 		var e: Area2D = enemy
+		if not ground_enemy(e,27.5):
+			e.queue_free()
+			continue
 		var near_checkpoint := false
 		for save in checkpoint_zones:
 			if absf(e.position.x-save.position.x) < 300: near_checkpoint = true
@@ -149,6 +154,7 @@ func build_level():
 		e.body_entered.connect(func(body):
 			if body == player and player_started: respawn())
 	boss = layout.get_node("Enemies/Boss")
+	ground_enemy(boss,55.0)
 	boss.set_meta("origin",boss.position.x)
 	add_slime(boss, level, true)
 	if campaign == 2: install_boss_frames()
@@ -739,6 +745,7 @@ func safe_enemy_x(enemy: Area2D, target: float, radius: float) -> float:
 			target = minf(target,rock.position.x-radius-1)
 		elif target < current and current >= rock.end.x+radius and target < rock.end.x+radius:
 			target = maxf(target,rock.end.x+radius+1)
+	if not has_enemy_ground(enemy,target,radius): return current
 	return target
 
 func extend_world(layout: Node2D):
@@ -906,3 +913,39 @@ func set_trap_active(trap: Area2D, active: bool):
 			part.color = Color("#e5ca52")
 		if not active and campaign == 2 and level == 1:
 			part.color = Color("#d6b34c")
+
+func has_enemy_ground(enemy: Area2D, x: float, radius: float) -> bool:
+	var foot := enemy.position.y+radius
+	for rock in solid_bounds:
+		if x-radius*0.5 >= rock.position.x and x+radius*0.5 <= rock.end.x and absf(foot-rock.position.y) <= 3.0:
+			return true
+	return false
+
+func ground_enemy(enemy: Area2D, radius: float) -> bool:
+	var best := INF
+	for rock in solid_bounds:
+		if enemy.position.x-radius >= rock.position.x and enemy.position.x+radius <= rock.end.x and rock.position.y >= enemy.position.y-radius:
+			best = minf(best,rock.position.y)
+	if best == INF: return false
+	enemy.position.y = best-radius
+	for rock in solid_bounds:
+		if rock.intersects(Rect2(enemy.position-Vector2.ONE*radius,Vector2.ONE*radius*2)):
+			return false
+	return true
+
+func vertical_spikes(hazard: Area2D):
+	for child in hazard.get_parent().get_children():
+		if child is Polygon2D and (String(child.name).begins_with("Spike") or String(child.name).begins_with("Crystal")):
+			child.hide()
+	var shape := hazard.get_node("CollisionShape2D") as CollisionShape2D
+	shape.shape = RectangleShape2D.new()
+	shape.shape.size = Vector2(42,320)
+	hazard.position.y = 210
+	hazard.get_node("Polygon2D").hide()
+	for i in range(8):
+		var spike := Polygon2D.new()
+		var y := -160.0+i*40.0
+		spike.polygon = PackedVector2Array([Vector2(-21,y),Vector2(21,y+20),Vector2(-21,y+40)])
+		spike.color = Color("#bc4545") if level == 0 else Color("#459fc9")
+		spike.z_index = 3
+		hazard.add_child(spike)
