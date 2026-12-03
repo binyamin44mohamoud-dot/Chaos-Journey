@@ -28,7 +28,9 @@ var coin_sign: Label
 var exit_portal: Area2D
 var victory_panel: Control
 var dying := false
-var world_width := 5200
+var world_width := 6240
+const MAP_STRETCH := Vector2(1.2,0.85)
+var solid_bounds: Array[Rect2] = []
 var attack_wait := 0.0
 var player_started := false
 var spawn_position := Vector2.ZERO
@@ -84,12 +86,13 @@ func build_level():
 	finished = false
 	hp = 5 if level == 0 else 8
 	dying = false
-	world_width = 5200 if level == 0 else 2400
+	world_width = 6240 if level == 0 else 2880
 	checkpoint = Vector2(120,420)
 	var paths := ["res://forest_world_editable.tscn","res://ice_world_editable.tscn"] if campaign == 1 else ["res://grass_world_editable.tscn","res://desert_world_editable.tscn"]
 	var layout: Node2D = load(paths[level]).instantiate()
 	var dark := layout.get_node_or_null("Hazards/DarkSpikeBackground") as CanvasItem
 	if dark != null: dark.hide()
+	resize_map(layout)
 	add_child(layout)
 	secret_layout = layout
 	var ceiling_hazard: Area2D = layout.get_node("Hazards/CeilingHazard")
@@ -122,7 +125,7 @@ func build_level():
 	camera.limit_left = 0
 	camera.limit_right = world_width
 	camera.limit_top = 0
-	camera.limit_bottom = 900
+	camera.limit_bottom = 765
 	player.add_child(camera)
 	for node in layout.get_node("Checkpoints").get_children():
 		if node is Area2D: checkpoint_zones.append(node)
@@ -248,7 +251,7 @@ func _process(delta):
 			player.set_physics_process(false)
 			player.set_process_unhandled_input(false)
 		return
-	if player.position.y > 940 or player.position.y < -120:
+	if player.position.y > 805 or player.position.y < -120:
 		respawn()
 		return
 	if not dying and (Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_LEFT) or Input.is_physical_key_pressed(KEY_RIGHT) or Input.is_physical_key_pressed(KEY_SPACE) or Input.is_physical_key_pressed(KEY_E) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or Input.is_physical_key_pressed(KEY_X) or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)):
@@ -263,13 +266,14 @@ func _process(delta):
 		for save in checkpoint_zones:
 			if absf(target-save.position.x) < 220:
 				target = save.position.x + (220.0 if data.origin > save.position.x else -220.0)
-		e.position.x = move_toward(e.position.x,target,(125.0 + 85.0 * level + 70.0 * data.origin / world_width)*delta)
+		var next_x := move_toward(e.position.x,target,(125.0 + 85.0 * level + 70.0 * data.origin / world_width)*delta)
+		e.position.x = safe_enemy_x(e,next_x,27.5)
 		e.get_node("AnimatedSprite2D").flip_h = target < e.position.x
 	player.gravity_locked = hp > 0 and player.position.x > world_width-850
 	attack_wait = maxf(0.0,attack_wait-delta)
 	if hp > 0 and player_started and not dying:
 		update_boss_attack(delta)
-		boss.position.x = float(boss.get_meta("origin",world_width-380))+sin(t*(1.6+level*0.8))* (140+level*35)
+		boss.position.x = safe_enemy_x(boss,float(boss.get_meta("origin",world_width-380))+sin(t*(1.6+level*0.8))* (140+level*35),55.0)
 		boss.get_node("AnimatedSprite2D").flip_h = cos(t*1.4)<0
 		if campaign == 2: boss_animation("attack" if is_instance_valid(boss_warning) else "move")
 	if (Input.is_physical_key_pressed(KEY_X) or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)) and attack_wait == 0:
@@ -435,7 +439,7 @@ func update_boss_attack(delta: float):
 	if boss_clock >= 2.5 and not is_instance_valid(boss_warning):
 		boss_warning = Polygon2D.new()
 		boss_warning.polygon = PackedVector2Array([Vector2(-95,-750),Vector2(95,-750),Vector2(95,0),Vector2(-95,0)])
-		boss_warning.position = Vector2(player.position.x,820)
+		boss_warning.position = Vector2(player.position.x,697)
 		boss_warning.color = Color(1,0.35,0.1,0.35)
 		boss_warning.z_index = 8
 		add_child(boss_warning)
@@ -632,7 +636,7 @@ func leave_secret():
 	var camera: Camera2D = get_viewport().get_camera_2d()
 	if not is_instance_valid(camera): return
 	camera.limit_top = 0
-	camera.limit_bottom = 900
+	camera.limit_bottom = 765
 	camera.limit_left = 0
 	camera.limit_right = world_width
 	camera.reset_smoothing()
@@ -672,3 +676,57 @@ func boss_animation(anim: String):
 	if not sprite.sprite_frames.has_animation(anim): return
 	if sprite.animation == "hurt" and sprite.is_playing() and anim != "death" and anim != "hurt": return
 	if sprite.animation != anim or not sprite.is_playing(): sprite.play(anim)
+
+func resize_map(layout: Node2D):
+	solid_bounds.clear()
+	for group_name in ["Background","Platforms","Hazards","Collectibles","Enemies","Checkpoints","Teleport"]:
+		for node in layout.get_node(group_name).get_children():
+			if node is Label:
+				node.position *= MAP_STRETCH
+				continue
+			if not node is Node2D: continue
+			node.position *= MAP_STRETCH
+			if group_name == "Enemies" or group_name == "Collectibles": continue
+			if node is Polygon2D:
+				var points: PackedVector2Array = node.polygon
+				for i in range(points.size()): points[i] *= MAP_STRETCH
+				node.polygon = points
+			for child in node.get_children():
+				if child is CollisionShape2D and child.shape is RectangleShape2D:
+					child.shape = child.shape.duplicate()
+					child.shape.size *= MAP_STRETCH
+					if node is StaticBody2D:
+						var size: Vector2 = child.shape.size
+						solid_bounds.append(Rect2(node.position-size/2,size))
+				elif child is Polygon2D:
+					var points: PackedVector2Array = child.polygon
+					for i in range(points.size()): points[i] *= MAP_STRETCH
+					child.polygon = points
+	layout.get_node("PlayerSpawn").position *= MAP_STRETCH
+	var passage := layout.get_node_or_null("HiddenPassage") as Node2D
+	if passage != null: passage.position *= MAP_STRETCH
+	var hint := layout.get_node_or_null("PassageHint") as Polygon2D
+	if hint != null:
+		var points := hint.polygon
+		for i in range(points.size()): points[i] *= MAP_STRETCH
+		hint.polygon = points
+	for enemy in layout.get_node("Enemies").get_children():
+		var radius := 55.0 if enemy.name == "Boss" else 27.5
+		for attempt in range(24):
+			var blocked := false
+			for rock in solid_bounds:
+				if rock.intersects(Rect2(enemy.position-Vector2.ONE*radius,Vector2.ONE*radius*2)):
+					blocked = true
+					break
+			if not blocked: break
+			enemy.position.x += 35
+
+func safe_enemy_x(enemy: Area2D, target: float, radius: float) -> float:
+	var current := enemy.position.x
+	for rock in solid_bounds:
+		if enemy.position.y+radius <= rock.position.y or enemy.position.y-radius >= rock.end.y: continue
+		if target > current and current <= rock.position.x-radius and target > rock.position.x-radius:
+			target = minf(target,rock.position.x-radius-1)
+		elif target < current and current >= rock.end.x+radius and target < rock.end.x+radius:
+			target = maxf(target,rock.end.x+radius+1)
+	return target
