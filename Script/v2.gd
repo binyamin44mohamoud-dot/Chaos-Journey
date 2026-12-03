@@ -126,7 +126,7 @@ func build_level():
 	player.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(player)
 	var camera := Camera2D.new()
-	camera.zoom = Vector2(0.8,0.8)
+	camera.zoom = Vector2(0.92,0.92)
 	camera.limit_left = 0
 	camera.limit_right = world_width
 	camera.limit_top = 0
@@ -750,8 +750,8 @@ func safe_enemy_x(enemy: Area2D, target: float, radius: float) -> float:
 func extend_world(layout: Node2D):
 	var old_width := world_width
 	var stage := (campaign-1)*2+level
-	var section_width := 460 if level == 0 else 390
-	world_width = old_width + section_width*6 + 1000
+	var section_width := 530 if level == 0 else 450
+	world_width = old_width + section_width*6 + 1150
 	var tint: Color = [Color("#65452e"),Color("#52677d"),Color("#6d5035"),Color("#b88648")][stage]
 	var sky: Color = [Color("#92b68a"),Color("#b5d2e8"),Color("#b4d6a1"),Color("#f1d59b")][stage]
 	var platforms := layout.get_node("Platforms")
