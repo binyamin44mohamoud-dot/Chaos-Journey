@@ -16,6 +16,13 @@ func _ready():
 	$Credits.add_theme_constant_override("outline_size",6)
 	$VBoxContainer.position.y -= 65
 	$VBoxContainer/Button2.pressed.connect(show_controls)
+	var levels := $VBoxContainer/Button3.duplicate() as Button
+	levels.text = "LEVELS"
+	$VBoxContainer.add_child(levels)
+	$VBoxContainer.move_child(levels,1)
+	levels.pressed.connect(show_levels)
+	for button in $VBoxContainer.get_children():
+		button.add_theme_font_size_override("font_size",30)
 
 func show_controls():
 	var panel := ColorRect.new()
@@ -34,7 +41,7 @@ func show_controls():
 	heading.add_theme_font_size_override("font_size",28)
 	stack.add_child(heading)
 	var controls := Label.new()
-	controls.text = "A — Move left\nD — Move right\nSpace — Jump\nE / Right mouse button — Reverse gravity\nX / Left mouse button — Attack\nR — Respawn (costs a life)\nEsc — Pause / Options"
+	controls.text = "A — Move left\nD — Move right\nSpace — Jump\nE / Right mouse button — Reverse gravity\nX / Left mouse button — Shoot towards cursor\nR — Respawn (costs a life)\nEsc — Pause / Options"
 	controls.add_theme_font_size_override("font_size",20)
 	stack.add_child(controls)
 	var back := Button.new()
@@ -44,7 +51,37 @@ func show_controls():
 	back.pressed.connect(func(): panel.queue_free())
 
 func _on_start_pressed():
+	start_level(1)
+
+func start_level(number: int):
+	get_tree().set_meta("campaign",number)
 	get_tree().change_scene_to_file("res://v2.tscn")
+
+func show_levels():
+	var cfg := ConfigFile.new()
+	cfg.load("user://progress.cfg")
+	var unlocked: bool = bool(cfg.get_value("progress","level2",false)) or bool(get_tree().get_meta("level2_unlocked",false))
+	var panel := ColorRect.new()
+	panel.color = Color("#172a38")
+	add_child(panel)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var center := CenterContainer.new()
+	panel.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var stack := VBoxContainer.new()
+	center.add_child(stack)
+	for number in [1,2]:
+		var button := Button.new()
+		button.text = "LEVEL 1 - Forest / Frozen" if number == 1 else "LEVEL 2 - Grass / Desert"
+		button.disabled = number == 2 and not unlocked
+		if button.disabled: button.text += " (Locked)"
+		button.add_theme_font_size_override("font_size",26)
+		stack.add_child(button)
+		button.pressed.connect(start_level.bind(number))
+	var back := Button.new()
+	back.text = "BACK"
+	stack.add_child(back)
+	back.pressed.connect(panel.queue_free)
 
 func _on_exit_pressed():
 	get_tree().quit()
