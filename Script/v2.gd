@@ -778,7 +778,7 @@ func safe_enemy_x(enemy: Area2D, target: float, radius: float) -> float:
 func extend_world(layout: Node2D):
 	var old_width := world_width
 	var stage := (campaign-1)*2+level
-	var section_width := 530 if level == 0 else 450
+	var section_width := 780 if level == 0 else 700
 	world_width = old_width + section_width*6 + 1150
 	var tint: Color = [Color("#65452e"),Color("#52677d"),Color("#6d5035"),Color("#b88648")][stage]
 	var sky: Color = [Color("#92b68a"),Color("#b5d2e8"),Color("#b4d6a1"),Color("#f1d59b")][stage]
@@ -826,6 +826,27 @@ func extend_world(layout: Node2D):
 			add_trick_platform(Vector2(start+310,590),tint,1)
 		elif pattern == 3:
 			add_trick_platform(Vector2(start+390,610),tint,2)
+		# Additional obstacles occupy the new space, leaving a safe jump to the pit.
+		var extra_x := start+section_width-260.0
+		match (n+stage)%4:
+			0:
+				add_bounce_pad(Vector2(extra_x,684))
+				add_trick_platform(Vector2(extra_x+75,485),tint,2)
+			1:
+				add_quick_trap(Vector2(extra_x,681))
+				add_trick_platform(Vector2(extra_x+85,590),tint,0)
+			2:
+				add_gravity_patch(Vector2(extra_x,665),-1)
+				add_gravity_patch(Vector2(extra_x+90,80),1)
+			3:
+				add_trick_platform(Vector2(extra_x,610),tint,1)
+				add_trick_platform(Vector2(extra_x+95,540),tint,0)
+		if n == 2 or n == 4:
+			var mid_save := Area2D.new()
+			mid_save.name = "ParkourCheckpoint%d" % n
+			mid_save.position = Vector2(start+section_width-140,370)
+			rectangle(mid_save,Vector2(44,650),Color(0.2,1,0.5,0.25))
+			layout.get_node("Checkpoints").add_child(mid_save)
 		var fly := Area2D.new()
 		fly.name = "ExtraFly%d" % n
 		fly.position = fly_pos
@@ -1054,3 +1075,11 @@ func add_trick_platform(pos: Vector2, tint: Color, kind: int):
 			if not is_instance_valid(platform): return
 		stripe.color = Color(0.9,0.8,0.5,0.55)
 		platform.remove_meta("busy"))
+
+func add_bounce_pad(pos: Vector2):
+	var pad := zone(pos,Vector2(70,26),Color("#70d5a0"))
+	pad.collision_layer = 0
+	pad.body_entered.connect(func(body):
+		if body != player or dying or finished or in_secret: return
+		if player.gravity_direction != 1: return
+		player.velocity.y = -680.0)
