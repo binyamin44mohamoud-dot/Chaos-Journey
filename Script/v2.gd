@@ -156,7 +156,9 @@ func build_level():
 	camera.limit_bottom = 765
 	player.add_child(camera)
 	for node in layout.get_node("Checkpoints").get_children():
-		if node is Area2D: checkpoint_zones.append(node)
+		if node is Area2D:
+			checkpoint_zones.append(node)
+			add_checkpoint_flag(node)
 	var i := -1
 	for enemy in layout.get_node("Enemies").get_children():
 		if enemy.name == "Boss": continue
@@ -440,6 +442,8 @@ func _physics_process(delta: float):
 				checkpoint_progress = pending_checkpoint.position.x
 				var visual := pending_checkpoint.get_node_or_null("Polygon2D") as Polygon2D
 				if visual != null: visual.color = Color(0.25,1.0,0.45,0.65)
+				var flag := pending_checkpoint.get_node_or_null("CheckpointFlag/Banner") as Polygon2D
+				if flag != null: flag.color = Color("#48e477")
 				pending_checkpoint = null
 	update_shots(delta)
 
@@ -1198,3 +1202,23 @@ func activate_extra_surprise(patch: Area2D, art: Polygon2D, kind: int):
 			sign.text = "Wrong exit XD"
 			sign.position = Vector2(-60,-65)
 			patch.add_child(sign)
+
+func add_checkpoint_flag(save: Area2D):
+	var marker := Node2D.new()
+	marker.name = "CheckpointFlag"
+	marker.z_index = 6
+	var ground_y := 697.0
+	for rock in solid_bounds:
+		if save.position.x >= rock.position.x+8 and save.position.x <= rock.end.x-8 and rock.position.y > 500.0:
+			ground_y = minf(ground_y,rock.position.y)
+	marker.position = Vector2(0,ground_y-save.position.y)
+	save.add_child(marker)
+	var pole := Polygon2D.new()
+	pole.polygon = PackedVector2Array([Vector2(-3,0),Vector2(3,0),Vector2(3,-76),Vector2(-3,-76)])
+	pole.color = Color("#594333")
+	marker.add_child(pole)
+	var banner := Polygon2D.new()
+	banner.name = "Banner"
+	banner.polygon = PackedVector2Array([Vector2(3,-76),Vector2(42,-76),Vector2(31,-62),Vector2(42,-48),Vector2(3,-48)])
+	banner.color = Color("#ffd45b")
+	marker.add_child(banner)
