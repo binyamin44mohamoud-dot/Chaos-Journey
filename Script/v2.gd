@@ -829,7 +829,7 @@ func extend_world(layout: Node2D):
 				fly_pos = Vector2(start+180,493)
 		# Optional trick platforms over solid ground, never required for a fly.
 		if pattern == 0:
-			add_trick_platform(Vector2(start+290,610),tint,0)
+			add_trick_platform(Vector2(start+290,610),tint,0,true)
 		elif pattern == 2:
 			add_trick_platform(Vector2(start+310,590),tint,1)
 		elif pattern == 3:
@@ -1065,7 +1065,7 @@ func add_gravity_patch(pos: Vector2, direction: int):
 		player.sync_gravity_visuals())
 
 # Original variations on reactive platform mechanics.
-func add_trick_platform(pos: Vector2, tint: Color, kind: int):
+func add_trick_platform(pos: Vector2, tint: Color, kind: int, instant: bool = false):
 	var platform := AnimatableBody2D.new()
 	platform.position = pos
 	rectangle(platform,Vector2(82,20),tint.lightened(0.12))
@@ -1085,12 +1085,13 @@ func add_trick_platform(pos: Vector2, tint: Color, kind: int):
 	sensor.body_entered.connect(func(body):
 		if body != player or dying or finished or in_secret or platform.has_meta("busy"): return
 		platform.set_meta("busy",true)
-		call_deferred("activate_trick_platform",platform,collision,sensor,stripe,pos,kind))
+		call_deferred("activate_trick_platform",platform,collision,sensor,stripe,pos,kind,instant))
 
-func activate_trick_platform(platform: AnimatableBody2D, collision: CollisionShape2D, sensor: Area2D, stripe: Polygon2D, pos: Vector2, kind: int):
+func activate_trick_platform(platform: AnimatableBody2D, collision: CollisionShape2D, sensor: Area2D, stripe: Polygon2D, pos: Vector2, kind: int, instant: bool):
 	if not is_instance_valid(platform): return
 	stripe.color = Color("#ffb34f")
-	await get_tree().create_timer(0.18,false).timeout
+	if not instant:
+		await get_tree().create_timer(0.18,false).timeout
 	if not is_instance_valid(platform) or not is_instance_valid(collision): return
 	if kind == 0:
 		collision.set_deferred("disabled",true)
