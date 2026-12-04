@@ -878,6 +878,8 @@ func extend_world(layout: Node2D):
 				block(Vector2(start+220,130),Vector2(105,158),tint)
 				fly_pos = Vector2(start+220,250)
 				add_gravity_patch(Vector2(start+35,665),-1)
+				if stage == 0:
+					add_quick_trap(Vector2(start+260,681))
 				add_gravity_patch(Vector2(start+300,80),1)
 			2:
 				var spacing := 30.0 if stage >= 1 else 0.0
@@ -1090,9 +1092,33 @@ func add_quick_trap(pos: Vector2, upside_down: bool = false):
 	style_trap(trap)
 	if upside_down:
 		trap.rotation = PI
-	set_trap_active(trap,true)
+		trap.set_meta("extended",false)
+		var art := trap.get_node("TrapArt") as Node2D
+		art.scale.y = 0.12
+		var timer := Timer.new()
+		timer.one_shot = true
+		trap.add_child(timer)
+		timer.timeout.connect(func():
+			if not is_instance_valid(trap): return
+			set_trap_active(trap,false)
+			art.scale.y = 0.35
+			await get_tree().create_timer(0.35,false).timeout
+			if not is_instance_valid(trap): return
+			art.scale.y = 1.0
+			set_trap_active(trap,true)
+			trap.set_meta("extended",true)
+			if trap.overlaps_body(player): respawn()
+			await get_tree().create_timer(randf_range(0.7,1.2),false).timeout
+			if not is_instance_valid(trap): return
+			trap.set_meta("extended",false)
+			set_trap_active(trap,false)
+			art.scale.y = 0.12
+			timer.start(randf_range(1.0,3.0)))
+		timer.start(randf_range(0.8,3.0))
+	else:
+		set_trap_active(trap,true)
 	trap.body_entered.connect(func(body):
-		if body == player: respawn())
+		if body == player and (not upside_down or trap.get_meta("extended",false)): respawn())
 
 func style_trap(trap: Area2D):
 	var original := trap.get_node("Polygon2D") as Polygon2D
