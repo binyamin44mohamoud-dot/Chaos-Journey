@@ -231,7 +231,7 @@ func build_level():
 	if level == 0 and deaths == 0: show_intro(layer)
 	last_gravity = player.gravity_direction
 
-func respawn(cost: int = 1):
+func respawn(cost: int = 1, reason: String = "You died XD"):
 	if dying or finished or respawn_grace > 0.0: return
 	pending_checkpoint = null
 	if in_secret: leave_secret()
@@ -242,7 +242,7 @@ func respawn(cost: int = 1):
 	death_counter.text = "Deaths: %d / 5" % deaths
 	if deaths >= 4: death_counter.add_theme_color_override("font_color",Color("#ffcc00"))
 	var lives_left := maxi(0,5-deaths)
-	death_message.text = "You died XD\n%d %s remaining" % [lives_left, "life" if lives_left == 1 else "lives"]
+	death_message.text = "%s\n%d %s remaining" % [reason,lives_left, "life" if lives_left == 1 else "lives"]
 	death_overlay.show()
 	player.set_physics_process(false)
 	player.set_process_unhandled_input(false)
@@ -1173,6 +1173,20 @@ func add_gravity_patch(pos: Vector2, direction: int):
 	patch.add_child(mark)
 	patch.body_entered.connect(func(body):
 		if body != player or dying or finished or in_secret: return
+		if direction == 1 and pos.y <= 100.0:
+			if respawn_grace > 0.0: return
+			var spikes := Node2D.new()
+			patch.add_child(spikes)
+			for i in range(5):
+				var tip := Polygon2D.new()
+				var x := -30.0 + i*12.0
+				tip.polygon = PackedVector2Array([Vector2(x,-30),Vector2(x+12,-30),Vector2(x+6,35)])
+				tip.color = Color("#ff3838")
+				spikes.add_child(tip)
+			respawn(1,"Curiosity kills the cat")
+			await get_tree().create_timer(0.8,false).timeout
+			if is_instance_valid(spikes): spikes.queue_free()
+			return
 		if player.gravity_locked or player.gravity_direction == direction: return
 		player.gravity_direction = direction
 		player.up_direction = Vector2.UP * direction
