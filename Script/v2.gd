@@ -110,12 +110,14 @@ func build_level():
 	resize_map(layout)
 	add_child(layout)
 	secret_layout = layout
-	if campaign == 1 and level == 0:
+	if campaign == 2 and level == 0:
 		var passage := layout.get_node_or_null("HiddenPassage") as Node2D
 		if passage != null:
 			var hint := Label.new()
 			hint.text = "Some secrets lie beneath...\n\"F\" to pay respects."
-			hint.position = passage.position + Vector2(-120,-115)
+			hint.position = passage.position + Vector2(-120,45)
+			hint.hide()
+			hint.set_meta("secret_hint",true)
 			hint.size = Vector2(240,48)
 			hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			var cursive := SystemFont.new()
@@ -220,6 +222,11 @@ func build_level():
 	coin_sign.add_theme_color_override("font_color",Color("#9fffee"))
 	coin_sign.add_theme_color_override("font_outline_color",Color.BLACK)
 	coin_sign.add_theme_constant_override("outline_size",7)
+	if campaign == 2 and level == 0:
+		var passage := secret_layout.get_node_or_null("HiddenPassage") as Node2D
+		if passage != null:
+			for child in secret_layout.get_children():
+				if child.has_meta("secret_hint"): child.visible = player.position.distance_to(passage.position) < 120
 	coin_sign.text = "Flies caught: 0 / 12"
 	layer.add_child(coin_sign)
 	reward_coin_sign = Label.new()
@@ -298,7 +305,7 @@ func respawn(cost: int = 1, reason: String = "You died XD", force: bool = false)
 func _input(event):
 	if finished or intro_active: return
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_F and not dying and not get_tree().paused and level == 0 and campaign == 1:
+		if event.keycode == KEY_F and not dying and not get_tree().paused and level == 0 and campaign == 2:
 			if in_secret:
 				if player.position.distance_to(secret_layout.get_node("SecretRoom/Return").global_position) < 100: leave_secret()
 			elif player.position.distance_to(secret_layout.get_node("HiddenPassage").position) < 85:
@@ -761,6 +768,15 @@ func build_victory_menu(layer: CanvasLayer):
 		get_tree().paused = false
 		get_tree().call_deferred("change_scene_to_file","res://v2_menu.tscn"))
 	stack.add_child(close)
+	var secret_hint := Label.new()
+	secret_hint.text = "bet u didnt find the secret , ill give u a hint, its on the 3rd level"
+	secret_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	secret_hint.add_theme_font_size_override("font_size",20)
+	secret_hint.add_theme_color_override("font_color",Color("#f5d56b"))
+	overlay.add_child(secret_hint)
+	secret_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	secret_hint.offset_top = -65
+	secret_hint.offset_bottom = -20
 	overlay.hide()
 
 func show_intro(layer: CanvasLayer):
@@ -807,7 +823,10 @@ func leave_secret():
 	in_secret = false
 	player.gravity_locked = false
 	player.velocity = Vector2.ZERO
-	player.position = secret_layout.get_node("HiddenPassage").position + Vector2(90,0)
+	player.gravity_direction = 1
+	player.up_direction = Vector2.UP
+	player.sync_gravity_visuals()
+	player.position = secret_layout.get_node("HiddenPassage").position + Vector2(90,45)
 	var camera: Camera2D = get_viewport().get_camera_2d()
 	if not is_instance_valid(camera): return
 	camera.limit_top = 0
