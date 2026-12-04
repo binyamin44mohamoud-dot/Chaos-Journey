@@ -964,6 +964,19 @@ func extend_world(layout: Node2D):
 			layout.get_node("Enemies").add_child(enemy)
 		else:
 			enemy.free()
+		# Populate easier stretches without crowding checkpoint entrances.
+		if pattern == 4 or pattern == 3:
+			var guard := Area2D.new()
+			guard.name = "EasyStretchSlime%d" % n
+			guard.position = Vector2(start+320,669)
+			rectangle(guard,Vector2(55,55),Color("#d86b65"))
+			layout.get_node("Enemies").add_child(guard)
+		if level == 1 and (pattern == 4 or pattern == 3):
+			var second_guard := Area2D.new()
+			second_guard.name = "FarStretchSlime%d" % n
+			second_guard.position = Vector2(start+700,669)
+			rectangle(second_guard,Vector2(55,55),Color("#d86b65"))
+			layout.get_node("Enemies").add_child(second_guard)
 	block(Vector2((cursor+world_width)/2,722.5),Vector2(world_width-cursor,51),tint)
 	# Each world has a different final parkour challenge.
 	var gate_start := float(world_width-2080)
