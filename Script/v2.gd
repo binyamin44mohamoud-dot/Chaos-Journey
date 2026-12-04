@@ -791,10 +791,10 @@ func extend_world(layout: Node2D):
 	var roof_cursor := float(old_width)
 	for k in range(6):
 		var roof_start := float(old_width+180+k*section_width)
-		var hole := roof_start+section_width-180.0
+		var hole := roof_start+section_width-215.0
 		if (k+stage)%2 == 0:
 			block(Vector2((roof_cursor+hole)/2,34),Vector2(hole-roof_cursor,34),tint)
-			roof_cursor = hole+110.0
+			roof_cursor = hole+180.0
 	block(Vector2((roof_cursor+world_width)/2,34),Vector2(world_width-roof_cursor,34),tint)
 	var cursor := float(old_width)
 	var patterns := [[0,1,2,0,3,1],[2,3,1,2,0,3],[1,0,3,1,2,0],[3,2,0,3,1,2]]
@@ -845,7 +845,6 @@ func extend_world(layout: Node2D):
 				add_trick_platform(Vector2(extra_x+85,590),tint,0)
 			2:
 				add_gravity_patch(Vector2(extra_x,665),-1)
-				add_gravity_patch(Vector2(extra_x+90,80),1)
 			3:
 				add_trick_platform(Vector2(extra_x,610),tint,1)
 				add_trick_platform(Vector2(extra_x+95,540),tint,0)
