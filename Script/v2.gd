@@ -113,7 +113,11 @@ func build_level():
 			hint.position = passage.position + Vector2(-120,-115)
 			hint.size = Vector2(240,48)
 			hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			hint.add_theme_font_size_override("font_size",16)
+			var cursive := SystemFont.new()
+			cursive.font_names = PackedStringArray(["Segoe Script","Lucida Handwriting","Brush Script MT","Comic Sans MS"])
+			cursive.font_italic = true
+			hint.add_theme_font_override("font",cursive)
+			hint.add_theme_font_size_override("font_size",18)
 			hint.add_theme_color_override("font_color",Color(0.18,0.30,0.16,0.85))
 			hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			hint.z_index = 5
