@@ -117,7 +117,7 @@ func build_level():
 	surprise.body_entered.connect(func(body):
 		if body == player and not surprise.has_meta("used"):
 			surprise.set_meta("used",true)
-			await get_tree().create_timer(0.3,false).timeout
+			await get_tree().create_timer(0.08,false).timeout
 			if is_instance_valid(surprise):
 				set_trap_active(surprise,true)
 				if surprise.overlaps_body(player): respawn()
@@ -787,7 +787,15 @@ func extend_world(layout: Node2D):
 	wall.position.x = world_width
 	solid_bounds.clear()
 	decor_rect(Vector2(old_width,0),Vector2(world_width-old_width,765),sky,-20)
-	block(Vector2((old_width+world_width)/2.0,34),Vector2(world_width-old_width,34),tint)
+	# Retain roof over gravity puzzles and the boss, but leave selected escape gaps.
+	var roof_cursor := float(old_width)
+	for k in range(6):
+		var roof_start := float(old_width+180+k*section_width)
+		var hole := roof_start+section_width-180.0
+		if (k+stage)%2 == 0:
+			block(Vector2((roof_cursor+hole)/2,34),Vector2(hole-roof_cursor,34),tint)
+			roof_cursor = hole+110.0
+	block(Vector2((roof_cursor+world_width)/2,34),Vector2(world_width-roof_cursor,34),tint)
 	var cursor := float(old_width)
 	var patterns := [[0,1,2,0,3,1],[2,3,1,2,0,3],[1,0,3,1,2,0],[3,2,0,3,1,2]]
 	for n in range(6):
@@ -853,6 +861,17 @@ func extend_world(layout: Node2D):
 			mid_save.position = Vector2(start+section_width-140,370)
 			rectangle(mid_save,Vector2(44,650),Color(0.2,1,0.5,0.25))
 			layout.get_node("Checkpoints").add_child(mid_save)
+		# Upper route and stepping stones beside floor hazards.
+		block(Vector2(start+350,150),Vector2(105,24),tint)
+		block(Vector2(start+465,205),Vector2(95,24),tint)
+		if (n+stage)%2 == 0:
+			add_quick_trap(Vector2(start+350,178),true)
+		else:
+			add_trick_platform(Vector2(start+555,145),tint,0)
+		if pattern == 2:
+			block(Vector2(start+145,580),Vector2(85,20),tint)
+		if (n+stage)%4 == 1:
+			block(Vector2(extra_x-65,610),Vector2(85,20),tint)
 		var fly := Area2D.new()
 		fly.name = "ExtraFly%d" % n
 		fly.position = fly_pos
@@ -927,20 +946,14 @@ func celebrate_world():
 	else:
 		victory_panel.show()
 
-func add_quick_trap(pos: Vector2):
+func add_quick_trap(pos: Vector2, upside_down: bool = false):
 	var trap := zone(pos,Vector2(65,32),Color("#ffb52e"))
 	style_trap(trap)
+	if upside_down:
+		trap.rotation = PI
+	set_trap_active(trap,true)
 	trap.body_entered.connect(func(body):
-		if body != player or trap.has_meta("active"): return
-		trap.set_meta("active",true)
-		await get_tree().create_timer(0.25,false).timeout
-		if not is_instance_valid(trap): return
-		set_trap_active(trap,true)
-		if trap.overlaps_body(player): respawn()
-		await get_tree().create_timer(0.65,false).timeout
-		if is_instance_valid(trap):
-			set_trap_active(trap,false)
-			trap.remove_meta("active"))
+		if body == player: respawn())
 
 func style_trap(trap: Area2D):
 	var original := trap.get_node("Polygon2D") as Polygon2D
@@ -1065,7 +1078,7 @@ func add_trick_platform(pos: Vector2, tint: Color, kind: int):
 func activate_trick_platform(platform: AnimatableBody2D, collision: CollisionShape2D, sensor: Area2D, stripe: Polygon2D, pos: Vector2, kind: int):
 	if not is_instance_valid(platform): return
 	stripe.color = Color("#ffb34f")
-	await get_tree().create_timer(0.55,false).timeout
+	await get_tree().create_timer(0.18,false).timeout
 	if not is_instance_valid(platform) or not is_instance_valid(collision): return
 	if kind == 0:
 		collision.set_deferred("disabled",true)
