@@ -984,10 +984,10 @@ func extend_world(layout: Node2D):
 					add_quick_trap(Vector2(start+260,681))
 				add_gravity_patch(Vector2(start+300,80),1)
 			2:
-				var spacing := 30.0 if stage >= 1 else 0.0
+				var spacing := 45.0
 				block(Vector2(start+85-spacing,660),Vector2(100,74),tint)
 				block(Vector2(start+215+spacing,655),Vector2(85,84),tint)
-				add_quick_trap(Vector2(start+150,681))
+				add_quick_trap(Vector2(start+153.75,681))
 				fly_pos = Vector2(start+215+spacing,570)
 			3:
 				block(Vector2(start+65,615),Vector2(95,30),tint)
