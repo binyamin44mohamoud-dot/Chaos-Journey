@@ -762,7 +762,7 @@ func install_boss_frames():
 	sprite.material = null
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	sprite.scale = Vector2.ONE * 3.0
-	sprite.offset = Vector2(0,-5)
+	sprite.offset = Vector2(0,55.0/3.0-16.0)
 	for child in boss.get_children():
 		if child is Polygon2D: child.hide()
 	sprite.play("idle")
@@ -1298,7 +1298,12 @@ func add_trick_platform(pos: Vector2, tint: Color, kind: int, instant: bool = fa
 	sensor.body_entered.connect(func(body):
 		if body != player or dying or finished or in_secret or platform.has_meta("busy"): return
 		platform.set_meta("busy",true)
-		call_deferred("activate_trick_platform",platform,collision,sensor,stripe,pos,kind,instant))
+		var actual_kind := kind
+		for data in enemies:
+			if is_instance_valid(data.node) and data.node.position.y > pos.y and data.node.position.y-pos.y < 240 and absf(float(data.origin)-pos.x) < 240:
+				actual_kind = 0
+				break
+		call_deferred("activate_trick_platform",platform,collision,sensor,stripe,pos,actual_kind,instant))
 
 func activate_trick_platform(platform: AnimatableBody2D, collision: CollisionShape2D, sensor: Area2D, stripe: Polygon2D, pos: Vector2, kind: int, instant: bool):
 	if not is_instance_valid(platform): return
@@ -1308,7 +1313,7 @@ func activate_trick_platform(platform: AnimatableBody2D, collision: CollisionSha
 	if not is_instance_valid(platform) or not is_instance_valid(collision): return
 	if kind == 0:
 		collision.set_deferred("disabled",true)
-		platform.modulate.a = 0.15
+		platform.modulate.a = 0.0
 		await get_tree().create_timer(1.8,false).timeout
 		if not is_instance_valid(platform): return
 		while is_instance_valid(sensor) and is_instance_valid(player) and sensor.overlaps_body(player):
