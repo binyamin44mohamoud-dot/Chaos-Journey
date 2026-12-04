@@ -1,6 +1,7 @@
 extends Node2D
 
 var player
+var immune := true
 var level := 0
 var campaign := 1
 var boss_clock := 0.0
@@ -246,8 +247,18 @@ func build_level():
 	if level == 0 and deaths == 0: show_intro(layer)
 	last_gravity = player.gravity_direction
 
-func respawn(cost: int = 1, reason: String = "You died XD"):
+func respawn(cost: int = 1, reason: String = "You died XD", force: bool = false):
 	if dying or finished or respawn_grace > 0.0: return
+	if immune:
+		if force:
+			player.gravity_locked = false
+			player.gravity_direction = checkpoint_gravity
+			player.up_direction = Vector2.UP * checkpoint_gravity
+			player.set_deferred("position",checkpoint)
+			player.velocity = Vector2.ZERO
+			player.sync_gravity_visuals()
+			respawn_grace = 1.0
+		return
 	pending_checkpoint = null
 	if in_secret: leave_secret()
 	dying = true
@@ -294,8 +305,10 @@ func _input(event):
 				enter_secret()
 		elif event.keycode == KEY_ESCAPE and not dying:
 			set_paused(not get_tree().paused)
+		elif event.keycode == KEY_I and not get_tree().paused and not event.echo:
+			immune = not immune
 		elif event.keycode == KEY_R and not get_tree().paused:
-			respawn()
+			respawn(1,"You died XD",true)
 
 func _process(delta):
 	if get_tree().paused or dying or finished or intro_active or not is_instance_valid(player): return
@@ -316,7 +329,7 @@ func _process(delta):
 		call_deferred("celebrate_world")
 		return
 	if player.position.y > 805 or player.position.y < -120:
-		respawn()
+		respawn(1,"You died XD",true)
 		return
 	if not dying and (Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_LEFT) or Input.is_physical_key_pressed(KEY_RIGHT) or Input.is_physical_key_pressed(KEY_SPACE) or Input.is_physical_key_pressed(KEY_E) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or Input.is_physical_key_pressed(KEY_X) or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)):
 		player_started = true
@@ -333,7 +346,7 @@ func _process(delta):
 		var next_x := move_toward(e.position.x,target,(125.0 + 85.0 * level + 70.0 * data.origin / world_width)*delta)
 		e.position.x = safe_enemy_x(e,next_x,27.5)
 		e.get_node("AnimatedSprite2D").flip_h = target < e.position.x
-	player.gravity_locked = hp > 0 and player.position.x > world_width-1050 and not (campaign == 2 and level == 0)
+	player.gravity_locked = not immune and hp > 0 and player.position.x > world_width-1050 and not (campaign == 2 and level == 0)
 	attack_wait = maxf(0.0,attack_wait-delta)
 	if hp > 0 and player_started and not dying:
 		update_boss_attack(delta)
@@ -352,7 +365,7 @@ func _process(delta):
 				break
 		if hp > 0 and boss.overlaps_body(player): respawn()
 	last_gravity = player.gravity_direction
-	hud.text = "A / D: Move | Space: Jump | E / RMB: Gravity | X / LMB: Aim & shoot | R: Respawn | Esc: Pause"
+	hud.text = "A / D: Move | Space: Jump | E / RMB: Gravity | X / LMB: Aim & shoot | R: Respawn | Esc: Pause | I: Immunity " + ("ON" if immune else "OFF")
 	if finished: hud.text = "YOU WIN! Deaths: %d" % deaths
 
 func add_slime(area: Area2D, variant: int, large: bool = false):
@@ -1375,6 +1388,9 @@ func add_gravity_patch(pos: Vector2, direction: int):
 			await get_tree().create_timer(0.8,false).timeout
 			if is_instance_valid(spikes): spikes.queue_free()
 			return
+		if immune:
+			mark.color = Color("#db8fff")
+			return
 		if player.gravity_locked or player.gravity_direction == direction: return
 		player.gravity_direction = direction
 		player.up_direction = Vector2.UP * direction
@@ -1476,7 +1492,7 @@ func add_extra_surprise(pos: Vector2, kind: int):
 func activate_extra_surprise(patch: Area2D, art: Polygon2D, kind: int):
 	match kind:
 		0:
-			player.set_meta("reverse_until",Time.get_ticks_msec()+900)
+			if not immune: player.set_meta("reverse_until",Time.get_ticks_msec()+900)
 			art.color = Color("#db8fff")
 		1:
 			art.color = Color("#ffb34f")
