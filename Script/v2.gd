@@ -962,14 +962,33 @@ func extend_world(layout: Node2D):
 		else:
 			enemy.free()
 	block(Vector2((cursor+world_width)/2,722.5),Vector2(world_width-cursor,51),tint)
-	# Alternating vertical gates in the final approach, before the boss arena.
+	# Each world has a different final parkour challenge.
 	var gate_start := float(world_width-2080)
-	block(Vector2(gate_start+55,565),Vector2(42,264),tint)
-	block(Vector2(gate_start+185,185),Vector2(42,268),tint)
-	block(Vector2(gate_start+315,565),Vector2(42,264),tint)
-	# Middle landing ledges allow gravity to be switched again.
-	block(Vector2(gate_start+120,380),Vector2(85,22),tint)
-	block(Vector2(gate_start+250,380),Vector2(85,22),tint)
+	match stage:
+		0:
+			block(Vector2(gate_start+55,565),Vector2(42,264),tint)
+			block(Vector2(gate_start+185,185),Vector2(42,268),tint)
+			block(Vector2(gate_start+315,565),Vector2(42,264),tint)
+			block(Vector2(gate_start+120,380),Vector2(85,22),tint)
+			block(Vector2(gate_start+250,380),Vector2(85,22),tint)
+		1:
+			block(Vector2(gate_start+55,610),Vector2(110,24),tint)
+			add_trick_platform(Vector2(gate_start+190,545),tint,1)
+			block(Vector2(gate_start+330,480),Vector2(120,24),tint)
+			block(Vector2(gate_start+480,550),Vector2(110,24),tint)
+		2:
+			block(Vector2(gate_start+100,380),Vector2(45,200),tint)
+			block(Vector2(gate_start+240,565),Vector2(120,24),tint)
+			block(Vector2(gate_start+260,210),Vector2(120,24),tint)
+			block(Vector2(gate_start+430,380),Vector2(110,24),tint)
+		3:
+			block(Vector2(gate_start+65,540),Vector2(45,220),tint)
+			block(Vector2(gate_start+210,170),Vector2(45,240),tint)
+			add_trick_platform(Vector2(gate_start+340,380),tint,0)
+			block(Vector2(gate_start+490,540),Vector2(100,24),tint)
+	# Two optional surprise platforms, with the ordinary warning delay.
+	add_trick_platform(Vector2(gate_start+620,610),tint,0)
+	add_trick_platform(Vector2(gate_start+790,550),tint,2)
 	var save := Area2D.new()
 	save.name = "ExtensionCheckpoint"
 	save.position = Vector2(old_width+100,370)
