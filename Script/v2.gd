@@ -861,7 +861,7 @@ func extend_world(layout: Node2D):
 				add_bounce_pad(Vector2(extra_x,684))
 				add_trick_platform(Vector2(extra_x+75,485),tint,2)
 			1:
-				add_quick_trap(Vector2(extra_x,681))
+				add_quick_trap(Vector2(extra_x+85,681))
 				add_trick_platform(Vector2(extra_x+85,590),tint,0)
 			2:
 				add_gravity_patch(Vector2(extra_x,665),-1)
