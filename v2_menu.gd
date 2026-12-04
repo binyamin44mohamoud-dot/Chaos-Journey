@@ -22,6 +22,11 @@ func _ready():
 	$VBoxContainer.add_child(levels)
 	$VBoxContainer.move_child(levels,1)
 	levels.pressed.connect(show_levels)
+	var ranks := levels.duplicate(0) as Button
+	ranks.text = "LEADERBOARDS"
+	$VBoxContainer.add_child(ranks)
+	$VBoxContainer.move_child(ranks,2)
+	ranks.pressed.connect(show_rankings)
 	for button in $VBoxContainer.get_children():
 		button.add_theme_font_size_override("font_size",30)
 
@@ -58,9 +63,13 @@ func show_controls():
 	back.pressed.connect(func(): panel.queue_free())
 
 func _on_start_pressed():
-	start_level(1)
+	start_level(1,0,true)
 
-func start_level(number: int, map_index: int = 0):
+func start_level(number: int, map_index: int = 0, full: bool = false):
+	Rankings.map_ms = 0
+	Rankings.total_ms = 0
+	Rankings.next_stage = 0
+	Rankings.full_run = full
 	get_tree().set_meta("campaign",number)
 	get_tree().set_meta("selected_map",map_index)
 	get_tree().change_scene_to_file("res://v2.tscn")
@@ -182,3 +191,46 @@ func play_background_music(track: String):
 			audio.play()
 			return
 	audio.queue_free()
+
+func show_rankings():
+	var panel := ColorRect.new()
+	panel.color = Color.TRANSPARENT
+	add_child(panel)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	panel.draw.connect(func(): draw_jungle(panel))
+	panel.resized.connect(panel.queue_redraw)
+	var center := CenterContainer.new()
+	panel.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var stack := VBoxContainer.new()
+	stack.custom_minimum_size.x = 480
+	center.add_child(stack)
+	var heading := Label.new()
+	heading.text = "GLOBAL LEADERBOARDS"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size",30)
+	stack.add_child(heading)
+	var select := OptionButton.new()
+	for title in Rankings.NAMES: select.add_item(title)
+	stack.add_child(select)
+	var results := RichTextLabel.new()
+	results.custom_minimum_size = Vector2(480,350)
+	stack.add_child(results)
+	var refresh := Button.new()
+	refresh.text = "LOAD RANKINGS"
+	stack.add_child(refresh)
+	var back := Button.new()
+	back.text = "BACK"
+	stack.add_child(back)
+	back.pressed.connect(panel.queue_free)
+	refresh.pressed.connect(func():
+		refresh.disabled = true
+		results.text = "Loading..."
+		var rows := await Rankings.rankings(select.selected)
+		if not is_instance_valid(panel): return
+		results.text = ""
+		if rows.is_empty(): results.text = "No scores available or connection failed."
+		for entry in rows:
+			var person: Dictionary = entry.get("player",{})
+			results.text += "%s. %s — %s\n" % [entry.get("rank",0),person.get("name","Guest"),Rankings.format_time(int(entry.get("score",0)))]
+		refresh.disabled = false)
