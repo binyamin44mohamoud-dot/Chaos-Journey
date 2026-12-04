@@ -600,9 +600,9 @@ func update_boss_attack(delta: float):
 		if is_instance_valid(boss_warning): boss_warning.queue_free()
 		boss_warning = null
 		return
-	var windup: float = [2.2,2.4,2.0,1.5][stage]
-	var warning_time: float = [0.95,1.2,1.0,0.75][stage]
-	var active_time: float = [0.25,0.22,1.5,1.35][stage]
+	var windup: float = [2.2,2.4,2.0,2.2][stage]
+	var warning_time: float = [0.95,1.2,1.0,1.25][stage]
+	var active_time: float = [0.25,0.22,1.5,1.1][stage]
 	var tint: Color = [Color("#75b53b"),Color("#83e5ff"),Color("#b5ef38"),Color("#f2a84b")][stage]
 	boss_clock += delta
 	if boss_clock >= windup and not is_instance_valid(boss_warning):
@@ -614,7 +614,7 @@ func update_boss_attack(delta: float):
 				boss_warning.set_meta("high_beam",high_beam)
 				bounds = Rect2(arena_start,565 if high_beam else 662,1050,35)
 			2: bounds = Rect2(arena_start,647,1050,50)
-			3: bounds = Rect2(arena_start,627,1050,70)
+			3: bounds = Rect2(arena_start,672,1050,25)
 		boss_warning.set_meta("bounds",bounds)
 		boss_warning.set_meta("fired",false)
 		boss_warning.set_meta("hit",false)
@@ -629,7 +629,7 @@ func update_boss_attack(delta: float):
 		add_child(boss_warning)
 		set_boss_attack_rect(boss_warning,bounds)
 		var warning_text := Label.new()
-		warning_text.text = ["THORN DROP!","ICE BEAM!","FLOOR IS TOXIC!","SAND WAVE!"][stage]
+		warning_text.text = ["THORN DROP!","ICE BEAM!","FLOOR IS TOXIC!","SAND WAVE - JUMP!"][stage]
 		if stage == 1:
 			warning_text.text = "HIGH BEAM - STAY DOWN!" if bool(boss_warning.get_meta("high_beam",false)) else "LOW BEAM - JUMP!"
 		warning_text.position = Vector2(clampf(player.position.x-100,arena_start,world_width-220),350)
@@ -656,7 +656,7 @@ func update_boss_attack(delta: float):
 	var bounds: Rect2 = boss_warning.get_meta("bounds")
 	if stage == 3:
 		var progress := clampf(elapsed/active_time,0.0,1.0)
-		bounds = Rect2(lerpf(world_width-150.0,arena_start,progress),627,150,70)
+		bounds = Rect2(lerpf(world_width,arena_start-80.0,progress),672,80,25)
 	set_boss_attack_rect(boss_warning,bounds)
 	if not boss_warning.get_meta("hit") and bounds.intersects(Rect2(player.position-Vector2(16,20),Vector2(32,40))):
 		boss_warning.set_meta("hit",true)
