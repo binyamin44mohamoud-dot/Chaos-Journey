@@ -1044,9 +1044,12 @@ func add_trick_platform(pos: Vector2, tint: Color, kind: int):
 	var platform := AnimatableBody2D.new()
 	platform.position = pos
 	rectangle(platform,Vector2(82,20),tint.lightened(0.12))
+	var collision := platform.get_child(0) as CollisionShape2D
+	if collision == null:
+		platform.free()
+		return
 	add_child(platform)
 	var sensor := Area2D.new()
-	sensor.position = Vector2.ZERO
 	sensor.collision_layer = 0
 	rectangle(sensor,Vector2(94,72),Color.TRANSPARENT)
 	platform.add_child(sensor)
@@ -1057,30 +1060,34 @@ func add_trick_platform(pos: Vector2, tint: Color, kind: int):
 	sensor.body_entered.connect(func(body):
 		if body != player or dying or finished or in_secret or platform.has_meta("busy"): return
 		platform.set_meta("busy",true)
-		stripe.color = Color("#ffb34f")
-		await get_tree().create_timer(0.55,false).timeout
+		call_deferred("activate_trick_platform",platform,collision,sensor,stripe,pos,kind))
+
+func activate_trick_platform(platform: AnimatableBody2D, collision: CollisionShape2D, sensor: Area2D, stripe: Polygon2D, pos: Vector2, kind: int):
+	if not is_instance_valid(platform): return
+	stripe.color = Color("#ffb34f")
+	await get_tree().create_timer(0.55,false).timeout
+	if not is_instance_valid(platform) or not is_instance_valid(collision): return
+	if kind == 0:
+		collision.set_deferred("disabled",true)
+		platform.modulate.a = 0.15
+		await get_tree().create_timer(1.8,false).timeout
 		if not is_instance_valid(platform): return
-		if kind == 0:
-			var collision := platform.get_node("CollisionShape2D") as CollisionShape2D
-			collision.set_deferred("disabled",true)
-			platform.modulate.a = 0.15
-			await get_tree().create_timer(1.8,false).timeout
+		while is_instance_valid(sensor) and is_instance_valid(player) and sensor.overlaps_body(player):
+			await get_tree().create_timer(0.2,false).timeout
 			if not is_instance_valid(platform): return
-			while sensor.overlaps_body(player):
-				await get_tree().create_timer(0.2,false).timeout
-				if not is_instance_valid(platform): return
-			collision.set_deferred("disabled",false)
-			platform.modulate.a = 1.0
-		else:
-			var offset := Vector2(45,0) if kind == 1 else Vector2(0,-45)
-			var motion := platform.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-			motion.tween_property(platform,"position",pos+offset,0.65)
-			motion.tween_interval(0.7)
-			motion.tween_property(platform,"position",pos,0.65)
-			await motion.finished
-			if not is_instance_valid(platform): return
-		stripe.color = Color(0.9,0.8,0.5,0.55)
-		platform.remove_meta("busy"))
+		if not is_instance_valid(collision): return
+		collision.set_deferred("disabled",false)
+		platform.modulate.a = 1.0
+	else:
+		var offset := Vector2(45,0) if kind == 1 else Vector2(0,-45)
+		var motion := platform.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+		motion.tween_property(platform,"position",pos+offset,0.65)
+		motion.tween_interval(0.7)
+		motion.tween_property(platform,"position",pos,0.65)
+		await motion.finished
+		if not is_instance_valid(platform): return
+	if is_instance_valid(stripe): stripe.color = Color(0.9,0.8,0.5,0.55)
+	platform.remove_meta("busy")
 
 func add_bounce_pad(pos: Vector2):
 	var pad := zone(pos,Vector2(70,26),Color("#70d5a0"))
