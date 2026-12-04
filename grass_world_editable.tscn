@@ -1323,3 +1323,246 @@ z_index = 5
 
 [node name="PlayerSpawn" type="Marker2D" parent="."]
 position = Vector2(120,720)
+
+[node name="SecretRoom" type="Node2D" parent="."]
+position = Vector2(3200, 1050)
+
+[node name="CaveBackground" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(-440, -180, 440, -180, 440, 220, -440, 220)
+color = Color(0.08,0.08,0.09,1)
+z_index = -2
+
+[node name="Floor" type="StaticBody2D" parent="SecretRoom"]
+position = Vector2(0,190)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SecretRoom/Floor"]
+shape = SubResource("SecretFloor")
+
+[node name="Stone" type="Polygon2D" parent="SecretRoom/Floor"]
+polygon = PackedVector2Array(-440, -30, 440, -30, 440, 30, -440, 30)
+color = Color(0.48,0.36,0.23,1)
+z_index = 0
+
+[node name="Roof" type="StaticBody2D" parent="SecretRoom"]
+position = Vector2(0,-150)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SecretRoom/Roof"]
+shape = SubResource("SecretRoof")
+
+[node name="Stone" type="Polygon2D" parent="SecretRoom/Roof"]
+polygon = PackedVector2Array(-440, -30, 440, -30, 440, 30, -440, 30)
+color = Color(0.48,0.36,0.23,1)
+z_index = 0
+
+[node name="LeftWall" type="StaticBody2D" parent="SecretRoom"]
+position = Vector2(-410,20)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SecretRoom/LeftWall"]
+shape = SubResource("SecretLeftWall")
+
+[node name="Stone" type="Polygon2D" parent="SecretRoom/LeftWall"]
+polygon = PackedVector2Array(-30, -140, 30, -140, 30, 140, -30, 140)
+color = Color(0.48,0.36,0.23,1)
+z_index = 0
+
+[node name="RightWall" type="StaticBody2D" parent="SecretRoom"]
+position = Vector2(410,20)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SecretRoom/RightWall"]
+shape = SubResource("SecretRightWall")
+
+[node name="Stone" type="Polygon2D" parent="SecretRoom/RightWall"]
+polygon = PackedVector2Array(-30, -140, 30, -140, 30, 140, -30, 140)
+color = Color(0.48,0.36,0.23,1)
+z_index = 0
+
+[node name="Ledge" type="StaticBody2D" parent="SecretRoom"]
+position = Vector2(-160,80)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SecretRoom/Ledge"]
+shape = SubResource("SecretLedge")
+
+[node name="Stone" type="Polygon2D" parent="SecretRoom/Ledge"]
+polygon = PackedVector2Array(-75, -12.5, 75, -12.5, 75, 12.5, -75, 12.5)
+color = Color(0.48,0.36,0.23,1)
+z_index = 0
+
+[node name="Brick0" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(-360, 165, -319, 165, -319, 185, -360, 185)
+color = Color(0.72,0.59,0.39,1)
+z_index = 1
+
+[node name="Brick1" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(-315, 165, -274, 165, -274, 185, -315, 185)
+color = Color(0.72,0.59,0.39,1)
+z_index = 1
+
+[node name="Brick2" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(-270, 165, -229, 165, -229, 185, -270, 185)
+color = Color(0.72,0.59,0.39,1)
+z_index = 1
+
+[node name="Brick3" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(-225, 165, -184, 165, -184, 185, -225, 185)
+color = Color(0.72,0.59,0.39,1)
+z_index = 1
+
+[node name="Brick4" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(-180, 165, -139, 165, -139, 185, -180, 185)
+color = Color(0.72,0.59,0.39,1)
+z_index = 1
+
+[node name="Brick5" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(-135, 165, -94, 165, -94, 185, -135, 185)
+color = Color(0.72,0.59,0.39,1)
+z_index = 1
+
+[node name="Brick6" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(-90, 165, -49, 165, -49, 185, -90, 185)
+color = Color(0.72,0.59,0.39,1)
+z_index = 1
+
+[node name="Brick7" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(-45, 165, -4, 165, -4, 185, -45, 185)
+color = Color(0.72,0.59,0.39,1)
+z_index = 1
+
+[node name="Brick8" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(0, 165, 41, 165, 41, 185, 0, 185)
+color = Color(0.72,0.59,0.39,1)
+z_index = 1
+
+[node name="Brick9" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(45, 165, 86, 165, 86, 185, 45, 185)
+color = Color(0.72,0.59,0.39,1)
+z_index = 1
+
+[node name="Brick10" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(90, 165, 131, 165, 131, 185, 90, 185)
+color = Color(0.72,0.59,0.39,1)
+z_index = 1
+
+[node name="Brick11" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(135, 165, 176, 165, 176, 185, 135, 185)
+color = Color(0.72,0.59,0.39,1)
+z_index = 1
+
+[node name="Brick12" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(180, 165, 221, 165, 221, 185, 180, 185)
+color = Color(0.72,0.59,0.39,1)
+z_index = 1
+
+[node name="Brick13" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(225, 165, 266, 165, 266, 185, 225, 185)
+color = Color(0.72,0.59,0.39,1)
+z_index = 1
+
+[node name="Brick14" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(270, 165, 311, 165, 311, 185, 270, 185)
+color = Color(0.72,0.59,0.39,1)
+z_index = 1
+
+[node name="Brick15" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(315, 165, 356, 165, 356, 185, 315, 185)
+color = Color(0.72,0.59,0.39,1)
+z_index = 1
+
+[node name="Brick16" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(360, 165, 401, 165, 401, 185, 360, 185)
+color = Color(0.72,0.59,0.39,1)
+z_index = 1
+
+[node name="TorchLeft" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(-310, 20, -301, 20, -301, 50, -310, 50)
+color = Color(0.55,0.32,0.12,1)
+z_index = 2
+
+[node name="FlameLeft" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(-316, 22, -306, -6, -295, 22)
+color = Color(1,0.68,0.15,1)
+z_index = 2
+
+[node name="TorchRight" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(310, 20, 319, 20, 319, 50, 310, 50)
+color = Color(0.55,0.32,0.12,1)
+z_index = 2
+
+[node name="FlameRight" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(304, 22, 314, -6, 325, 22)
+color = Color(1,0.68,0.15,1)
+z_index = 2
+
+[node name="Message" type="Label" parent="SecretRoom"]
+offset_left = -300.0
+offset_right = 300.0
+offset_top = -90.0
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.85,0.22,0.18,1)
+text = "HE RAN OUT OF LIVES...\nSKILL ISSUE XD"
+theme_override_font_sizes/font_size = 32
+
+[node name="Entrance" type="Marker2D" parent="SecretRoom"]
+position = Vector2(-290, 115)
+
+[node name="Return" type="Marker2D" parent="SecretRoom"]
+position = Vector2(290, 115)
+
+[node name="HiddenPassage" type="Marker2D" parent="."]
+position = Vector2(260, 100)
+
+[node name="Doorway" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(260, 70, 320, 70, 320, 160, 260, 160)
+color = Color(0.2,0.65,0.5,0.7)
+z_index = 1
+
+[node name="PassageHint" type="Polygon2D" parent="."]
+visible = false
+polygon = PackedVector2Array(230, 65, 290, 65, 290, 73, 230, 73)
+color = Color(0.25,0.55,0.25,1)
+z_index = 2
+
+[node name="GrassFloor" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(-380, 154, 380, 154, 380, 160, -380, 160)
+color = Color(0.35,0.65,0.2,1)
+z_index = 3
+
+[node name="GrassLedge" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(-235, 63, -85, 63, -85, 68, -235, 68)
+color = Color(0.35,0.65,0.2,1)
+z_index = 3
+
+[node name="Crate" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(-350, 120, -312, 120, -312, 154, -350, 154)
+color = Color(0.55,0.33,0.17,1)
+z_index = 3
+
+[node name="FrogBody" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(-28, 124, 44, 124, 44, 154, -28, 154)
+color = Color(0.35,0.65,0.19,1)
+z_index = 3
+
+[node name="FrogHead" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(24, 108, 66, 108, 66, 144, 24, 144)
+color = Color(0.45,0.75,0.25,1)
+z_index = 3
+
+[node name="FrogEye" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(43, 104, 62, 104, 62, 119, 43, 119)
+color = Color(0.94,0.95,0.8,1)
+z_index = 3
+
+[node name="ClosedEye" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(46, 111, 59, 111, 59, 114, 46, 114)
+color = Color(0.12,0.17,0.1,1)
+z_index = 3
+
+[node name="FallenCrown" type="Polygon2D" parent="SecretRoom"]
+polygon = PackedVector2Array(-65, 151, -70, 132, -59, 139, -53, 126, -45, 138, -36, 131, -39, 151)
+color = Color(0.95,0.72,0.15,1)
+z_index = 3
+
+[node name="ReturnHint" type="Label" parent="SecretRoom"]
+offset_left = 230.0
+offset_top = 45.0
+text = "F to return"
+theme_override_font_sizes/font_size = 18
