@@ -1,6 +1,8 @@
 extends Node2D
 
 var player
+var timer_label: Label
+var timer_fraction := 0.0
 var level := 0
 var campaign := 1
 var boss_clock := 0.0
@@ -228,6 +230,12 @@ func build_level():
 	hud.add_theme_color_override("font_outline_color",Color.BLACK)
 	hud.add_theme_constant_override("outline_size",4)
 	layer.add_child(hud)
+	timer_label = Label.new()
+	timer_label.position = Vector2(16,42)
+	timer_label.add_theme_font_size_override("font_size",24)
+	timer_label.add_theme_color_override("font_outline_color",Color.BLACK)
+	timer_label.add_theme_constant_override("outline_size",5)
+	layer.add_child(timer_label)
 	death_counter = Label.new()
 	death_counter.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	death_counter.add_theme_font_size_override("font_size",24)
@@ -355,6 +363,13 @@ func update_gravity_patches():
 			player.sync_gravity_visuals()
 
 func _process(delta):
+	if not finished and not intro_active and is_instance_valid(player):
+		timer_fraction += delta*1000.0
+		var elapsed := int(timer_fraction)
+		timer_fraction -= elapsed
+		Rankings.map_ms += elapsed
+		if Rankings.full_run: Rankings.total_ms += elapsed
+		if is_instance_valid(timer_label): timer_label.text = "Time: "+Rankings.format_time(Rankings.map_ms)
 	if get_tree().paused or dying or finished or intro_active or not is_instance_valid(player): return
 	if campaign == 2 and level == 0:
 		var passage := secret_layout.get_node_or_null("HiddenPassage") as Node2D
@@ -1339,6 +1354,16 @@ func build_desert_gauntlet(layout: Node2D, tint: Color, old_width: float, sectio
 		layout.get_node("Enemies").add_child(guard)
 
 func celebrate_world():
+	var stage := (campaign-1)*2+level
+	var completed_ms := Rankings.map_ms
+	Rankings.record(stage,completed_ms)
+	var full_ms := 0
+	if Rankings.full_run and Rankings.next_stage == stage:
+		Rankings.next_stage += 1
+		if stage == 3:
+			full_ms = Rankings.total_ms
+			Rankings.record(4,full_ms)
+	else: Rankings.full_run = false
 	var progress := ConfigFile.new()
 	progress.load("user://progress.cfg")
 	var cleared := (campaign-1)*2+level+1
@@ -1369,12 +1394,19 @@ func celebrate_world():
 	cover.add_child(message)
 	message.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	await get_tree().create_timer(2.5).timeout
+	message.hide()
+	await Rankings.submission_panel(cover,stage,completed_ms,full_ms)
+	Rankings.map_ms = 0
 	layer.queue_free()
 	if level == 0:
 		transition_world()
 	elif campaign == 1:
 		get_tree().set_meta("level2_unlocked",true)
-		get_tree().change_scene_to_file("res://v2_menu.tscn")
+		if Rankings.full_run:
+			campaign = 2
+			level = 0
+			build_level()
+		else: get_tree().change_scene_to_file("res://v2_menu.tscn")
 	else:
 		victory_panel.show()
 
