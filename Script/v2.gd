@@ -1258,12 +1258,48 @@ func extend_world(layout: Node2D):
 				add_quick_trap(Vector2(start+570,681))
 			else:
 				add_extra_surprise(Vector2(start+350,637),3)
+	if stage == 3:
+		build_desert_gauntlet(layout,tint,old_width,section_width)
 	# Give enemies space away from the narrow opening and the pit.
 	for enemy in layout.get_node("Enemies").get_children():
 		if enemy.name == "Boss" or String(enemy.name).begins_with("Extra"): continue
 		if enemy.position.x < 850 or absf(enemy.position.x-(1100 if level == 1 else 2600)) < 450:
 			enemy.position.x = old_width+250+float(enemy.position.x)*0.08
 			enemy.position.y = 669
+
+# Desert-only opening: alternating gravity gates, false ledges and timed sand traps.
+func build_desert_gauntlet(layout: Node2D, tint: Color, old_width: float, section_width: float):
+	var gates := [Vector2(410,535),Vector2(1160,195),Vector2(1730,535),Vector2(2320,195)]
+	for i in range(gates.size()):
+		var pos: Vector2 = gates[i]
+		block(pos,Vector2(46,310),tint)
+		var upper := i%2 == 1
+		add_quick_trap(Vector2(pos.x+100,67 if upper else 681),upper)
+		add_trick_platform(Vector2(pos.x+150,340),tint,0,true)
+	# Keep the original six flies, but put them on alternating routes.
+	var fly_positions := [Vector2(180,620),Vector2(540,145),Vector2(1020,545),Vector2(1500,210),Vector2(2100,620),Vector2(2640,145)]
+	for i in range(fly_positions.size()):
+		var fly := layout.get_node_or_null("Collectibles/Coin%d" % (i+1)) as Area2D
+		if fly != null: fly.position = fly_positions[i]
+	add_extra_surprise(Vector2(800,350),2)
+	add_extra_surprise(Vector2(1980,350),2)
+	add_extra_surprise(Vector2(2510,637),3)
+	# Two more demanding stretches before the midpoint; leave later sections alone.
+	for n in range(2):
+		var start := old_width+180+n*section_width
+		block(Vector2(start+650,505),Vector2(42,380),tint)
+		block(Vector2(start+1190,195),Vector2(42,290),tint)
+		add_trick_platform(Vector2(start+650,285),tint,0,true)
+		add_quick_trap(Vector2(start+575,681))
+		add_quick_trap(Vector2(start+1130,67),true)
+		add_extra_surprise(Vector2(start+650,225),2)
+	# Guards occupy grounded stretches, subject to the usual safe-spawn checks.
+	for i in range(4):
+		var guard := Area2D.new()
+		guard.name = "ExtraDesertGuard%d" % i
+		guard.position = Vector2([570,1840,2180,2710][i],669)
+		rectangle(guard,Vector2(55,55),Color("#d86b65"))
+		layout.get_node("Enemies").add_child(guard)
 
 func celebrate_world():
 	var progress := ConfigFile.new()
