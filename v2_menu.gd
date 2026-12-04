@@ -68,9 +68,11 @@ func show_levels():
 	cfg.load("user://progress.cfg")
 	var unlocked: bool = bool(cfg.get_value("progress","level2",false)) or bool(get_tree().get_meta("level2_unlocked",false))
 	var panel := ColorRect.new()
-	panel.color = Color("#172a38")
+	panel.color = Color.TRANSPARENT
 	add_child(panel)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	panel.draw.connect(func(): draw_jungle(panel))
+	panel.resized.connect(panel.queue_redraw)
 	var center := CenterContainer.new()
 	panel.add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
