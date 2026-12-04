@@ -241,15 +241,7 @@ func build_level():
 	coin_sign.add_theme_color_override("font_color",Color("#9fffee"))
 	coin_sign.add_theme_color_override("font_outline_color",Color.BLACK)
 	coin_sign.add_theme_constant_override("outline_size",7)
-	if campaign == 2 and level == 0:
-		var passage := secret_layout.get_node_or_null("HiddenPassage") as Node2D
-		if passage != null:
-			for child in secret_layout.get_children():
-				if child.has_meta("secret_hint"): child.visible = absf(player.position.x-passage.position.x) < 130 and absf(player.position.y-passage.position.y) < 65
-			var cover := secret_layout.get_node_or_null("SecretPassageCover") as Polygon2D
-			if cover != null:
-				var inside := absf(player.position.x-passage.position.x) < 145 and absf(player.position.y-passage.position.y) < 65
-				cover.modulate.a = 0.22 if inside or in_secret else 1.0
+
 	coin_sign.text = "Flies caught: 0 / 12"
 	layer.add_child(coin_sign)
 	reward_coin_sign = Label.new()
@@ -342,6 +334,15 @@ func _input(event):
 
 func _process(delta):
 	if get_tree().paused or dying or finished or intro_active or not is_instance_valid(player): return
+	if campaign == 2 and level == 0:
+		var passage := secret_layout.get_node_or_null("HiddenPassage") as Node2D
+		if passage != null:
+			for child in secret_layout.get_children():
+				if child.has_meta("secret_hint"): child.visible = absf(player.position.x-passage.position.x) < 130 and player.position.y > passage.position.y-76 and player.position.y < passage.position.y+65
+			var cover := secret_layout.get_node_or_null("SecretPassageCover") as Polygon2D
+			if cover != null:
+				var inside := absf(player.position.x-passage.position.x) < 145 and absf(player.position.y-passage.position.y) < 65
+				cover.modulate.a = 0.22 if inside or in_secret else 1.0
 	if in_secret:
 		if player.position.y > 1300 or player.position.y < 850: leave_secret()
 		return
