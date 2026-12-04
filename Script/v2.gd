@@ -461,6 +461,16 @@ func update_shots(delta: float):
 				if node is Area2D: excluded.append(node.get_rid())
 		query.exclude = excluded
 		var hit := get_world_2d().direct_space_state.intersect_ray(query)
+		# Extra parallel rays give the projectile a wider hitbox.
+		var sideways: Vector2 = shot.direction.orthogonal()
+		for offset in [-12.0,-6.0,6.0,12.0]:
+			var shift: Vector2 = sideways * offset
+			query.from = orb.position + shift
+			query.to = end + shift
+			var side_hit := get_world_2d().direct_space_state.intersect_ray(query)
+			if not side_hit.is_empty():
+				if hit.is_empty() or orb.position.distance_squared_to(side_hit.position) < orb.position.distance_squared_to(hit.position):
+					hit = side_hit
 		if not hit.is_empty():
 			var target = hit.collider
 			if target == boss and hp > 0:
