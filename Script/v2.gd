@@ -700,7 +700,7 @@ func show_intro(layer: CanvasLayer):
 	label.add_theme_font_size_override("font_size",32)
 	screen.add_child(label)
 	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	await get_tree().create_timer(7.0).timeout
+	await get_tree().create_timer(3.5).timeout
 	var fade := create_tween()
 	fade.tween_property(screen,"modulate:a",0.0,0.6)
 	await fade.finished
