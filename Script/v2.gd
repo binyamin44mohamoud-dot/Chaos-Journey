@@ -338,7 +338,7 @@ func _input(event):
 		elif event.keycode == KEY_R and not get_tree().paused:
 			respawn(1,"You died XD",true)
 
-func _physics_process(_delta: float):
+func update_gravity_patches():
 	if get_tree().paused or dying or finished or intro_active or in_secret or not is_instance_valid(player): return
 	for child in get_children():
 		if not child is Area2D or not child.has_meta("gravity_patch_direction"): continue
@@ -509,6 +509,7 @@ func fire_magic():
 	shots.append({"orb":orb,"direction":direction,"remaining":300.0})
 
 func _physics_process(delta: float):
+	update_gravity_patches()
 	if get_tree().paused or dying or finished or intro_active or in_secret: return
 	respawn_grace = maxf(0.0,respawn_grace-delta)
 	for save in checkpoint_zones:
