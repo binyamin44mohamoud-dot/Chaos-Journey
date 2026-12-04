@@ -424,27 +424,27 @@ func _physics_process(delta: float):
 	respawn_grace = maxf(0.0,respawn_grace-delta)
 	for save in checkpoint_zones:
 		if save.position.x > checkpoint_progress and save.overlaps_body(player):
-			if not is_instance_valid(pending_checkpoint) or save.position.x > pending_checkpoint.position.x:
-				pending_checkpoint = save
+			checkpoint = player.position
+			checkpoint_gravity = player.gravity_direction
+			checkpoint_progress = save.position.x
+			var visual := save.get_node_or_null("Polygon2D") as Polygon2D
+			if visual != null: visual.color = Color(0.25,1.0,0.45,0.65)
+			var flag := save.get_node_or_null("CheckpointFlag/Banner") as Polygon2D
+			if flag != null: flag.color = Color("#48e477")
+			pending_checkpoint = save
+	# Refine the already saved position when the player reaches safe ground.
 	if is_instance_valid(pending_checkpoint):
-		var distance := absf(player.position.x-pending_checkpoint.position.x)
-		if distance > 280:
+		if absf(player.position.x-pending_checkpoint.position.x) > 280:
 			pending_checkpoint = null
-		elif player.is_on_floor() and respawn_grace <= 0.0:
-			var safe := false
+		elif player.is_on_floor():
 			for rock in solid_bounds:
 				if player.position.x > rock.position.x+20 and player.position.x < rock.end.x-20:
 					var surface := rock.position.y if player.gravity_direction == 1 else rock.end.y
-					if absf(player.position.y-surface) < 90: safe = true
-			if safe:
-				checkpoint = player.position
-				checkpoint_gravity = player.gravity_direction
-				checkpoint_progress = pending_checkpoint.position.x
-				var visual := pending_checkpoint.get_node_or_null("Polygon2D") as Polygon2D
-				if visual != null: visual.color = Color(0.25,1.0,0.45,0.65)
-				var flag := pending_checkpoint.get_node_or_null("CheckpointFlag/Banner") as Polygon2D
-				if flag != null: flag.color = Color("#48e477")
-				pending_checkpoint = null
+					if absf(player.position.y-surface) < 90:
+						checkpoint = player.position
+						checkpoint_gravity = player.gravity_direction
+						pending_checkpoint = null
+						break
 	update_shots(delta)
 
 func update_shots(delta: float):
