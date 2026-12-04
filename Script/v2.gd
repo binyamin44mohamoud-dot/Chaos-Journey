@@ -539,16 +539,16 @@ func update_boss_attack(delta: float):
 		if is_instance_valid(boss_warning): boss_warning.queue_free()
 		boss_warning = null
 		return
-	var windup: float = [2.2,0.85,2.0,1.5][stage]
-	var warning_time: float = [0.95,0.55,1.0,0.75][stage]
-	var active_time: float = [0.25,0.32,1.5,1.35][stage]
+	var windup: float = [2.2,2.4,2.0,1.5][stage]
+	var warning_time: float = [0.95,1.2,1.0,0.75][stage]
+	var active_time: float = [0.25,0.22,1.5,1.35][stage]
 	var tint: Color = [Color("#75b53b"),Color("#83e5ff"),Color("#b5ef38"),Color("#f2a84b")][stage]
 	boss_clock += delta
 	if boss_clock >= windup and not is_instance_valid(boss_warning):
 		boss_warning = Polygon2D.new()
 		var bounds := Rect2(player.position.x-95,0,190,697)
 		match stage:
-			1: bounds = Rect2(arena_start,boss.position.y-30,1050,60)
+			1: bounds = Rect2(arena_start,662,1050,35)
 			2: bounds = Rect2(arena_start,647,1050,50)
 			3: bounds = Rect2(arena_start,627,1050,70)
 		boss_warning.set_meta("bounds",bounds)
