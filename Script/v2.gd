@@ -103,6 +103,7 @@ func build_level():
 	dying = false
 	world_width = 6240 if level == 0 else 2880
 	checkpoint = Vector2(120,420)
+	play_background_music(["forest","frozen","grass","desert"][(campaign-1)*2+level])
 	var paths := ["res://forest_world_editable.tscn","res://ice_world_editable.tscn"] if campaign == 1 else ["res://grass_world_editable.tscn","res://desert_world_editable.tscn"]
 	var layout: Node2D = load(paths[level]).instantiate()
 	var dark := layout.get_node_or_null("Hazards/DarkSpikeBackground") as CanvasItem
@@ -1739,3 +1740,22 @@ func shrink_spike_hitbox(trap: Area2D, factor: Vector2):
 			var shape := child.shape.duplicate() as RectangleShape2D
 			shape.size *= factor
 			child.shape = shape
+
+func play_background_music(track: String):
+	var audio := AudioStreamPlayer.new()
+	audio.volume_db = -12.0
+	add_child(audio)
+	for folder in ["Music","music"]:
+		var directory := DirAccess.open("res://"+folder)
+		if directory == null: continue
+		for file in directory.get_files():
+			var extension := file.get_extension().to_lower()
+			if extension not in ["mp3","wav","ogg"]: continue
+			if not file.get_basename().to_lower().contains(track): continue
+			var stream := load("res://"+folder+"/"+file) as AudioStream
+			if stream == null: continue
+			audio.stream = stream
+			audio.finished.connect(audio.play)
+			audio.play()
+			return
+	audio.queue_free()
