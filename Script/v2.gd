@@ -1300,7 +1300,18 @@ func build_desert_gauntlet(layout: Node2D, tint: Color, old_width: float, sectio
 		if fly != null: fly.position = fly_positions[i]
 	add_extra_surprise(Vector2(800,350),2)
 	add_extra_surprise(Vector2(1980,350),2)
-	add_extra_surprise(Vector2(2510,637),3)
+	# The former decoy is the real exit, on an optional elevated ledge.
+	var real_pos := Vector2(2510,310)
+	block(Vector2(2510,385),Vector2(110,20),tint)
+	var real_portal := layout.get_node("Teleport/Portal") as Area2D
+	real_portal.position = real_pos
+	var real_shape := real_portal.get_node("CollisionShape2D") as CollisionShape2D
+	var door_shape := RectangleShape2D.new()
+	door_shape.size = Vector2(84,120)
+	real_shape.shape = door_shape
+	door_block.position = real_pos
+	door_handle.position = real_pos+Vector2(-27,0)
+	add_extra_surprise(Vector2(world_width-65,637),4)
 	# Two more demanding stretches before the midpoint; leave later sections alone.
 	for n in range(2):
 		var start := old_width+180+n*section_width
@@ -1591,7 +1602,7 @@ func add_extra_surprise(pos: Vector2, kind: int):
 				var fly_shape := RectangleShape2D.new()
 				fly_shape.size = Vector2(46,52)
 				child.shape = fly_shape
-	elif kind == 3:
+	elif kind == 3 or kind == 4:
 		art.polygon = PackedVector2Array([Vector2(-42,-60),Vector2(42,-60),Vector2(42,60),Vector2(-42,60)])
 		art.color = Color("#51321c")
 		var panel := Polygon2D.new()
@@ -1636,6 +1647,22 @@ func activate_extra_surprise(patch: Area2D, art: Polygon2D, kind: int):
 			motion.tween_property(sign,"position:y",sign.position.y-55,1.2)
 			motion.tween_property(sign,"modulate:a",0.0,0.4).set_delay(0.8)
 			motion.chain().tween_callback(sign.queue_free)
+			patch.hide()
+			patch.queue_free()
+		4:
+			var hint := Label.new()
+			hint.text = " u sure this is the real door?"
+			hint.position = patch.position + Vector2(-340,-110)
+			hint.z_index = 25
+			hint.add_theme_font_size_override("font_size",24)
+			hint.add_theme_color_override("font_color",Color("#fff36a"))
+			hint.add_theme_color_override("font_outline_color",Color.BLACK)
+			hint.add_theme_constant_override("outline_size",5)
+			add_child(hint)
+			var fade := hint.create_tween()
+			fade.tween_interval(2.5)
+			fade.tween_property(hint,"modulate:a",0.0,0.5)
+			fade.tween_callback(hint.queue_free)
 			patch.hide()
 			patch.queue_free()
 		3:
