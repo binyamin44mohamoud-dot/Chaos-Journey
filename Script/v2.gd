@@ -798,7 +798,7 @@ func safe_enemy_x(enemy: Area2D, target: float, radius: float) -> float:
 func extend_world(layout: Node2D):
 	var old_width := world_width
 	var stage := (campaign-1)*2+level
-	var section_width := 780 if level == 0 else 700
+	var section_width := 780 if level == 0 else 1340
 	world_width = old_width + section_width*6 + 1150
 	var tint: Color = [Color("#65452e"),Color("#52677d"),Color("#6d5035"),Color("#b88648")][stage]
 	var sky: Color = [Color("#92b68a"),Color("#b5d2e8"),Color("#b4d6a1"),Color("#f1d59b")][stage]
@@ -817,11 +817,11 @@ func extend_world(layout: Node2D):
 			roof_cursor = hole+180.0
 	block(Vector2((roof_cursor+world_width)/2,34),Vector2(world_width-roof_cursor,34),tint)
 	var cursor := float(old_width)
-	var patterns := [[0,1,2,0,3,1],[2,3,1,2,0,3],[1,0,3,1,2,0],[3,2,0,3,1,2]]
+	var patterns := [[0,1,4,2,3,1],[3,4,1,2,4,3],[4,3,2,4,1,0],[1,2,4,3,0,1]]
 	for n in range(6):
 		var start := float(old_width+180+n*section_width)
 		var pattern: int = patterns[stage][n]
-		var gap := 105.0+stage*10.0
+		var gap := 80.0 if pattern == 4 else 105.0+stage*10.0
 		var pit_x := start+section_width-100.0
 		block(Vector2((cursor+pit_x)/2,722.5),Vector2(pit_x-cursor,51),tint)
 		cursor = pit_x+gap
@@ -847,52 +847,67 @@ func extend_world(layout: Node2D):
 				block(Vector2(start+180,550),Vector2(105,30),tint)
 				block(Vector2(start+290,615),Vector2(85,30),tint)
 				fly_pos = Vector2(start+180,493)
-		# Separate the initial challenge from the moving bridge and final trap.
-		var bridge_x := start+430.0
-		var extra_x := start+section_width-260.0
-		if pattern == 0:
-			add_trick_platform(Vector2(start+290,610),tint,0,true)
-		elif pattern == 2 or pattern == 3:
-			block(Vector2(bridge_x-115,610),Vector2(80,20),tint)
-			add_trick_platform(Vector2(bridge_x,570),tint,1)
-			block(Vector2(bridge_x+115,530),Vector2(80,20),tint)
-		match (n+stage)%4:
-			0:
-				add_bounce_pad(Vector2(extra_x+75,684))
-			1:
-				add_quick_trap(Vector2(extra_x+85,681))
-				add_trick_platform(Vector2(extra_x+85,590),tint,0)
-			2:
-				add_gravity_patch(Vector2(extra_x+75,665),-1)
-			3:
-				if pattern != 2 and pattern != 3:
-					block(Vector2(start+305,620),Vector2(80,20),tint)
-					add_trick_platform(Vector2(start+420,580),tint,1)
-					block(Vector2(start+535,540),Vector2(80,20),tint)
-		match (n+stage)%5:
-			0: add_extra_surprise(Vector2(start+430,665),0)
-			1: add_extra_surprise(Vector2(start+430,665),1)
-			2: add_extra_surprise(Vector2(start+590,460),2)
-			3: add_extra_surprise(Vector2(start+430,665),3)
-			4: add_trick_platform(Vector2(start+430,100),tint,0)
+		if pattern != 4:
+			# Separate the initial challenge from the moving bridge and final trap.
+			var bridge_x := start+430.0
+			var extra_x := start+section_width-260.0
+			if pattern == 0:
+				add_trick_platform(Vector2(start+290,610),tint,0,true)
+			elif pattern == 2 or pattern == 3:
+				block(Vector2(bridge_x-115,610),Vector2(80,20),tint)
+				add_trick_platform(Vector2(bridge_x,570),tint,1)
+				block(Vector2(bridge_x+115,530),Vector2(80,20),tint)
+			match (n+stage)%4:
+				0:
+					add_bounce_pad(Vector2(extra_x+75,684))
+				1:
+					add_quick_trap(Vector2(extra_x+85,681))
+					add_trick_platform(Vector2(extra_x+85,590),tint,0)
+				2:
+					add_gravity_patch(Vector2(extra_x+75,665),-1)
+				3:
+					if pattern != 2 and pattern != 3:
+						block(Vector2(start+305,620),Vector2(80,20),tint)
+						add_trick_platform(Vector2(start+420,580),tint,1)
+						block(Vector2(start+535,540),Vector2(80,20),tint)
+			match (n+stage)%5:
+				0: add_extra_surprise(Vector2(start+430,665),0)
+				1: add_extra_surprise(Vector2(start+430,665),1)
+				2: add_extra_surprise(Vector2(start+590,460),2)
+				3: add_extra_surprise(Vector2(start+430,665),3)
+				4: add_trick_platform(Vector2(start+430,100),tint,0)
 		if n == 2 or n == 4:
 			var mid_save := Area2D.new()
 			mid_save.name = "ParkourCheckpoint%d" % n
 			mid_save.position = Vector2(start+section_width-140,370)
 			rectangle(mid_save,Vector2(44,650),Color(0.2,1,0.5,0.25))
 			layout.get_node("Checkpoints").add_child(mid_save)
-		# Alternate upper challenges instead of stacking every obstacle in one spot.
-		if (n+stage)%3 == 1:
-			block(Vector2(start+365,365),Vector2(36,170),tint)
-			block(Vector2(start+245,440),Vector2(85,20),tint)
-			block(Vector2(start+485,280),Vector2(85,20),tint)
-		else:
-			block(Vector2(start+260,150),Vector2(105,24),tint)
-			block(Vector2(start+490,205),Vector2(95,24),tint)
-			if (n+stage)%2 == 0:
-				add_quick_trap(Vector2(start+260,178),true)
+		if pattern != 4:
+			# Alternate upper challenges instead of stacking every obstacle in one spot.
+			if (n+stage)%3 == 1:
+				block(Vector2(start+365,365),Vector2(36,170),tint)
+				block(Vector2(start+245,440),Vector2(85,20),tint)
+				block(Vector2(start+485,280),Vector2(85,20),tint)
 			else:
-				add_trick_platform(Vector2(start+375,175),tint,2)
+				block(Vector2(start+260,150),Vector2(105,24),tint)
+				block(Vector2(start+490,205),Vector2(95,24),tint)
+				if (n+stage)%2 == 0:
+					add_quick_trap(Vector2(start+260,178),true)
+				else:
+					add_trick_platform(Vector2(start+375,175),tint,2)
+		else:
+			block(Vector2(start+110,655),Vector2(140,24),tint)
+			fly_pos = Vector2(start+110,600)
+		if level == 1:
+			# Spread the additional distance into a second, separate challenge.
+			block(Vector2(start+760,650),Vector2(100,24),tint)
+			if pattern != 4:
+				add_trick_platform(Vector2(start+880,605),tint,1)
+				block(Vector2(start+1010,560),Vector2(105,24),tint)
+				if pattern == 1 or pattern == 2:
+					add_quick_trap(Vector2(start+880,681))
+			else:
+				block(Vector2(start+970,650),Vector2(120,24),tint)
 		var fly := Area2D.new()
 		fly.name = "ExtraFly%d" % n
 		fly.position = fly_pos
@@ -902,7 +917,10 @@ func extend_world(layout: Node2D):
 		enemy.name = "ExtraSlime%d" % n
 		enemy.position = Vector2(start+15,669)
 		rectangle(enemy,Vector2(55,55),Color("#d86b65"))
-		layout.get_node("Enemies").add_child(enemy)
+		if pattern != 4:
+			layout.get_node("Enemies").add_child(enemy)
+		else:
+			enemy.free()
 	block(Vector2((cursor+world_width)/2,722.5),Vector2(world_width-cursor,51),tint)
 	# Alternating vertical gates in the final approach, before the boss arena.
 	var gate_start := float(world_width-1080)
