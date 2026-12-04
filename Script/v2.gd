@@ -841,7 +841,7 @@ func extend_world(layout: Node2D):
 	for k in range(6):
 		var roof_start := float(old_width+180+k*section_width)
 		var hole := roof_start+section_width-215.0
-		if (k+stage)%2 == 0:
+		if (k+stage)%2 == 0 or (stage == 1 and k in [0,4]):
 			block(Vector2((roof_cursor+hole)/2,34),Vector2(hole-roof_cursor,34),tint)
 			if stage == 0 and k == 2:
 				add_quick_trap(Vector2(hole-65,67),true)
