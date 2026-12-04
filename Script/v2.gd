@@ -228,30 +228,45 @@ func build_level():
 	hud.add_theme_constant_override("outline_size",4)
 	layer.add_child(hud)
 	death_counter = Label.new()
-	death_counter.position = Vector2(16,38)
-	death_counter.add_theme_font_size_override("font_size",44)
+	death_counter.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	death_counter.add_theme_font_size_override("font_size",24)
 	death_counter.add_theme_color_override("font_color",Color("#ff3838"))
 	death_counter.add_theme_color_override("font_outline_color",Color.BLACK)
-	death_counter.add_theme_constant_override("outline_size",12)
+	death_counter.add_theme_constant_override("outline_size",5)
 	death_counter.text = "Deaths: %d / 5" % deaths
 	layer.add_child(death_counter)
+	death_counter.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	death_counter.offset_left = -230
+	death_counter.offset_right = -16
+	death_counter.offset_top = 38
+	death_counter.offset_bottom = 70
 	coin_sign = Label.new()
-	coin_sign.position = Vector2(16,100)
-	coin_sign.add_theme_font_size_override("font_size",28)
+	coin_sign.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	coin_sign.add_theme_font_size_override("font_size",22)
 	coin_sign.add_theme_color_override("font_color",Color("#9fffee"))
 	coin_sign.add_theme_color_override("font_outline_color",Color.BLACK)
-	coin_sign.add_theme_constant_override("outline_size",7)
+	coin_sign.add_theme_constant_override("outline_size",5)
 
 	coin_sign.text = "Flies caught: 0 / 12"
 	layer.add_child(coin_sign)
+	coin_sign.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	coin_sign.offset_left = 16
+	coin_sign.offset_right = 260
+	coin_sign.offset_top = -42
+	coin_sign.offset_bottom = -12
 	reward_coin_sign = Label.new()
-	reward_coin_sign.position = Vector2(16,138)
+	reward_coin_sign.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	reward_coin_sign.add_theme_font_size_override("font_size",28)
 	reward_coin_sign.add_theme_color_override("font_color",Color("#ffe34f"))
 	reward_coin_sign.add_theme_color_override("font_outline_color",Color.BLACK)
 	reward_coin_sign.add_theme_constant_override("outline_size",7)
 	reward_coin_sign.text = "Coins: %d" % coins
 	layer.add_child(reward_coin_sign)
+	reward_coin_sign.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	reward_coin_sign.offset_left = -220
+	reward_coin_sign.offset_right = -16
+	reward_coin_sign.offset_top = -42
+	reward_coin_sign.offset_bottom = -12
 	death_overlay = ColorRect.new()
 	death_overlay.color = Color(0.12,0.04,0.04,1.0)
 	layer.add_child(death_overlay)
