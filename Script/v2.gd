@@ -847,10 +847,17 @@ func extend_world(layout: Node2D):
 		var hole := roof_start+section_width-215.0
 		if (k+stage)%2 == 0 or (stage in [1,3] and k in [0,4]) or (stage == 2 and k == 3):
 			block(Vector2((roof_cursor+hole)/2,34),Vector2(hole-roof_cursor,34),tint)
-			if (stage == 0 and k == 2) or (stage == 2 and k == 4) or (stage == 3 and k == 1):
-				add_quick_trap(Vector2(hole-65,67),true)
+			var spike_x := roof_cursor+150.0
+			while spike_x < hole-100.0:
+				add_quick_trap(Vector2(spike_x,67),true)
+				spike_x += 340.0
 			roof_cursor = hole+180.0
 	block(Vector2((roof_cursor+world_width)/2,34),Vector2(world_width-roof_cursor,34),tint)
+	# Keep the final approach and boss arena clear.
+	var last_spike_x := roof_cursor+150.0
+	while last_spike_x < world_width-2200.0:
+		add_quick_trap(Vector2(last_spike_x,67),true)
+		last_spike_x += 340.0
 	var cursor := float(old_width)
 	var patterns := [[0,1,4,2,3,1],[3,4,1,2,4,3],[4,3,2,4,1,0],[1,2,4,3,0,1]]
 	for n in range(6):
