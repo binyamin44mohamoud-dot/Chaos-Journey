@@ -947,6 +947,10 @@ func extend_world(layout: Node2D):
 			enemy.position.y = 669
 
 func celebrate_world():
+	var restored := mini(2,deaths)
+	deaths = maxi(0,deaths-2)
+	death_counter.text = "Deaths: %d / 5" % deaths
+	death_counter.add_theme_color_override("font_color",Color("#ff3838"))
 	player.set_physics_process(false)
 	player.set_process_unhandled_input(false)
 	var layer := CanvasLayer.new()
@@ -958,6 +962,7 @@ func celebrate_world():
 	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var message := Label.new()
 	message.text = "WORLD CLEARED!\\nThe crown survives another adventure.\\n12 flies caught. Boss defeated.\\nNot bad for a frog XD".replace("\\n","\n")
+	message.text += "\n+%d %s restored!" % [restored, "life" if restored == 1 else "lives"]
 	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	message.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	message.add_theme_font_size_override("font_size",36)
