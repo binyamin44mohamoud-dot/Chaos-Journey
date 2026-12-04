@@ -215,7 +215,7 @@ func build_level():
 	coin_sign.text = "Flies caught: 0 / 12"
 	layer.add_child(coin_sign)
 	death_overlay = ColorRect.new()
-	death_overlay.color = Color(0.12,0.04,0.04,0.8)
+	death_overlay.color = Color(0.12,0.04,0.04,1.0)
 	layer.add_child(death_overlay)
 	death_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	death_message = Label.new()
@@ -243,10 +243,14 @@ func respawn(cost: int = 1, reason: String = "You died XD"):
 	if deaths >= 4: death_counter.add_theme_color_override("font_color",Color("#ffcc00"))
 	var lives_left := maxi(0,5-deaths)
 	death_message.text = "%s\n%d %s remaining" % [reason,lives_left, "life" if lives_left == 1 else "lives"]
+	death_overlay.modulate.a = 0.0
 	death_overlay.show()
 	player.set_physics_process(false)
 	player.set_process_unhandled_input(false)
-	await get_tree().create_timer(1.0,false).timeout
+	var death_fade := create_tween()
+	death_fade.tween_property(death_overlay,"modulate:a",1.0,3.0)
+	await death_fade.finished
+	await get_tree().create_timer(0.5,false).timeout
 	death_overlay.hide()
 	if deaths >= 5:
 		get_tree().call_deferred("change_scene_to_file","res://v2_death.tscn")
@@ -696,7 +700,7 @@ func show_intro(layer: CanvasLayer):
 	label.add_theme_font_size_override("font_size",32)
 	screen.add_child(label)
 	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	await get_tree().create_timer(2.0).timeout
+	await get_tree().create_timer(7.0).timeout
 	var fade := create_tween()
 	fade.tween_property(screen,"modulate:a",0.0,0.6)
 	await fade.finished
