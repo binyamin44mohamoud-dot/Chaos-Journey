@@ -89,7 +89,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 40
 theme_override_styles/normal = SubResource("StyleBoxFlat_hlod6")
-text = "SETTINGS"
+text = "CONTROLS"
 
 [node name="Button" type="Button" parent="VBoxContainer" unique_id=1558371585]
 layout_mode = 2
