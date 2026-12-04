@@ -181,7 +181,7 @@ func build_level():
 	ground_enemy(boss,55.0)
 	boss.set_meta("origin",boss.position.x)
 	add_slime(boss, level, true)
-	if campaign == 2: install_boss_frames()
+	install_boss_frames()
 	boss.body_entered.connect(func(body):
 		if body == player and hp > 0 and player_started: respawn())
 	for coin in layout.get_node("Collectibles").get_children():
@@ -321,9 +321,11 @@ func _process(delta):
 	attack_wait = maxf(0.0,attack_wait-delta)
 	if hp > 0 and player_started and not dying:
 		update_boss_attack(delta)
+		var previous_boss_x := boss.position.x
 		boss.position.x = safe_enemy_x(boss,float(boss.get_meta("origin",world_width-520))+sin(t*(1.6+level*0.8))* (140+level*35),55.0)
-		boss.get_node("AnimatedSprite2D").flip_h = cos(t*1.4)<0
-		if campaign == 2: boss_animation("attack" if is_instance_valid(boss_warning) else "move")
+		if absf(boss.position.x-previous_boss_x) > 0.1:
+			boss.get_node("AnimatedSprite2D").flip_h = boss.position.x < previous_boss_x
+		boss_animation("attack" if is_instance_valid(boss_warning) else "move")
 	if (Input.is_physical_key_pressed(KEY_X) or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)) and attack_wait == 0:
 		fire_magic()
 	if player_started and not dying:
@@ -479,10 +481,10 @@ func update_shots(delta: float):
 			var target = hit.collider
 			if target == boss and hp > 0:
 				hp -= 1
-				if campaign == 2: boss_animation("hurt")
+				boss_animation("hurt")
 				if hp == 0:
 					if is_instance_valid(boss_warning): boss_warning.queue_free()
-					if campaign == 2 and boss.get_node("AnimatedSprite2D").sprite_frames.has_animation("death"):
+					if boss.get_node("AnimatedSprite2D").sprite_frames.has_animation("death"):
 						boss_animation("death")
 						var defeated := boss
 						get_tree().create_timer(0.6).timeout.connect(func():
@@ -752,17 +754,34 @@ func install_boss_frames():
 	for row in range(5):
 		var anim: String = names[row]
 		frames.add_animation(anim)
-		frames.set_animation_speed(anim,8)
+		frames.set_animation_speed(anim,12 if row < 3 else 9)
 		frames.set_animation_loop(anim,row < 3)
 		for col in range(2 if row == 3 else 4):
 			var atlas := AtlasTexture.new()
 			atlas.atlas = texture
+			atlas.filter_clip = true
 			atlas.region = Rect2(Vector2(col,row)*cell,cell)
 			frames.add_frame(anim,atlas)
 	var sprite := boss.get_node("AnimatedSprite2D") as AnimatedSprite2D
 	sprite.sprite_frames = frames
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	sprite.scale = Vector2.ONE * 1.25
+	var stage := (campaign-1)*2+level
+	var tint_shader := Shader.new()
+	tint_shader.code = """shader_type canvas_item;
+ uniform vec4 terrain_color : source_color = vec4(1.0);
+ void fragment(){
+ vec4 c = COLOR;
+ float blue = smoothstep(0.04,0.25,c.b-max(c.r,c.g));
+ float purple = smoothstep(0.04,0.22,min(c.r,c.b)-c.g);
+ float mask = max(blue,purple);
+ float light = max(c.r,max(c.g,c.b));
+ COLOR = vec4(mix(c.rgb,terrain_color.rgb*light,mask),c.a);
+ }"""
+	var tint_material := ShaderMaterial.new()
+	tint_material.shader = tint_shader
+	tint_material.set_shader_parameter("terrain_color",[Color("#68b94e"),Color("#83d9ff"),Color("#a5d45a"),Color("#e6a34e")][stage])
+	sprite.material = tint_material
 	for child in boss.get_children():
 		if child is Polygon2D: child.hide()
 	sprite.play("idle")
