@@ -118,7 +118,7 @@ func build_level():
 			var shell := Polygon2D.new()
 			shell.name = "SecretPassageCover"
 			shell.position = passage.position
-			shell.polygon = PackedVector2Array([Vector2(-145,-65),Vector2(145,-65),Vector2(145,65),Vector2(-145,65)])
+			shell.polygon = PackedVector2Array([Vector2(-145,-76),Vector2(145,-76),Vector2(145,65),Vector2(-145,65)])
 			shell.color = Color("#65452e")
 			shell.z_index = 8
 			layout.add_child(shell)
@@ -249,7 +249,7 @@ func build_level():
 			var cover := secret_layout.get_node_or_null("SecretPassageCover") as Polygon2D
 			if cover != null:
 				var inside := absf(player.position.x-passage.position.x) < 145 and absf(player.position.y-passage.position.y) < 65
-				cover.modulate.a = 0.22 if inside else 1.0
+				cover.modulate.a = 0.22 if inside or in_secret else 1.0
 	coin_sign.text = "Flies caught: 0 / 12"
 	layer.add_child(coin_sign)
 	reward_coin_sign = Label.new()
@@ -829,6 +829,8 @@ func show_intro(layer: CanvasLayer):
 
 func enter_secret():
 	in_secret = true
+	var cover := secret_layout.get_node_or_null("SecretPassageCover") as Polygon2D
+	if cover != null: cover.modulate.a = 0.22
 	player.gravity_direction = 1
 	player.up_direction = Vector2.UP
 	player.gravity_locked = true
@@ -844,6 +846,8 @@ func enter_secret():
 
 func leave_secret():
 	in_secret = false
+	var cover := secret_layout.get_node_or_null("SecretPassageCover") as Polygon2D
+	if cover != null: cover.modulate.a = 1.0
 	player.gravity_locked = false
 	player.velocity = Vector2.ZERO
 	player.gravity_direction = 1
