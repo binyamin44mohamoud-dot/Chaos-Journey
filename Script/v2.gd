@@ -916,6 +916,15 @@ func extend_world(layout: Node2D):
 			fly_pos = Vector2(start+110,600)
 		if level == 1:
 			# Spread the additional distance into a second, separate challenge.
+			if campaign == 1:
+				block(Vector2(start+710,205),Vector2(110,24),tint)
+				block(Vector2(start+1050,300),Vector2(120,24),tint)
+				if pattern != 4:
+					add_trick_platform(Vector2(start+880,255),tint,1)
+					block(Vector2(start+1160,450),Vector2(95,24),tint)
+				else:
+					block(Vector2(start+880,255),Vector2(110,24),tint)
+
 			block(Vector2(start+760,650),Vector2(100,24),tint)
 			if pattern != 4:
 				add_trick_platform(Vector2(start+880,605),tint,1)
