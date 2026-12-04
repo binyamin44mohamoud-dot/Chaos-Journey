@@ -313,11 +313,11 @@ func _process(delta):
 		var next_x := move_toward(e.position.x,target,(125.0 + 85.0 * level + 70.0 * data.origin / world_width)*delta)
 		e.position.x = safe_enemy_x(e,next_x,27.5)
 		e.get_node("AnimatedSprite2D").flip_h = target < e.position.x
-	player.gravity_locked = hp > 0 and player.position.x > world_width-850
+	player.gravity_locked = hp > 0 and player.position.x > world_width-1050
 	attack_wait = maxf(0.0,attack_wait-delta)
 	if hp > 0 and player_started and not dying:
 		update_boss_attack(delta)
-		boss.position.x = safe_enemy_x(boss,float(boss.get_meta("origin",world_width-380))+sin(t*(1.6+level*0.8))* (140+level*35),55.0)
+		boss.position.x = safe_enemy_x(boss,float(boss.get_meta("origin",world_width-520))+sin(t*(1.6+level*0.8))* (140+level*35),55.0)
 		boss.get_node("AnimatedSprite2D").flip_h = cos(t*1.4)<0
 		if campaign == 2: boss_animation("attack" if is_instance_valid(boss_warning) else "move")
 	if (Input.is_physical_key_pressed(KEY_X) or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)) and attack_wait == 0:
@@ -494,7 +494,7 @@ func update_shots(delta: float):
 				shots.remove_at(i)
 
 func update_boss_attack(delta: float):
-	if player.position.x < world_width-850:
+	if player.position.x < world_width-1050:
 		boss_clock = 0.0
 		if is_instance_valid(boss_warning): boss_warning.queue_free()
 		boss_warning = null
@@ -813,7 +813,7 @@ func extend_world(layout: Node2D):
 	var old_width := world_width
 	var stage := (campaign-1)*2+level
 	var section_width := 780 if level == 0 else 1340
-	world_width = old_width + section_width*6 + 1150
+	world_width = old_width + section_width*6 + 2150
 	var tint: Color = [Color("#65452e"),Color("#52677d"),Color("#6d5035"),Color("#b88648")][stage]
 	var sky: Color = [Color("#92b68a"),Color("#b5d2e8"),Color("#b4d6a1"),Color("#f1d59b")][stage]
 	var platforms := layout.get_node("Platforms")
@@ -937,7 +937,7 @@ func extend_world(layout: Node2D):
 			enemy.free()
 	block(Vector2((cursor+world_width)/2,722.5),Vector2(world_width-cursor,51),tint)
 	# Alternating vertical gates in the final approach, before the boss arena.
-	var gate_start := float(world_width-1080)
+	var gate_start := float(world_width-2080)
 	block(Vector2(gate_start+55,565),Vector2(42,264),tint)
 	block(Vector2(gate_start+185,185),Vector2(42,268),tint)
 	block(Vector2(gate_start+315,565),Vector2(42,264),tint)
@@ -950,7 +950,7 @@ func extend_world(layout: Node2D):
 	rectangle(save,Vector2(40,650),Color(0.2,1,0.5,0.25))
 	layout.get_node("Checkpoints").add_child(save)
 	var boss_node := layout.get_node("Enemies/Boss") as Area2D
-	boss_node.position = Vector2(world_width-380,642)
+	boss_node.position = Vector2(world_width-520,642)
 	var portal := layout.get_node("Teleport/Portal") as Area2D
 	portal.position = Vector2(world_width-65,635)
 	for child in portal.get_children():
