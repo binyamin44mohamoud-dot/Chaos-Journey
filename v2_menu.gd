@@ -1,6 +1,7 @@
 extends Control
 
 func _ready():
+	play_background_music("menu")
 	$TextureRect.hide()
 	$Panel.hide()
 	var jungle := Control.new()
@@ -162,3 +163,22 @@ func draw_jungle(canvas: Control):
 	scene.free()
 	canvas.draw_rect(Rect2(75,493,150,85),Color("#326f3b"))
 	canvas.draw_rect(Rect2(92,482,65,24),Color("#468e43"))
+
+func play_background_music(track: String):
+	var audio := AudioStreamPlayer.new()
+	audio.volume_db = -12.0
+	add_child(audio)
+	for folder in ["Music","music"]:
+		var directory := DirAccess.open("res://"+folder)
+		if directory == null: continue
+		for file in directory.get_files():
+			var extension := file.get_extension().to_lower()
+			if extension not in ["mp3","wav","ogg"]: continue
+			if not file.get_basename().to_lower().contains(track): continue
+			var stream := load("res://"+folder+"/"+file) as AudioStream
+			if stream == null: continue
+			audio.stream = stream
+			audio.finished.connect(audio.play)
+			audio.play()
+			return
+	audio.queue_free()
