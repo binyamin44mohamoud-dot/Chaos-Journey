@@ -320,7 +320,7 @@ func _process(delta):
 		var next_x := move_toward(e.position.x,target,(125.0 + 85.0 * level + 70.0 * data.origin / world_width)*delta)
 		e.position.x = safe_enemy_x(e,next_x,27.5)
 		e.get_node("AnimatedSprite2D").flip_h = target < e.position.x
-	player.gravity_locked = hp > 0 and player.position.x > world_width-1050
+	player.gravity_locked = hp > 0 and player.position.x > world_width-1050 and not (campaign == 2 and level == 0)
 	attack_wait = maxf(0.0,attack_wait-delta)
 	if hp > 0 and player_started and not dying:
 		update_boss_attack(delta)
@@ -519,40 +519,63 @@ func update_shots(delta: float):
 				shots.remove_at(i)
 
 func update_boss_attack(delta: float):
-	if player.position.x < world_width-1050:
+	var stage: int = clampi((campaign-1)*2+level,0,3)
+	var arena_start := float(world_width-1050)
+	if player.position.x < arena_start:
 		boss_clock = 0.0
 		if is_instance_valid(boss_warning): boss_warning.queue_free()
 		boss_warning = null
 		return
-	var stage: int = clampi((campaign-1)*2+level,0,3)
-	var windup: float = [2.2,1.85,1.5,1.15][stage]
-	var warning_time: float = [0.95,0.85,0.75,0.65][stage]
+	var windup: float = [2.2,0.85,2.0,1.5][stage]
+	var warning_time: float = [0.95,0.55,1.0,0.75][stage]
+	var active_time: float = [0.25,0.32,1.5,1.35][stage]
+	var tint: Color = [Color("#75b53b"),Color("#83e5ff"),Color("#b5ef38"),Color("#f2a84b")][stage]
 	boss_clock += delta
 	if boss_clock >= windup and not is_instance_valid(boss_warning):
 		boss_warning = Polygon2D.new()
-		boss_warning.polygon = PackedVector2Array([Vector2(-95,-750),Vector2(95,-750),Vector2(95,0),Vector2(-95,0)])
-		boss_warning.position = Vector2(player.position.x,697)
-		boss_warning.color = Color(1,0.35,0.1,0.35)
+		var bounds := Rect2(player.position.x-95,0,190,697)
+		match stage:
+			1: bounds = Rect2(arena_start,boss.position.y-30,1050,60)
+			2: bounds = Rect2(arena_start,647,1050,50)
+			3: bounds = Rect2(arena_start,627,1050,70)
+		boss_warning.set_meta("bounds",bounds)
+		boss_warning.set_meta("fired",false)
+		boss_warning.set_meta("hit",false)
+		boss_warning.color = Color(tint,0.32)
 		boss_warning.z_index = 8
 		add_child(boss_warning)
+		set_boss_attack_rect(boss_warning,bounds)
 		var warning_text := Label.new()
-		warning_text.text = ["UH OH!","BRAIN FREEZE!","BIG BONK INCOMING","SPICY BONK!"][stage]
-		warning_text.position = Vector2(-95,-440)
-		warning_text.size = Vector2(190,40)
-		warning_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		warning_text.add_theme_font_size_override("font_size",18)
+		warning_text.text = ["THORN DROP!","ICE BEAM!","FLOOR IS TOXIC!","SAND WAVE!"][stage]
+		warning_text.position = Vector2(clampf(player.position.x-100,arena_start,world_width-220),350)
+		warning_text.add_theme_font_size_override("font_size",20)
 		warning_text.add_theme_color_override("font_outline_color",Color.BLACK)
 		warning_text.add_theme_constant_override("outline_size",5)
 		boss_warning.add_child(warning_text)
-	if boss_clock >= windup + warning_time and is_instance_valid(boss_warning):
-		var hit: bool = absf(player.position.x-boss_warning.position.x) < 105
+	if not is_instance_valid(boss_warning): return
+	var elapsed := boss_clock-windup-warning_time
+	if elapsed < 0: return
+	if not boss_warning.get_meta("fired"):
+		boss_warning.set_meta("fired",true)
 		boss.set_meta("strike_until",Time.get_ticks_msec()+670)
 		boss_animation("attack")
-		boss_bonk_effect(boss_warning.position.x,stage)
+		boss_warning.color = Color(tint,0.85)
+		for child in boss_warning.get_children(): child.queue_free()
+	var bounds: Rect2 = boss_warning.get_meta("bounds")
+	if stage == 3:
+		var progress := clampf(elapsed/active_time,0.0,1.0)
+		bounds = Rect2(lerpf(world_width-150.0,arena_start,progress),627,150,70)
+	set_boss_attack_rect(boss_warning,bounds)
+	if not boss_warning.get_meta("hit") and bounds.intersects(Rect2(player.position-Vector2(16,20),Vector2(32,40))):
+		boss_warning.set_meta("hit",true)
+		respawn(2)
+	if elapsed >= active_time:
 		boss_warning.queue_free()
 		boss_warning = null
 		boss_clock = 0.0
-		if hit: respawn(2)
+
+func set_boss_attack_rect(visual: Polygon2D, bounds: Rect2):
+	visual.polygon = PackedVector2Array([bounds.position,Vector2(bounds.end.x,bounds.position.y),bounds.end,Vector2(bounds.position.x,bounds.end.y)])
 
 func style_fly(coin: Node2D):
 	for child in coin.get_children():
@@ -783,6 +806,9 @@ func make_boss_frame(stage: int, anim: String, frame: int) -> ImageTexture:
 	elif anim == "death":
 		height = maxi(2,23-frame*3)
 		width = 18 + floori(frame/2.0)
+	if stage == 1: height += 2
+	elif stage == 2: width += 2
+	elif stage == 3: height -= 1
 	var top := 39-height
 	for y in range(top,40):
 		var v := float(y-top)/float(height)
@@ -807,7 +833,15 @@ func make_boss_frame(stage: int, anim: String, frame: int) -> ImageTexture:
 		for j in range(3):
 			var x := 34+j*2
 			var y := top+8+j*4
-			img.fill_rect(Rect2i(x,y,3,4),accent)
+			if stage == 0:
+				img.fill_rect(Rect2i(x,y,5,2),accent)
+			elif stage == 1:
+				img.fill_rect(Rect2i(x,y-3,3,7),accent)
+			elif stage == 2:
+				img.fill_rect(Rect2i(x,y,4,4),accent)
+			else:
+				img.fill_rect(Rect2i(x,y,5,2),accent)
+				img.fill_rect(Rect2i(x,y+2,2,2),outline)
 	return ImageTexture.create_from_image(img)
 
 func boss_animation(anim: String):
