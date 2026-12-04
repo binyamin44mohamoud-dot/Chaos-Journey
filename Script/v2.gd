@@ -861,6 +861,11 @@ func extend_world(layout: Node2D):
 			mid_save.position = Vector2(start+section_width-140,370)
 			rectangle(mid_save,Vector2(44,650),Color(0.2,1,0.5,0.25))
 			layout.get_node("Checkpoints").add_child(mid_save)
+		# A suspended divider creates a choice of floor or ceiling routes.
+		if (n+stage)%3 == 1:
+			block(Vector2(start+390,380),Vector2(36,210),tint)
+			block(Vector2(start+310,480),Vector2(85,20),tint)
+			block(Vector2(start+475,270),Vector2(85,20),tint)
 		# Upper route and stepping stones beside floor hazards.
 		block(Vector2(start+350,150),Vector2(105,24),tint)
 		block(Vector2(start+465,205),Vector2(95,24),tint)
@@ -883,6 +888,14 @@ func extend_world(layout: Node2D):
 		rectangle(enemy,Vector2(55,55),Color("#d86b65"))
 		layout.get_node("Enemies").add_child(enemy)
 	block(Vector2((cursor+world_width)/2,722.5),Vector2(world_width-cursor,51),tint)
+	# Alternating vertical gates in the final approach, before the boss arena.
+	var gate_start := float(world_width-1080)
+	block(Vector2(gate_start+55,565),Vector2(42,264),tint)
+	block(Vector2(gate_start+185,185),Vector2(42,268),tint)
+	block(Vector2(gate_start+315,565),Vector2(42,264),tint)
+	# Middle landing ledges allow gravity to be switched again.
+	block(Vector2(gate_start+120,380),Vector2(85,22),tint)
+	block(Vector2(gate_start+250,380),Vector2(85,22),tint)
 	var save := Area2D.new()
 	save.name = "ExtensionCheckpoint"
 	save.position = Vector2(old_width+100,370)
