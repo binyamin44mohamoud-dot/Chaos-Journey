@@ -197,9 +197,15 @@ func build_level():
 	add_child(layer)
 	hud = Label.new()
 	hud.position = Vector2(16,12)
+	var hud_font := SystemFont.new()
+	hud_font.font_weight = 700
+	hud.add_theme_font_override("font",hud_font)
+	hud.add_theme_font_size_override("font_size",33)
+	hud.add_theme_color_override("font_outline_color",Color.BLACK)
+	hud.add_theme_constant_override("outline_size",4)
 	layer.add_child(hud)
 	death_counter = Label.new()
-	death_counter.position = Vector2(16,38)
+	death_counter.position = Vector2(16,96)
 	death_counter.add_theme_font_size_override("font_size",44)
 	death_counter.add_theme_color_override("font_color",Color("#ff3838"))
 	death_counter.add_theme_color_override("font_outline_color",Color.BLACK)
@@ -207,7 +213,7 @@ func build_level():
 	death_counter.text = "Deaths: %d / 5" % deaths
 	layer.add_child(death_counter)
 	coin_sign = Label.new()
-	coin_sign.position = Vector2(16,100)
+	coin_sign.position = Vector2(16,158)
 	coin_sign.add_theme_font_size_override("font_size",28)
 	coin_sign.add_theme_color_override("font_color",Color("#9fffee"))
 	coin_sign.add_theme_color_override("font_outline_color",Color.BLACK)
@@ -336,7 +342,7 @@ func _process(delta):
 				break
 		if hp > 0 and boss.overlaps_body(player): respawn()
 	last_gravity = player.gravity_direction
-	hud.text = "A / D: Move | Space: Jump | E / RMB: Gravity | X / LMB: Aim & shoot | R: Respawn | Esc: Pause"
+	hud.text = "A / D: Move | Space: Jump | E / RMB: Gravity\nX / LMB: Aim & shoot | R: Respawn | Esc: Pause"
 	if finished: hud.text = "YOU WIN! Deaths: %d" % deaths
 
 func add_slime(area: Area2D, variant: int, large: bool = false):
