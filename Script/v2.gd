@@ -46,6 +46,8 @@ var spawn_position := Vector2.ZERO
 func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	campaign = int(get_tree().get_meta("campaign",1))
+	level = clampi(int(get_tree().get_meta("selected_map",0)),0,1)
+	get_tree().set_meta("selected_map",0)
 	build_level()
 
 func rectangle(parent: Node2D, size: Vector2, tint: Color):
@@ -1155,6 +1157,14 @@ func extend_world(layout: Node2D):
 			enemy.position.y = 669
 
 func celebrate_world():
+	var progress := ConfigFile.new()
+	progress.load("user://progress.cfg")
+	var cleared := (campaign-1)*2+level+1
+	var previous := int(progress.get_value("progress","cleared_maps",0))
+	if bool(progress.get_value("progress","level2",false)): previous = maxi(previous,2)
+	progress.set_value("progress","cleared_maps",maxi(previous,cleared))
+	if cleared >= 2: progress.set_value("progress","level2",true)
+	progress.save("user://progress.cfg")
 	var restored := mini(2,deaths)
 	deaths = maxi(0,deaths-2)
 	death_counter.text = "Deaths: %d / 5" % deaths
@@ -1182,9 +1192,6 @@ func celebrate_world():
 		transition_world()
 	elif campaign == 1:
 		get_tree().set_meta("level2_unlocked",true)
-		var cfg := ConfigFile.new()
-		cfg.set_value("progress","level2",true)
-		cfg.save("user://progress.cfg")
 		get_tree().change_scene_to_file("res://v2_menu.tscn")
 	else:
 		victory_panel.show()
