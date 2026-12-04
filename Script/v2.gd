@@ -24,6 +24,8 @@ var death_message: Label
 var pause_panel: Control
 var finished := false
 var flies := 0
+var coins := 0
+var reward_coin_sign: Label
 const FLY_GOAL := 12
 var door_block: StaticBody2D
 var door_handle: ColorRect
@@ -217,6 +219,14 @@ func build_level():
 	coin_sign.add_theme_constant_override("outline_size",7)
 	coin_sign.text = "Flies caught: 0 / 12"
 	layer.add_child(coin_sign)
+	reward_coin_sign = Label.new()
+	reward_coin_sign.position = Vector2(16,138)
+	reward_coin_sign.add_theme_font_size_override("font_size",28)
+	reward_coin_sign.add_theme_color_override("font_color",Color("#ffe34f"))
+	reward_coin_sign.add_theme_color_override("font_outline_color",Color.BLACK)
+	reward_coin_sign.add_theme_constant_override("outline_size",7)
+	reward_coin_sign.text = "Coins: %d" % coins
+	layer.add_child(reward_coin_sign)
 	death_overlay = ColorRect.new()
 	death_overlay.color = Color(0.12,0.04,0.04,1.0)
 	layer.add_child(death_overlay)
@@ -291,6 +301,7 @@ func _process(delta):
 		if player.position.y > 1300 or player.position.y < 850: leave_secret()
 		return
 	coin_sign.text = "Flies caught: %d / %d" % [flies,FLY_GOAL]
+	reward_coin_sign.text = "Coins: %d" % coins
 	if flies >= FLY_GOAL and hp == 0 and is_instance_valid(door_block) and not door_block.has_meta("unlocked"):
 		door_block.set_meta("unlocked",true)
 		var lock_shape := door_block.get_child(0) as CollisionShape2D
@@ -501,7 +512,7 @@ func update_shots(delta: float):
 					if enemies[j].node == target:
 						enemies[j].hp -= 1
 						if enemies[j].hp <= 0:
-							flies += 1
+							coins += 1
 							show_enemy_coin(target.position)
 							enemies.remove_at(j)
 							target.hide()
