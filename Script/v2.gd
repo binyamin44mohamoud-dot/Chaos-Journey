@@ -847,31 +847,32 @@ func extend_world(layout: Node2D):
 				block(Vector2(start+180,550),Vector2(105,30),tint)
 				block(Vector2(start+290,615),Vector2(85,30),tint)
 				fly_pos = Vector2(start+180,493)
-		# Optional trick platforms over solid ground, never required for a fly.
+		# Separate the initial challenge from the moving bridge and final trap.
+		var bridge_x := start+430.0
+		var extra_x := start+section_width-260.0
 		if pattern == 0:
 			add_trick_platform(Vector2(start+290,610),tint,0,true)
-		elif pattern == 2:
-			add_trick_platform(Vector2(start+310,590),tint,1)
-		elif pattern == 3:
-			add_trick_platform(Vector2(start+390,610),tint,2)
-		# Additional obstacles occupy the new space, leaving a safe jump to the pit.
-		var extra_x := start+section_width-260.0
+		elif pattern == 2 or pattern == 3:
+			block(Vector2(bridge_x-115,610),Vector2(80,20),tint)
+			add_trick_platform(Vector2(bridge_x,570),tint,1)
+			block(Vector2(bridge_x+115,530),Vector2(80,20),tint)
 		match (n+stage)%4:
 			0:
-				add_bounce_pad(Vector2(extra_x,684))
-				add_trick_platform(Vector2(extra_x+75,485),tint,2)
+				add_bounce_pad(Vector2(extra_x+75,684))
 			1:
 				add_quick_trap(Vector2(extra_x+85,681))
 				add_trick_platform(Vector2(extra_x+85,590),tint,0)
 			2:
-				add_gravity_patch(Vector2(extra_x,665),-1)
+				add_gravity_patch(Vector2(extra_x+75,665),-1)
 			3:
-				add_trick_platform(Vector2(extra_x,610),tint,1)
-				add_trick_platform(Vector2(extra_x+95,540),tint,0)
+				if pattern != 2 and pattern != 3:
+					block(Vector2(start+305,620),Vector2(80,20),tint)
+					add_trick_platform(Vector2(start+420,580),tint,1)
+					block(Vector2(start+535,540),Vector2(80,20),tint)
 		match (n+stage)%5:
 			0: add_extra_surprise(Vector2(start+430,665),0)
 			1: add_extra_surprise(Vector2(start+430,665),1)
-			2: add_extra_surprise(Vector2(start+430,590),2)
+			2: add_extra_surprise(Vector2(start+590,460),2)
 			3: add_extra_surprise(Vector2(start+430,665),3)
 			4: add_trick_platform(Vector2(start+430,100),tint,0)
 		if n == 2 or n == 4:
@@ -880,22 +881,18 @@ func extend_world(layout: Node2D):
 			mid_save.position = Vector2(start+section_width-140,370)
 			rectangle(mid_save,Vector2(44,650),Color(0.2,1,0.5,0.25))
 			layout.get_node("Checkpoints").add_child(mid_save)
-		# A suspended divider creates a choice of floor or ceiling routes.
+		# Alternate upper challenges instead of stacking every obstacle in one spot.
 		if (n+stage)%3 == 1:
-			block(Vector2(start+390,380),Vector2(36,210),tint)
-			block(Vector2(start+310,480),Vector2(85,20),tint)
-			block(Vector2(start+475,270),Vector2(85,20),tint)
-		# Upper route and stepping stones beside floor hazards.
-		block(Vector2(start+350,150),Vector2(105,24),tint)
-		block(Vector2(start+465,205),Vector2(95,24),tint)
-		if (n+stage)%2 == 0:
-			add_quick_trap(Vector2(start+350,178),true)
+			block(Vector2(start+365,365),Vector2(36,170),tint)
+			block(Vector2(start+245,440),Vector2(85,20),tint)
+			block(Vector2(start+485,280),Vector2(85,20),tint)
 		else:
-			add_trick_platform(Vector2(start+555,145),tint,0)
-		if pattern == 2:
-			block(Vector2(start+145,580),Vector2(85,20),tint)
-		if (n+stage)%4 == 1:
-			block(Vector2(extra_x-65,610),Vector2(85,20),tint)
+			block(Vector2(start+260,150),Vector2(105,24),tint)
+			block(Vector2(start+490,205),Vector2(95,24),tint)
+			if (n+stage)%2 == 0:
+				add_quick_trap(Vector2(start+260,178),true)
+			else:
+				add_trick_platform(Vector2(start+375,175),tint,2)
 		var fly := Area2D.new()
 		fly.name = "ExtraFly%d" % n
 		fly.position = fly_pos
