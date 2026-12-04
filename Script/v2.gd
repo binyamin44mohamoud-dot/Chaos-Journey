@@ -325,7 +325,8 @@ func _process(delta):
 		boss.position.x = safe_enemy_x(boss,float(boss.get_meta("origin",world_width-520))+sin(t*(1.6+level*0.8))* (140+level*35),55.0)
 		if absf(boss.position.x-previous_boss_x) > 0.1:
 			boss.get_node("AnimatedSprite2D").flip_h = boss.position.x < previous_boss_x
-		boss_animation("attack" if is_instance_valid(boss_warning) else "move")
+		if not boss.has_meta("strike_until") or Time.get_ticks_msec() >= int(boss.get_meta("strike_until")):
+			boss_animation("charge" if is_instance_valid(boss_warning) else "move")
 	if (Input.is_physical_key_pressed(KEY_X) or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)) and attack_wait == 0:
 		fire_magic()
 	if player_started and not dying:
@@ -542,6 +543,8 @@ func update_boss_attack(delta: float):
 		boss_warning.add_child(warning_text)
 	if boss_clock >= windup + warning_time and is_instance_valid(boss_warning):
 		var hit: bool = absf(player.position.x-boss_warning.position.x) < 105
+		boss.set_meta("strike_until",Time.get_ticks_msec()+670)
+		boss_animation("attack")
 		boss_bonk_effect(boss_warning.position.x,stage)
 		boss_warning.queue_free()
 		boss_warning = null
@@ -740,56 +743,74 @@ func leave_secret():
 	camera.reset_smoothing()
 
 func install_boss_frames():
-	var filename := "crystal.png" if level == 0 else "void.png"
-	var path := "res://Boss_asset/" + filename
-	if not ResourceLoader.exists(path): path = "res://boss_sprites/" + filename
-	if not ResourceLoader.exists(path):
-		push_warning("Missing boss sprite sheet: " + path)
-		return
-	var texture := load(path) as Texture2D
-	if texture == null: return
+	var stage := (campaign-1)*2+level
 	var frames := SpriteFrames.new()
-	var cell := texture.get_size() / Vector2(4,5)
-	var names := ["idle","move","attack","hurt","death"]
-	for row in range(5):
-		var anim: String = names[row]
+	for anim in ["idle","move","charge","attack","hurt","death"]:
 		frames.add_animation(anim)
-		frames.set_animation_speed(anim,12 if row < 3 else 9)
-		frames.set_animation_loop(anim,row < 3)
-		for col in range(2 if row == 3 else 4):
-			var atlas := AtlasTexture.new()
-			atlas.atlas = texture
-			atlas.filter_clip = true
-			atlas.region = Rect2(Vector2(col,row)*cell,cell)
-			frames.add_frame(anim,atlas)
+		frames.set_animation_speed(anim,12)
+		frames.set_animation_loop(anim,anim in ["idle","move","charge"])
+		for i in range(8):
+			frames.add_frame(anim,make_boss_frame(stage,anim,i))
 	var sprite := boss.get_node("AnimatedSprite2D") as AnimatedSprite2D
 	sprite.sprite_frames = frames
+	sprite.material = null
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	sprite.scale = Vector2.ONE * 1.25
-	var stage := (campaign-1)*2+level
-	var tint_shader := Shader.new()
-	tint_shader.code = """shader_type canvas_item;
- uniform vec4 terrain_color : source_color = vec4(1.0);
- void fragment(){
- vec4 c = COLOR;
- float blue = smoothstep(0.04,0.25,c.b-max(c.r,c.g));
- float purple = smoothstep(0.04,0.22,min(c.r,c.b)-c.g);
- float mask = max(blue,purple);
- float light = max(c.r,max(c.g,c.b));
- COLOR = vec4(mix(c.rgb,terrain_color.rgb*light,mask),c.a);
- }"""
-	var tint_material := ShaderMaterial.new()
-	tint_material.shader = tint_shader
-	tint_material.set_shader_parameter("terrain_color",[Color("#68b94e"),Color("#83d9ff"),Color("#a5d45a"),Color("#e6a34e")][stage])
-	sprite.material = tint_material
+	sprite.scale = Vector2.ONE * 3.0
+	sprite.offset = Vector2(0,-5)
 	for child in boss.get_children():
 		if child is Polygon2D: child.hide()
 	sprite.play("idle")
 
+func make_boss_frame(stage: int, anim: String, frame: int) -> ImageTexture:
+	var img := Image.create(48,48,false,Image.FORMAT_RGBA8)
+	var base: Color = [Color("#51994b"),Color("#459ed5"),Color("#91b83e"),Color("#c98a40")][stage]
+	var outline := Color("#26352c")
+	var phase := sin(float(frame)*TAU/8.0)
+	var height := 23 + roundi(phase*2.0)
+	var width := 18 - roundi(phase)
+	if anim == "charge":
+		height = 19 - roundi(phase*2.0)
+		width = 20
+	elif anim == "attack":
+		height = 29 - frame
+		width = 16 + floori(frame/2.0)
+	elif anim == "hurt":
+		height = 19
+		base = base.lightened(0.45)
+	elif anim == "death":
+		height = maxi(2,23-frame*3)
+		width = 18 + floori(frame/2.0)
+	var top := 39-height
+	for y in range(top,40):
+		var v := float(y-top)/float(height)
+		var half := roundi(float(width)*sqrt(maxf(0.0,1.0-pow(1.0-v,2.0))))
+		for x in range(24-half,25+half):
+			if x < 0 or x >= 48: continue
+			var edge := x <= 25-half or x >= 23+half or y >= 38 or y == top
+			var shade := base.lightened(0.17) if v < 0.35 else (base.darkened(0.22) if v > 0.78 else base)
+			img.set_pixel(x,y,outline if edge else shade)
+	if anim != "death":
+		img.fill_rect(Rect2i(15,top-7,18,7),outline)
+		img.fill_rect(Rect2i(16,top-6,16,5),Color("#e6ac35"))
+		for x in [16,23,30]:
+			img.fill_rect(Rect2i(x,top-10,3,5),Color("#f7d65b"))
+		img.fill_rect(Rect2i(23,top-5,3,3),Color("#a963d3"))
+		var eye_y := top+floori(height/2.0)
+		img.fill_rect(Rect2i(15,eye_y,4,4),outline)
+		img.fill_rect(Rect2i(28,eye_y,4,4),outline)
+		img.fill_rect(Rect2i(21,eye_y+6,6,3 if anim != "attack" else 6),outline)
+		img.fill_rect(Rect2i(11,top+7,5,2),base.lightened(0.55))
+		var accent: Color = [Color("#b3d77a"),Color("#c1efff"),Color("#e3dc75"),Color("#f1c477")][stage]
+		for j in range(3):
+			var x := 34+j*2
+			var y := top+8+j*4
+			img.fill_rect(Rect2i(x,y,3,4),accent)
+	return ImageTexture.create_from_image(img)
+
 func boss_animation(anim: String):
 	var sprite := boss.get_node("AnimatedSprite2D") as AnimatedSprite2D
 	if not sprite.sprite_frames.has_animation(anim): return
-	if sprite.animation == "hurt" and sprite.is_playing() and anim != "death" and anim != "hurt": return
+	if sprite.animation == "hurt" and sprite.is_playing() and anim != "death" and anim != "hurt" and anim != "attack": return
 	if sprite.animation != anim or not sprite.is_playing(): sprite.play(anim)
 
 func resize_map(layout: Node2D):
