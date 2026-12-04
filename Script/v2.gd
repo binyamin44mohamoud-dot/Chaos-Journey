@@ -1586,9 +1586,11 @@ func add_extra_surprise(pos: Vector2, kind: int):
 	var art := patch.get_node("Polygon2D") as Polygon2D
 	if kind == 2:
 		style_fly(patch)
-		var shape := patch.get_node("CollisionShape2D") as CollisionShape2D
-		shape.shape = RectangleShape2D.new()
-		shape.shape.size = Vector2(46,52)
+		for child in patch.get_children():
+			if child is CollisionShape2D:
+				var fly_shape := RectangleShape2D.new()
+				fly_shape.size = Vector2(46,52)
+				child.shape = fly_shape
 	elif kind == 3:
 		art.polygon = PackedVector2Array([Vector2(-42,-60),Vector2(42,-60),Vector2(42,60),Vector2(-42,60)])
 		art.color = Color("#51321c")
