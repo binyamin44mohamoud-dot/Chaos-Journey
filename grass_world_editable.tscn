@@ -546,7 +546,7 @@ color = Color(0.5137254901960784, 0.7764705882352941, 0.3254901960784314, 1)
 z_index = 2
 
 [node name="FloorPlatform0" type="StaticBody2D" parent="Platforms"]
-position = Vector2(420, 785)
+position = Vector2(490, 770)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/FloorPlatform0"]
 shape = SubResource("Shape_8")
@@ -567,7 +567,7 @@ color = Color(0.5137254901960784, 0.7764705882352941, 0.3254901960784314, 1)
 z_index = 2
 
 [node name="RoofPlatform0" type="StaticBody2D" parent="Platforms"]
-position = Vector2(540, 105)
+position = Vector2(680, 145)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/RoofPlatform0"]
 shape = SubResource("Shape_9")
@@ -588,7 +588,7 @@ color = Color(0.5137254901960784, 0.7764705882352941, 0.3254901960784314, 1)
 z_index = 2
 
 [node name="FloorPlatform1" type="StaticBody2D" parent="Platforms"]
-position = Vector2(910, 770)
+position = Vector2(1060, 750)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/FloorPlatform1"]
 shape = SubResource("Shape_10")
@@ -609,7 +609,7 @@ color = Color(0.5137254901960784, 0.7764705882352941, 0.3254901960784314, 1)
 z_index = 2
 
 [node name="RoofPlatform1" type="StaticBody2D" parent="Platforms"]
-position = Vector2(1030, 137.5)
+position = Vector2(1200, 180)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/RoofPlatform1"]
 shape = SubResource("Shape_11")
@@ -630,7 +630,7 @@ color = Color(0.5137254901960784, 0.7764705882352941, 0.3254901960784314, 1)
 z_index = 2
 
 [node name="FloorPlatform5" type="StaticBody2D" parent="Platforms"]
-position = Vector2(2870, 755)
+position = Vector2(3000, 755)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/FloorPlatform5"]
 shape = SubResource("Shape_12")
@@ -651,7 +651,7 @@ color = Color(0.5137254901960784, 0.7764705882352941, 0.3254901960784314, 1)
 z_index = 2
 
 [node name="RoofPlatform5" type="StaticBody2D" parent="Platforms"]
-position = Vector2(2990, 137.5)
+position = Vector2(3150, 137.5)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/RoofPlatform5"]
 shape = SubResource("Shape_13")
@@ -756,7 +756,7 @@ color = Color(0.5137254901960784, 0.7764705882352941, 0.3254901960784314, 1)
 z_index = 2
 
 [node name="GravityBarrier" type="StaticBody2D" parent="Platforms"]
-position = Vector2(1490, 570)
+position = Vector2(1600, 570)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/GravityBarrier"]
 shape = SubResource("Shape_18")
@@ -777,7 +777,7 @@ color = Color(0.5137254901960784, 0.7764705882352941, 0.3254901960784314, 1)
 z_index = 2
 
 [node name="UpperPost900" type="StaticBody2D" parent="Platforms"]
-position = Vector2(900, 180)
+position = Vector2(780, 180)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/UpperPost900"]
 shape = SubResource("Shape_19")
@@ -798,7 +798,7 @@ color = Color(0.5137254901960784, 0.7764705882352941, 0.3254901960784314, 1)
 z_index = 2
 
 [node name="LowerPost900" type="StaticBody2D" parent="Platforms"]
-position = Vector2(900, 640)
+position = Vector2(980, 640)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/LowerPost900"]
 shape = SubResource("Shape_20")
@@ -819,7 +819,7 @@ color = Color(0.5137254901960784, 0.7764705882352941, 0.3254901960784314, 1)
 z_index = 2
 
 [node name="UpperPost2700" type="StaticBody2D" parent="Platforms"]
-position = Vector2(2700, 180)
+position = Vector2(2550, 180)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/UpperPost2700"]
 shape = SubResource("Shape_21")
@@ -840,7 +840,7 @@ color = Color(0.5137254901960784, 0.7764705882352941, 0.3254901960784314, 1)
 z_index = 2
 
 [node name="LowerPost2700" type="StaticBody2D" parent="Platforms"]
-position = Vector2(2700, 640)
+position = Vector2(2750, 640)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/LowerPost2700"]
 shape = SubResource("Shape_22")
@@ -861,7 +861,7 @@ color = Color(0.5137254901960784, 0.7764705882352941, 0.3254901960784314, 1)
 z_index = 2
 
 [node name="UpperPost3900" type="StaticBody2D" parent="Platforms"]
-position = Vector2(3900, 180)
+position = Vector2(4100, 180)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/UpperPost3900"]
 shape = SubResource("Shape_23")
