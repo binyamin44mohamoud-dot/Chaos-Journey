@@ -1,6 +1,10 @@
 [gd_scene format=3 uid="uid://bkdv6lbvg54l8"]
 
 [ext_resource type="Script" uid="uid://s1cyy8qv5863" path="res://Script/v2.gd" id="1"]
+[ext_resource type="PackedScene" path="res://desert_world_editable.tscn" id="2_haov7"]
 
 [node name="ChaosJourneyV2" type="Node2D" unique_id=657972734]
 script = ExtResource("1")
+
+[node name="DesertWorld" parent="." unique_id=184757586 instance=ExtResource("2_haov7")]
+position = Vector2(-857, -658)
