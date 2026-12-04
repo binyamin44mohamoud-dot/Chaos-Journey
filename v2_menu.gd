@@ -59,14 +59,17 @@ func show_controls():
 func _on_start_pressed():
 	start_level(1)
 
-func start_level(number: int):
+func start_level(number: int, map_index: int = 0):
 	get_tree().set_meta("campaign",number)
+	get_tree().set_meta("selected_map",map_index)
 	get_tree().change_scene_to_file("res://v2.tscn")
 
 func show_levels():
 	var cfg := ConfigFile.new()
 	cfg.load("user://progress.cfg")
-	var unlocked: bool = bool(cfg.get_value("progress","level2",false)) or bool(get_tree().get_meta("level2_unlocked",false))
+	var cleared := clampi(int(cfg.get_value("progress","cleared_maps",0)),0,4)
+	if bool(cfg.get_value("progress","level2",false)) or bool(get_tree().get_meta("level2_unlocked",false)):
+		cleared = maxi(cleared,2)
 	var panel := ColorRect.new()
 	panel.color = Color.TRANSPARENT
 	add_child(panel)
@@ -77,17 +80,42 @@ func show_levels():
 	panel.add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var stack := VBoxContainer.new()
+	stack.custom_minimum_size.x = 420
+	stack.add_theme_constant_override("separation",10)
 	center.add_child(stack)
+	var heading := Label.new()
+	heading.text = "SELECT MAP"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size",32)
+	heading.add_theme_color_override("font_outline_color",Color.BLACK)
+	heading.add_theme_constant_override("outline_size",6)
+	stack.add_child(heading)
+	var names := ["Forest","Frozen Mountains","Grassland","Desert"]
 	for number in [1,2]:
-		var button := Button.new()
-		button.text = "LEVEL 1 - Forest / Frozen" if number == 1 else "LEVEL 2 - Grass / Desert"
-		button.disabled = number == 2 and not unlocked
-		if button.disabled: button.text += " (Locked)"
-		button.add_theme_font_size_override("font_size",26)
-		stack.add_child(button)
-		button.pressed.connect(start_level.bind(number))
+		var header := Button.new()
+		header.text = "LEVEL %d  +" % number
+		header.add_theme_font_size_override("font_size",26)
+		stack.add_child(header)
+		var maps := VBoxContainer.new()
+		maps.add_theme_constant_override("separation",5)
+		stack.add_child(maps)
+		maps.hide()
+		for map_index in range(2):
+			var index: int = (number-1)*2+map_index
+			var button := Button.new()
+			button.text = "Map %d - %s" % [map_index+1,names[index]]
+			button.disabled = index > cleared
+			if button.disabled: button.text += " (Locked)"
+			elif index < cleared: button.text += " (Completed)"
+			button.add_theme_font_size_override("font_size",21)
+			maps.add_child(button)
+			button.pressed.connect(start_level.bind(number,map_index))
+		header.pressed.connect(func():
+			maps.visible = not maps.visible
+			header.text = "LEVEL %d  %s" % [number,"-" if maps.visible else "+"])
 	var back := Button.new()
 	back.text = "BACK"
+	back.add_theme_font_size_override("font_size",22)
 	stack.add_child(back)
 	back.pressed.connect(panel.queue_free)
 
