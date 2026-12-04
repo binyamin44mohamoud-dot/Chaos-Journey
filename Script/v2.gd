@@ -265,10 +265,13 @@ func _process(delta):
 		if player.position.y > 1300 or player.position.y < 850: leave_secret()
 		return
 	coin_sign.text = "Flies caught: %d / %d" % [flies,FLY_GOAL]
-	if flies >= FLY_GOAL and hp == 0 and is_instance_valid(door_block):
-		door_block.queue_free()
-		door_block = null
-		if is_instance_valid(door_handle): door_handle.queue_free()
+	if flies >= FLY_GOAL and hp == 0 and is_instance_valid(door_block) and not door_block.has_meta("unlocked"):
+		door_block.set_meta("unlocked",true)
+		var lock_shape := door_block.get_child(0) as CollisionShape2D
+		if lock_shape != null: lock_shape.set_deferred("disabled",true)
+		var panel := door_block.get_node("Polygon2D") as Polygon2D
+		panel.color = Color("#36784d")
+		if is_instance_valid(door_handle): door_handle.color = Color("#aaff99")
 	if flies >= FLY_GOAL and hp == 0 and exit_portal.overlaps_body(player):
 		finished = true
 		call_deferred("celebrate_world")
@@ -903,18 +906,19 @@ func extend_world(layout: Node2D):
 	var boss_node := layout.get_node("Enemies/Boss") as Area2D
 	boss_node.position = Vector2(world_width-380,642)
 	var portal := layout.get_node("Teleport/Portal") as Area2D
-	portal.position = Vector2(world_width-70,645)
+	portal.position = Vector2(world_width-65,635)
 	for child in portal.get_children():
 		if child is Polygon2D: child.hide()
 	door_block = StaticBody2D.new()
-	door_block.position = Vector2(world_width-115,637)
-	rectangle(door_block,Vector2(40,120),Color("#754522"))
+	door_block.position = Vector2(world_width-65,637)
+	rectangle(door_block,Vector2(84,120),Color("#754522"))
+	door_block.z_index = 4
 	add_child(door_block)
 	door_handle = ColorRect.new()
-	door_handle.position = Vector2(world_width-124,637)
+	door_handle.position = Vector2(world_width-92,637)
 	door_handle.size = Vector2(8,8)
 	door_handle.color = Color.GOLD
-	door_handle.z_index = 3
+	door_handle.z_index = 5
 	add_child(door_handle)
 	for node in platforms.get_children():
 		if node is StaticBody2D:
