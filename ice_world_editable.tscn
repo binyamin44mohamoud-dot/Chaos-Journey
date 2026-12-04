@@ -707,7 +707,7 @@ color = Color(1, 0.8980392156862745, 0.47058823529411764, 1)
 z_index = 5
 
 [node name="Coin5" type="Area2D" parent="Collectibles"]
-position = Vector2(1750, 770)
+position = Vector2(1750, 675)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Collectibles/Coin5"]
 shape = SubResource("Shape_17")
