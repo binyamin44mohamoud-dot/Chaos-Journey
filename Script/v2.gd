@@ -1333,6 +1333,10 @@ func activate_extra_surprise(patch: Area2D, art: Polygon2D, kind: int):
 			escape.tween_property(art,"position",Vector2(0,-100),0.4)
 			escape.tween_property(art,"modulate:a",0.0,0.4)
 		3:
+			if level == 1:
+				patch.hide()
+				patch.queue_free()
+				return
 			var sign := Label.new()
 			sign.text = "Wrong exit XD"
 			sign.position = Vector2(-60,-88)
