@@ -550,7 +550,10 @@ func update_boss_attack(delta: float):
 		boss_warning = Polygon2D.new()
 		var bounds := Rect2(player.position.x-95,0,190,697)
 		match stage:
-			1: bounds = Rect2(arena_start,662,1050,35)
+			1:
+				var high_beam := randf() < 0.5
+				boss_warning.set_meta("high_beam",high_beam)
+				bounds = Rect2(arena_start,565 if high_beam else 662,1050,35)
 			2: bounds = Rect2(arena_start,647,1050,50)
 			3: bounds = Rect2(arena_start,627,1050,70)
 		boss_warning.set_meta("bounds",bounds)
@@ -568,6 +571,8 @@ func update_boss_attack(delta: float):
 		set_boss_attack_rect(boss_warning,bounds)
 		var warning_text := Label.new()
 		warning_text.text = ["THORN DROP!","ICE BEAM!","FLOOR IS TOXIC!","SAND WAVE!"][stage]
+		if stage == 1:
+			warning_text.text = "HIGH BEAM - STAY DOWN!" if bool(boss_warning.get_meta("high_beam",false)) else "LOW BEAM - JUMP!"
 		warning_text.position = Vector2(clampf(player.position.x-100,arena_start,world_width-220),350)
 		var warning_font := SystemFont.new()
 		warning_font.font_weight = 700
@@ -577,6 +582,9 @@ func update_boss_attack(delta: float):
 		warning_text.add_theme_constant_override("outline_size",9)
 		boss_warning.add_child(warning_text)
 	if not is_instance_valid(boss_warning): return
+	if stage == 1 and bool(boss_warning.get_meta("high_beam",false)):
+		warning_time = 0.35
+		active_time = 0.15
 	var elapsed := boss_clock-windup-warning_time
 	if elapsed < 0: return
 	if not boss_warning.get_meta("fired"):
