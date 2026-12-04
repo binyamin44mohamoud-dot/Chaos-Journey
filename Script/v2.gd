@@ -113,9 +113,26 @@ func build_level():
 	if campaign == 2 and level == 0:
 		var passage := layout.get_node_or_null("HiddenPassage") as Node2D
 		if passage != null:
+			# A false solid block: only its bottom has collision.
+			passage.position = Vector2(312,125)
+			var shell := Polygon2D.new()
+			shell.name = "SecretPassageCover"
+			shell.position = passage.position
+			shell.polygon = PackedVector2Array([Vector2(-145,-65),Vector2(145,-65),Vector2(145,65),Vector2(-145,65)])
+			shell.color = Color("#65452e")
+			shell.z_index = 8
+			layout.add_child(shell)
+			var edge := Polygon2D.new()
+			edge.polygon = PackedVector2Array([Vector2(-145,59),Vector2(145,59),Vector2(145,65),Vector2(-145,65)])
+			edge.color = Color("#83c653")
+			shell.add_child(edge)
+			var bottom := StaticBody2D.new()
+			bottom.position = passage.position + Vector2(0,65)
+			rectangle(bottom,Vector2(290,12),Color("#65452e"))
+			layout.add_child(bottom)
 			var hint := Label.new()
 			hint.text = "Some secrets lie beneath...\n\"F\" to pay respects."
-			hint.position = passage.position + Vector2(-120,45)
+			hint.position = passage.position + Vector2(-120,-24)
 			hint.hide()
 			hint.set_meta("secret_hint",true)
 			hint.size = Vector2(240,48)
@@ -125,9 +142,11 @@ func build_level():
 			cursive.font_italic = true
 			hint.add_theme_font_override("font",cursive)
 			hint.add_theme_font_size_override("font_size",18)
-			hint.add_theme_color_override("font_color",Color(0.18,0.30,0.16,0.85))
+			hint.add_theme_color_override("font_color",Color("#fff1b5"))
+			hint.add_theme_color_override("font_outline_color",Color("#241b12"))
+			hint.add_theme_constant_override("outline_size",4)
 			hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			hint.z_index = 5
+			hint.z_index = 10
 			layout.add_child(hint)
 	extend_world(layout)
 	var ceiling_hazard: Area2D = layout.get_node("Hazards/CeilingHazard")
@@ -226,7 +245,11 @@ func build_level():
 		var passage := secret_layout.get_node_or_null("HiddenPassage") as Node2D
 		if passage != null:
 			for child in secret_layout.get_children():
-				if child.has_meta("secret_hint"): child.visible = player.position.distance_to(passage.position) < 120
+				if child.has_meta("secret_hint"): child.visible = absf(player.position.x-passage.position.x) < 130 and absf(player.position.y-passage.position.y) < 65
+			var cover := secret_layout.get_node_or_null("SecretPassageCover") as Polygon2D
+			if cover != null:
+				var inside := absf(player.position.x-passage.position.x) < 145 and absf(player.position.y-passage.position.y) < 65
+				cover.modulate.a = 0.22 if inside else 1.0
 	coin_sign.text = "Flies caught: 0 / 12"
 	layer.add_child(coin_sign)
 	reward_coin_sign = Label.new()
@@ -826,7 +849,7 @@ func leave_secret():
 	player.gravity_direction = 1
 	player.up_direction = Vector2.UP
 	player.sync_gravity_visuals()
-	player.position = secret_layout.get_node("HiddenPassage").position + Vector2(90,45)
+	player.position = secret_layout.get_node("HiddenPassage").position + Vector2(180,0)
 	var camera: Camera2D = get_viewport().get_camera_2d()
 	if not is_instance_valid(camera): return
 	camera.limit_top = 0
