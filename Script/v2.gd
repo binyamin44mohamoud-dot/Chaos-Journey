@@ -1269,6 +1269,23 @@ func extend_world(layout: Node2D):
 
 # Desert-only opening: alternating gravity gates, false ledges and timed sand traps.
 func build_desert_gauntlet(layout: Node2D, tint: Color, old_width: float, section_width: float):
+	# Replace the old ice-crystal strip with a staggered desert crossing.
+	var hazards := layout.get_node("Hazards")
+	for child in hazards.get_children():
+		if String(child.name).begins_with("Crystal"): child.hide()
+	var long_hazard := hazards.get_node("CeilingHazard") as Area2D
+	long_hazard.position = Vector2(2100,105)
+	var long_shape := long_hazard.get_node("CollisionShape2D") as CollisionShape2D
+	long_shape.shape = RectangleShape2D.new()
+	long_shape.shape.size = Vector2(300,90)
+	var long_art := long_hazard.get_node("Polygon2D") as Polygon2D
+	long_art.polygon = PackedVector2Array([Vector2(-150,-45),Vector2(150,-45),Vector2(150,45),Vector2(-150,45)])
+	style_trap(long_hazard)
+	long_hazard.rotation = PI
+	set_trap_active(long_hazard,true)
+	for i in range(3):
+		block(Vector2(820+i*160,260+i*65),Vector2(105,22),tint)
+	add_trick_platform(Vector2(1300,455),tint,1)
 	var gates := [Vector2(410,535),Vector2(1160,195),Vector2(1730,535),Vector2(2320,195)]
 	for i in range(gates.size()):
 		var pos: Vector2 = gates[i]
@@ -1401,7 +1418,10 @@ func style_trap(trap: Area2D):
 		var left := x+w*i/5.0
 		var width := w/5.0
 		var height := h*(0.75 if i%2 == 0 else 1.0)
-		if level == 1 and campaign == 1:
+		if campaign == 2 and level == 1:
+			var mid := left+width*0.5
+			spike.polygon = PackedVector2Array([Vector2(mid-width*0.23,y-4),Vector2(mid-width*0.23,y-height*0.48),Vector2(left,y-height*0.48),Vector2(left,y-height*0.78),Vector2(left+width*0.18,y-height*0.78),Vector2(left+width*0.18,y-height*0.62),Vector2(mid-width*0.23,y-height*0.62),Vector2(mid-width*0.23,y-height),Vector2(mid+width*0.23,y-height),Vector2(mid+width*0.23,y-height*0.40),Vector2(left+width*0.82,y-height*0.40),Vector2(left+width*0.82,y-height*0.68),Vector2(left+width,y-height*0.68),Vector2(left+width,y-height*0.26),Vector2(mid+width*0.23,y-height*0.26),Vector2(mid+width*0.23,y-4)])
+		elif level == 1 and campaign == 1:
 			spike.polygon = PackedVector2Array([Vector2(left,y-4),Vector2(left+width*0.2,y-height*0.65),Vector2(left+width*0.65,y-height),Vector2(left+width,y-4)])
 		else:
 			spike.polygon = PackedVector2Array([Vector2(left,y-4),Vector2(left+width*0.25,y-height*0.55),Vector2(left+width*0.7,y-height),Vector2(left+width*0.65,y-height*0.35),Vector2(left+width,y-4)])
@@ -1422,8 +1442,8 @@ func set_trap_active(trap: Area2D, active: bool):
 			part.color = Color("#a6eaff")
 		if not active and campaign == 2 and level == 0:
 			part.color = Color("#e5ca52")
-		if not active and campaign == 2 and level == 1:
-			part.color = Color("#d6b34c")
+		if campaign == 2 and level == 1:
+			part.color = Color("#a8ce49") if active else Color("#427b3b")
 
 func has_enemy_ground(enemy: Area2D, x: float, radius: float) -> bool:
 	var foot := enemy.position.y+radius
