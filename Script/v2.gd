@@ -48,6 +48,7 @@ func _ready():
 	campaign = int(get_tree().get_meta("campaign",1))
 	level = clampi(int(get_tree().get_meta("selected_map",0)),0,1)
 	get_tree().set_meta("selected_map",0)
+	coins = int(get_tree().get_meta("retained_coins",0))
 	build_level()
 
 func rectangle(parent: Node2D, size: Vector2, tint: Color):
@@ -563,6 +564,7 @@ func update_shots(delta: float):
 						enemies[j].hp -= 1
 						if enemies[j].hp <= 0:
 							coins += 1
+							get_tree().set_meta("retained_coins",coins)
 							show_enemy_coin(target.position)
 							enemies.remove_at(j)
 							target.hide()
@@ -744,7 +746,6 @@ func build_pause_menu(layer: CanvasLayer):
 			"Restart Level": b.pressed.connect(func():
 				set_paused(false)
 				deaths = 0
-				coins = 0
 				call_deferred("build_level"))
 			"Main Menu": b.pressed.connect(func():
 				set_paused(false)
