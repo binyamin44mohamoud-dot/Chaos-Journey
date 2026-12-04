@@ -541,16 +541,25 @@ func update_boss_attack(delta: float):
 		boss_warning.set_meta("bounds",bounds)
 		boss_warning.set_meta("fired",false)
 		boss_warning.set_meta("hit",false)
-		boss_warning.color = Color(tint,0.32)
-		boss_warning.z_index = 8
+		boss_warning.color = Color(tint,0.55)
+		boss_warning.z_index = 18
+		var edge := Line2D.new()
+		edge.name = "AttackOutline"
+		edge.width = 7.0
+		edge.default_color = Color("#26302a")
+		edge.closed = true
+		boss_warning.add_child(edge)
 		add_child(boss_warning)
 		set_boss_attack_rect(boss_warning,bounds)
 		var warning_text := Label.new()
 		warning_text.text = ["THORN DROP!","ICE BEAM!","FLOOR IS TOXIC!","SAND WAVE!"][stage]
 		warning_text.position = Vector2(clampf(player.position.x-100,arena_start,world_width-220),350)
-		warning_text.add_theme_font_size_override("font_size",20)
+		var warning_font := SystemFont.new()
+		warning_font.font_weight = 700
+		warning_text.add_theme_font_override("font",warning_font)
+		warning_text.add_theme_font_size_override("font_size",30)
 		warning_text.add_theme_color_override("font_outline_color",Color.BLACK)
-		warning_text.add_theme_constant_override("outline_size",5)
+		warning_text.add_theme_constant_override("outline_size",9)
 		boss_warning.add_child(warning_text)
 	if not is_instance_valid(boss_warning): return
 	var elapsed := boss_clock-windup-warning_time
@@ -559,8 +568,9 @@ func update_boss_attack(delta: float):
 		boss_warning.set_meta("fired",true)
 		boss.set_meta("strike_until",Time.get_ticks_msec()+670)
 		boss_animation("attack")
-		boss_warning.color = Color(tint,0.85)
-		for child in boss_warning.get_children(): child.queue_free()
+		boss_warning.color = Color(tint,1.0)
+		for child in boss_warning.get_children():
+			if child is Label: child.queue_free()
 	var bounds: Rect2 = boss_warning.get_meta("bounds")
 	if stage == 3:
 		var progress := clampf(elapsed/active_time,0.0,1.0)
@@ -576,6 +586,8 @@ func update_boss_attack(delta: float):
 
 func set_boss_attack_rect(visual: Polygon2D, bounds: Rect2):
 	visual.polygon = PackedVector2Array([bounds.position,Vector2(bounds.end.x,bounds.position.y),bounds.end,Vector2(bounds.position.x,bounds.end.y)])
+	var edge := visual.get_node_or_null("AttackOutline") as Line2D
+	if edge != null: edge.points = visual.polygon
 
 func style_fly(coin: Node2D):
 	for child in coin.get_children():
