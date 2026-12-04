@@ -105,6 +105,19 @@ func build_level():
 	resize_map(layout)
 	add_child(layout)
 	secret_layout = layout
+	if campaign == 1 and level == 0:
+		var passage := layout.get_node_or_null("HiddenPassage") as Node2D
+		if passage != null:
+			var hint := Label.new()
+			hint.text = "Some secrets lie beneath...\nF to pay respects."
+			hint.position = passage.position + Vector2(-120,-115)
+			hint.size = Vector2(240,48)
+			hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			hint.add_theme_font_size_override("font_size",16)
+			hint.add_theme_color_override("font_color",Color(0.18,0.30,0.16,0.85))
+			hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			hint.z_index = 5
+			layout.add_child(hint)
 	extend_world(layout)
 	var ceiling_hazard: Area2D = layout.get_node("Hazards/CeilingHazard")
 	ceiling_hazard.body_entered.connect(func(body):
