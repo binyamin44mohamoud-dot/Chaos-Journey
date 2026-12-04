@@ -841,9 +841,9 @@ func extend_world(layout: Node2D):
 	for k in range(6):
 		var roof_start := float(old_width+180+k*section_width)
 		var hole := roof_start+section_width-215.0
-		if (k+stage)%2 == 0 or (stage == 1 and k in [0,4]):
+		if (k+stage)%2 == 0 or (stage in [1,3] and k in [0,4]) or (stage == 2 and k == 3):
 			block(Vector2((roof_cursor+hole)/2,34),Vector2(hole-roof_cursor,34),tint)
-			if stage == 0 and k == 2:
+			if (stage == 0 and k == 2) or (stage == 2 and k == 4) or (stage == 3 and k == 1):
 				add_quick_trap(Vector2(hole-65,67),true)
 			roof_cursor = hole+180.0
 	block(Vector2((roof_cursor+world_width)/2,34),Vector2(world_width-roof_cursor,34),tint)
@@ -869,7 +869,7 @@ func extend_world(layout: Node2D):
 				add_gravity_patch(Vector2(start+35,665),-1)
 				add_gravity_patch(Vector2(start+300,80),1)
 			2:
-				var spacing := 30.0 if stage == 1 else 0.0
+				var spacing := 30.0 if stage >= 1 else 0.0
 				block(Vector2(start+85-spacing,660),Vector2(100,74),tint)
 				block(Vector2(start+215+spacing,655),Vector2(85,84),tint)
 				add_quick_trap(Vector2(start+150,681))
@@ -934,7 +934,7 @@ func extend_world(layout: Node2D):
 			fly_pos = Vector2(start+110,600)
 		if level == 1:
 			# Spread the additional distance into a second, separate challenge.
-			if campaign == 1:
+			if stage in [1,3]:
 				block(Vector2(start+710,205),Vector2(110,24),tint)
 				block(Vector2(start+1050,300),Vector2(120,24),tint)
 				if pattern != 4:
