@@ -1234,10 +1234,12 @@ func add_quick_trap(pos: Vector2, upside_down: bool = false):
 	var trap := zone(pos,Vector2(65,32),Color("#ffb52e"))
 	style_trap(trap)
 	if upside_down:
+		shrink_spike_hitbox(trap,Vector2(0.75,0.70))
+	if upside_down:
 		trap.rotation = PI
 		trap.set_meta("extended",false)
 		var art := trap.get_node("TrapArt") as Node2D
-		art.scale.y = 0.12
+		art.scale.y = 0.12 * (0.8 if campaign == 1 and level == 1 else 1.0)
 		set_trap_active(trap,false)
 		var rng := RandomNumberGenerator.new()
 		rng.randomize()
@@ -1247,10 +1249,10 @@ func add_quick_trap(pos: Vector2, upside_down: bool = false):
 		timer.timeout.connect(func():
 			if not is_instance_valid(trap): return
 			set_trap_active(trap,false)
-			art.scale.y = 0.35
+			art.scale.y = 0.35 * (0.8 if campaign == 1 and level == 1 else 1.0)
 			await get_tree().create_timer(rng.randf_range(0.16,0.25),false).timeout
 			if not is_instance_valid(trap): return
-			art.scale.y = 1.0
+			art.scale.y = 0.8 if campaign == 1 and level == 1 else 1.0
 			set_trap_active(trap,true)
 			trap.set_meta("extended",true)
 			if trap.overlaps_body(player): respawn()
@@ -1294,6 +1296,9 @@ func style_trap(trap: Area2D):
 			spike.polygon = PackedVector2Array([Vector2(left,y-4),Vector2(left+width*0.25,y-height*0.55),Vector2(left+width*0.7,y-height),Vector2(left+width*0.65,y-height*0.35),Vector2(left+width,y-4)])
 		spike.add_to_group("trap_tips")
 		art.add_child(spike)
+	if campaign == 1 and level == 1:
+		art.scale = Vector2(0.85,0.80)
+		shrink_spike_hitbox(trap,Vector2(0.85,0.80))
 	set_trap_active(trap,false)
 
 func set_trap_active(trap: Area2D, active: bool):
@@ -1562,3 +1567,10 @@ func show_enemy_coin(pos: Vector2):
 	motion.tween_property(reward,"position:y",reward.position.y-65,0.9)
 	motion.tween_property(reward,"modulate:a",0.0,0.45).set_delay(0.45)
 	motion.chain().tween_callback(reward.queue_free)
+
+func shrink_spike_hitbox(trap: Area2D, factor: Vector2):
+	for child in trap.get_children():
+		if child is CollisionShape2D and child.shape is RectangleShape2D:
+			var shape := child.shape.duplicate() as RectangleShape2D
+			shape.size *= factor
+			child.shape = shape
