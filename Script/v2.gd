@@ -1157,6 +1157,32 @@ func extend_world(layout: Node2D):
 			var shape := node.get_node("CollisionShape2D") as CollisionShape2D
 			var size: Vector2 = shape.shape.size
 			solid_bounds.append(Rect2(node.position-size/2,size))
+	if stage == 2:
+		# Fill open grassland spaces without blocking existing routes.
+		for x in range(420,6200,240):
+			var y := float(570-posmod(int(x/240),3)*55)
+			var candidate := Rect2(Vector2(x-65,y-10),Vector2(130,20))
+			var clear := true
+			for bounds in solid_bounds:
+				if bounds.grow(65).intersects(candidate): clear = false
+			if clear:
+				block(Vector2(x,y),Vector2(130,20),tint)
+		# Extra combat and deceptive shortcuts in the generated second half.
+		for n in range(6):
+			var start := float(old_width+180+n*section_width)
+			for offset in [170,550]:
+				var guard := Area2D.new()
+				guard.name = "ExtraGrassGuard%d_%d" % [n,offset]
+				guard.position = Vector2(start+offset,669)
+				rectangle(guard,Vector2(55,55),Color("#d86b65"))
+				layout.get_node("Enemies").add_child(guard)
+			var trick_pos := Vector2(start+570,410)
+			add_trick_platform(trick_pos,tint,0,n%2 == 0)
+			add_extra_surprise(trick_pos+Vector2(0,-48),2)
+			if n%2 == 0:
+				add_quick_trap(Vector2(start+570,681))
+			else:
+				add_extra_surprise(Vector2(start+350,637),3)
 	# Give enemies space away from the narrow opening and the pit.
 	for enemy in layout.get_node("Enemies").get_children():
 		if enemy.name == "Boss" or String(enemy.name).begins_with("Extra"): continue
