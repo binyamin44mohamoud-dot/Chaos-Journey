@@ -1208,9 +1208,18 @@ func add_checkpoint_flag(save: Area2D):
 	marker.name = "CheckpointFlag"
 	marker.z_index = 6
 	var ground_y := 697.0
+	# Find the highest intersecting standable surface with room for the flag.
+	var zone_top := 0.0
+	var zone_bottom := 765.0
+	for child in save.get_children():
+		if child is CollisionShape2D and child.shape is RectangleShape2D:
+			zone_top = save.position.y + child.position.y - child.shape.size.y/2.0
+			zone_bottom = save.position.y + child.position.y + child.shape.size.y/2.0
+			break
 	for rock in solid_bounds:
-		if save.position.x >= rock.position.x+8 and save.position.x <= rock.end.x-8 and rock.position.y > 500.0:
-			ground_y = minf(ground_y,rock.position.y)
+		if save.position.x < rock.position.x or save.position.x > rock.end.x: continue
+		if rock.position.y < maxf(85.0,zone_top) or rock.position.y > zone_bottom: continue
+		ground_y = minf(ground_y,rock.position.y)
 	marker.position = Vector2(0,ground_y-save.position.y)
 	save.add_child(marker)
 	var pole := Polygon2D.new()
