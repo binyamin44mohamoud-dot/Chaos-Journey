@@ -492,6 +492,11 @@ func update_shots(delta: float):
 						enemies[j].hp -= 1
 						if enemies[j].hp <= 0:
 							enemies.remove_at(j)
+							target.hide()
+							target.set_deferred("monitoring",false)
+							target.set_deferred("monitorable",false)
+							target.set_deferred("collision_layer",0)
+							target.set_deferred("collision_mask",0)
 							target.queue_free()
 						break
 			orb.queue_free()
