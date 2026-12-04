@@ -888,8 +888,10 @@ func extend_world(layout: Node2D):
 				0: add_extra_surprise(Vector2(start+430,665),0)
 				1: add_extra_surprise(Vector2(start+430,665),1)
 				2: add_extra_surprise(Vector2(start+590,460),2)
-				3: add_extra_surprise(Vector2(start+430,665),3)
+				3: pass
 				4: add_trick_platform(Vector2(start+430,100),tint,0)
+		if (n+stage)%5 == 3:
+			add_extra_surprise(Vector2(start+430,637),3)
 		if n == 2 or n == 4:
 			var mid_save := Area2D.new()
 			mid_save.name = "ParkourCheckpoint%d" % n
@@ -1186,7 +1188,20 @@ func add_extra_surprise(pos: Vector2, kind: int):
 		art.polygon = PackedVector2Array([Vector2(-13,0),Vector2(0,-12),Vector2(13,0),Vector2(0,12)])
 		art.color = Color("#f9dc64")
 	elif kind == 3:
-		art.color = Color(0.2,0.85,0.7,0.5)
+		art.polygon = PackedVector2Array([Vector2(-42,-60),Vector2(42,-60),Vector2(42,60),Vector2(-42,60)])
+		art.color = Color("#51321c")
+		var panel := Polygon2D.new()
+		panel.polygon = PackedVector2Array([Vector2(-35,-53),Vector2(35,-53),Vector2(35,60),Vector2(-35,60)])
+		panel.color = Color("#754522")
+		patch.add_child(panel)
+		var handle := Polygon2D.new()
+		handle.polygon = PackedVector2Array([Vector2(-27,-4),Vector2(-19,-4),Vector2(-19,4),Vector2(-27,4)])
+		handle.color = Color.GOLD
+		patch.add_child(handle)
+		for child in patch.get_children():
+			if child is CollisionShape2D:
+				child.shape = RectangleShape2D.new()
+				child.shape.size = Vector2(84,120)
 	patch.body_entered.connect(func(body):
 		if body != player or dying or finished or in_secret or patch.has_meta("used"): return
 		patch.set_meta("used",true)
@@ -1210,7 +1225,7 @@ func activate_extra_surprise(patch: Area2D, art: Polygon2D, kind: int):
 		3:
 			var sign := Label.new()
 			sign.text = "Wrong exit XD"
-			sign.position = Vector2(-60,-65)
+			sign.position = Vector2(-60,-88)
 			patch.add_child(sign)
 
 func add_checkpoint_flag(save: Area2D):
