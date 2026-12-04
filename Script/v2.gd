@@ -501,6 +501,8 @@ func update_shots(delta: float):
 					if enemies[j].node == target:
 						enemies[j].hp -= 1
 						if enemies[j].hp <= 0:
+							flies += 1
+							show_enemy_coin(target.position)
 							enemies.remove_at(j)
 							target.hide()
 							target.set_deferred("monitoring",false)
@@ -1493,3 +1495,18 @@ func boss_bonk_effect(x: float, stage: int):
 	var fade := effect.create_tween()
 	fade.tween_property(effect,"modulate:a",0.0,0.65)
 	fade.tween_callback(effect.queue_free)
+
+func show_enemy_coin(pos: Vector2):
+	var reward := Label.new()
+	reward.text = "+1 Coin"
+	reward.position = pos + Vector2(-45,-55)
+	reward.z_index = 25
+	reward.add_theme_font_size_override("font_size",26)
+	reward.add_theme_color_override("font_color",Color("#ffe34f"))
+	reward.add_theme_color_override("font_outline_color",Color.BLACK)
+	reward.add_theme_constant_override("outline_size",7)
+	add_child(reward)
+	var motion := reward.create_tween().set_parallel(true)
+	motion.tween_property(reward,"position:y",reward.position.y-65,0.9)
+	motion.tween_property(reward,"modulate:a",0.0,0.45).set_delay(0.45)
+	motion.chain().tween_callback(reward.queue_free)
