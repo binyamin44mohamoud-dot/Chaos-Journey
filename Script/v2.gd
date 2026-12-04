@@ -843,6 +843,8 @@ func extend_world(layout: Node2D):
 		var hole := roof_start+section_width-215.0
 		if (k+stage)%2 == 0:
 			block(Vector2((roof_cursor+hole)/2,34),Vector2(hole-roof_cursor,34),tint)
+			if stage == 0 and k == 2:
+				add_quick_trap(Vector2(hole-65,67),true)
 			roof_cursor = hole+180.0
 	block(Vector2((roof_cursor+world_width)/2,34),Vector2(world_width-roof_cursor,34),tint)
 	var cursor := float(old_width)
