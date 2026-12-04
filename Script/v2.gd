@@ -109,7 +109,7 @@ func build_level():
 		var passage := layout.get_node_or_null("HiddenPassage") as Node2D
 		if passage != null:
 			var hint := Label.new()
-			hint.text = "Some secrets lie beneath...\nF to pay respects."
+			hint.text = "Some secrets lie beneath...\n\"F\" to pay respects."
 			hint.position = passage.position + Vector2(-120,-115)
 			hint.size = Vector2(240,48)
 			hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
