@@ -26,9 +26,11 @@ func _ready():
 
 func show_controls():
 	var panel := ColorRect.new()
-	panel.color = Color("#172a38")
+	panel.color = Color.TRANSPARENT
 	add_child(panel)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	panel.draw.connect(func(): draw_jungle(panel))
+	panel.resized.connect(panel.queue_redraw)
 	var center := CenterContainer.new()
 	panel.add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -39,10 +41,14 @@ func show_controls():
 	heading.text = "CONTROLS"
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	heading.add_theme_font_size_override("font_size",28)
+	heading.add_theme_color_override("font_outline_color",Color("#193b23"))
+	heading.add_theme_constant_override("outline_size",8)
 	stack.add_child(heading)
 	var controls := Label.new()
 	controls.text = "A — Move left\nD — Move right\nSpace — Jump\nE / Right mouse button — Reverse gravity\nX / Left mouse button — Shoot towards cursor\nR — Respawn (costs a life)\nEsc — Pause / Options"
 	controls.add_theme_font_size_override("font_size",20)
+	controls.add_theme_color_override("font_outline_color",Color("#193b23"))
+	controls.add_theme_constant_override("outline_size",6)
 	stack.add_child(controls)
 	var back := Button.new()
 	back.text = "BACK"
