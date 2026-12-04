@@ -338,6 +338,22 @@ func _input(event):
 		elif event.keycode == KEY_R and not get_tree().paused:
 			respawn(1,"You died XD",true)
 
+func _physics_process(_delta: float):
+	if get_tree().paused or dying or finished or intro_active or in_secret or not is_instance_valid(player): return
+	for child in get_children():
+		if not child is Area2D or not child.has_meta("gravity_patch_direction"): continue
+		var patch := child as Area2D
+		var direction := int(patch.get_meta("gravity_patch_direction"))
+		# Ceiling patches retain their original one-shot trap behaviour.
+		if direction == 1 and patch.position.y <= 100.0: continue
+		if player.gravity_locked or player.gravity_direction == direction: continue
+		if patch.overlaps_body(player):
+			player.gravity_direction = direction
+			player.up_direction = Vector2.UP * direction
+			player.velocity.y = 100.0 * direction
+			player.cooldown = 0.35
+			player.sync_gravity_visuals()
+
 func _process(delta):
 	if get_tree().paused or dying or finished or intro_active or not is_instance_valid(player): return
 	if campaign == 2 and level == 0:
@@ -1486,12 +1502,15 @@ func vertical_spikes(hazard: Area2D):
 
 # A faint patch changes gravity once per entry, only in the indicated direction.
 func add_gravity_patch(pos: Vector2, direction: int):
-	var patch := zone(pos,Vector2(52,70),Color(0.65,0.35,0.95,0.10))
+	var patch := zone(pos,Vector2(70,90),Color(0.65,0.35,0.95,0.10))
 	patch.collision_layer = 0
+	patch.collision_mask = 1
+	patch.monitoring = true
+	patch.set_meta("gravity_patch_direction",direction)
 	var mark := Polygon2D.new()
 	mark.polygon = PackedVector2Array([Vector2(-9,5),Vector2(0,-8),Vector2(9,5)])
 	mark.scale.y = -direction
-	mark.color = Color(0.8,0.65,1.0,0.35)
+	mark.color = Color(0.8,0.65,1.0,0.8)
 	patch.add_child(mark)
 	patch.body_entered.connect(func(body):
 		if body != player or dying or finished or in_secret: return
