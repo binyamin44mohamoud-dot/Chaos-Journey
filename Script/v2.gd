@@ -510,8 +510,8 @@ func update_boss_attack(delta: float):
 		boss_warning = null
 		return
 	var stage: int = clampi((campaign-1)*2+level,0,3)
-	var windup: float = [2.5,2.1,1.7,1.3][stage]
-	var warning_time: float = [1.1,1.0,0.85,0.7][stage]
+	var windup: float = [2.2,1.85,1.5,1.15][stage]
+	var warning_time: float = [0.95,0.85,0.75,0.65][stage]
 	boss_clock += delta
 	if boss_clock >= windup and not is_instance_valid(boss_warning):
 		boss_warning = Polygon2D.new()
