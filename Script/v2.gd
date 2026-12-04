@@ -1141,6 +1141,9 @@ func add_quick_trap(pos: Vector2, upside_down: bool = false):
 		trap.set_meta("extended",false)
 		var art := trap.get_node("TrapArt") as Node2D
 		art.scale.y = 0.12
+		set_trap_active(trap,false)
+		var rng := RandomNumberGenerator.new()
+		rng.randomize()
 		var timer := Timer.new()
 		timer.one_shot = true
 		trap.add_child(timer)
@@ -1148,19 +1151,19 @@ func add_quick_trap(pos: Vector2, upside_down: bool = false):
 			if not is_instance_valid(trap): return
 			set_trap_active(trap,false)
 			art.scale.y = 0.35
-			await get_tree().create_timer(0.35,false).timeout
+			await get_tree().create_timer(rng.randf_range(0.16,0.25),false).timeout
 			if not is_instance_valid(trap): return
 			art.scale.y = 1.0
 			set_trap_active(trap,true)
 			trap.set_meta("extended",true)
 			if trap.overlaps_body(player): respawn()
-			await get_tree().create_timer(randf_range(0.7,1.2),false).timeout
+			await get_tree().create_timer(rng.randf_range(0.65,1.05),false).timeout
 			if not is_instance_valid(trap): return
 			trap.set_meta("extended",false)
 			set_trap_active(trap,false)
 			art.scale.y = 0.12
-			timer.start(randf_range(1.0,3.0)))
-		timer.start(randf_range(0.8,3.0))
+			timer.start(rng.randf_range(0.35,1.25)))
+		timer.start(rng.randf_range(0.1,1.6))
 	else:
 		set_trap_active(trap,true)
 	trap.body_entered.connect(func(body):
