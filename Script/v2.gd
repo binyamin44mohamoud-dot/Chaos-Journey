@@ -721,8 +721,8 @@ func build_pause_menu(layer: CanvasLayer):
 	options.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	options.offset_left = -130
 	options.offset_right = -16
-	options.offset_top = 42
-	options.offset_bottom = 80
+	options.offset_top = 88
+	options.offset_bottom = 126
 	layer.add_child(options)
 	options.pressed.connect(func():
 		if not finished and not intro_active: set_paused(true))
