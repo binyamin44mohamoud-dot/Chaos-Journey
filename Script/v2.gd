@@ -1585,8 +1585,10 @@ func add_extra_surprise(pos: Vector2, kind: int):
 	patch.collision_layer = 0
 	var art := patch.get_node("Polygon2D") as Polygon2D
 	if kind == 2:
-		art.polygon = PackedVector2Array([Vector2(-13,0),Vector2(0,-12),Vector2(13,0),Vector2(0,12)])
-		art.color = Color("#f9dc64")
+		style_fly(patch)
+		var shape := patch.get_node("CollisionShape2D") as CollisionShape2D
+		shape.shape = RectangleShape2D.new()
+		shape.shape.size = Vector2(46,52)
 	elif kind == 3:
 		art.polygon = PackedVector2Array([Vector2(-42,-60),Vector2(42,-60),Vector2(42,60),Vector2(-42,60)])
 		art.color = Color("#51321c")
@@ -1619,9 +1621,21 @@ func activate_extra_surprise(patch: Area2D, art: Polygon2D, kind: int):
 				if not is_instance_valid(patch): return
 				add_quick_trap(patch.position+Vector2(i*35,16))
 		2:
-			var escape := patch.create_tween()
-			escape.tween_property(art,"position",Vector2(0,-100),0.4)
-			escape.tween_property(art,"modulate:a",0.0,0.4)
+			var sign := Label.new()
+			sign.text = "Not this one"
+			sign.position = patch.global_position + Vector2(-70,-45)
+			sign.z_index = 25
+			sign.add_theme_font_size_override("font_size",24)
+			sign.add_theme_color_override("font_color",Color("#fff36a"))
+			sign.add_theme_color_override("font_outline_color",Color.BLACK)
+			sign.add_theme_constant_override("outline_size",5)
+			add_child(sign)
+			var motion := sign.create_tween().set_parallel(true)
+			motion.tween_property(sign,"position:y",sign.position.y-55,1.2)
+			motion.tween_property(sign,"modulate:a",0.0,0.4).set_delay(0.8)
+			motion.chain().tween_callback(sign.queue_free)
+			patch.hide()
+			patch.queue_free()
 		3:
 			if level == 1:
 				patch.hide()
