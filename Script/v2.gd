@@ -510,8 +510,18 @@ func update_boss_attack(delta: float):
 		boss_warning.color = Color(1,0.35,0.1,0.35)
 		boss_warning.z_index = 8
 		add_child(boss_warning)
+		var warning_text := Label.new()
+		warning_text.text = ["UH OH!","BRAIN FREEZE!","BIG BONK INCOMING","SPICY BONK!"][stage]
+		warning_text.position = Vector2(-95,-440)
+		warning_text.size = Vector2(190,40)
+		warning_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		warning_text.add_theme_font_size_override("font_size",18)
+		warning_text.add_theme_color_override("font_outline_color",Color.BLACK)
+		warning_text.add_theme_constant_override("outline_size",5)
+		boss_warning.add_child(warning_text)
 	if boss_clock >= windup + warning_time and is_instance_valid(boss_warning):
 		var hit: bool = absf(player.position.x-boss_warning.position.x) < 105
+		boss_bonk_effect(boss_warning.position.x,stage)
 		boss_warning.queue_free()
 		boss_warning = null
 		boss_clock = 0.0
@@ -1231,3 +1241,29 @@ func add_checkpoint_flag(save: Area2D):
 	banner.polygon = PackedVector2Array([Vector2(3,-76),Vector2(42,-76),Vector2(31,-62),Vector2(42,-48),Vector2(3,-48)])
 	banner.color = Color("#ffd45b")
 	marker.add_child(banner)
+
+func boss_bonk_effect(x: float, stage: int):
+	var effect := Node2D.new()
+	effect.position = Vector2(x,550)
+	effect.z_index = 12
+	add_child(effect)
+	var words := Label.new()
+	words.text = ["BONK!","Brrr BONK!","BOING!","TOASTED XD"][stage]
+	words.position = Vector2(-85,-40)
+	words.size = Vector2(170,45)
+	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	words.add_theme_font_size_override("font_size",28)
+	words.add_theme_color_override("font_color",Color("#fff26a"))
+	words.add_theme_color_override("font_outline_color",Color.BLACK)
+	words.add_theme_constant_override("outline_size",6)
+	effect.add_child(words)
+	for i in range(8):
+		var square := Polygon2D.new()
+		square.polygon = PackedVector2Array([Vector2(-5,-5),Vector2(5,-5),Vector2(5,5),Vector2(-5,5)])
+		square.color = [Color("#a8ed62"),Color("#b4eaff"),Color("#ffec72"),Color("#ffab65")][stage]
+		effect.add_child(square)
+		var movement := square.create_tween()
+		movement.tween_property(square,"position",Vector2(cos(i*TAU/8.0)*85,sin(i*TAU/8.0)*85),0.35)
+	var fade := effect.create_tween()
+	fade.tween_property(effect,"modulate:a",0.0,0.65)
+	fade.tween_callback(effect.queue_free)
