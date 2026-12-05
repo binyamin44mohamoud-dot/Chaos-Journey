@@ -534,11 +534,6 @@ func _physics_process(delta: float):
 	respawn_grace = maxf(0.0,respawn_grace-delta)
 	for save in checkpoint_zones:
 		if save.position.x > checkpoint_progress and save.overlaps_body(player):
-			checkpoint_progress = save.position.x
-			var visual := save.get_node_or_null("Polygon2D") as Polygon2D
-			if visual != null: visual.color = Color(0.25,1.0,0.45,0.65)
-			var flag := save.get_node_or_null("CheckpointFlag/Banner") as Polygon2D
-			if flag != null: flag.color = Color("#48e477")
 			pending_checkpoint = save
 	# Refine the already saved position when the player reaches safe ground.
 	if is_instance_valid(pending_checkpoint):
@@ -551,6 +546,11 @@ func _physics_process(delta: float):
 					if absf(player.position.y-surface) < 90:
 						checkpoint = player.position
 						checkpoint_gravity = player.gravity_direction
+						checkpoint_progress = pending_checkpoint.position.x
+						var visual := pending_checkpoint.get_node_or_null("Polygon2D") as Polygon2D
+						if visual != null: visual.color = Color(0.25,1.0,0.45,0.65)
+						var flag := pending_checkpoint.get_node_or_null("CheckpointFlag/Banner") as Polygon2D
+						if flag != null: flag.color = Color("#48e477")
 						pending_checkpoint = null
 						break
 	update_shots(delta)
@@ -688,6 +688,7 @@ func update_boss_attack(delta: float):
 	if not boss_warning.get_meta("hit") and bounds.intersects(Rect2(player.position-Vector2(16,20),Vector2(32,40))):
 		boss_warning.set_meta("hit",true)
 		respawn(2)
+		if not is_instance_valid(boss_warning): return
 	if elapsed >= active_time:
 		boss_warning.queue_free()
 		boss_warning = null
