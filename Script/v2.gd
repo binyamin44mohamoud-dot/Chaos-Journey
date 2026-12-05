@@ -451,7 +451,7 @@ func add_slime(area: Area2D, variant: int, large: bool = false):
 	var frames := SpriteFrames.new()
 	frames.set_animation_speed("default",8)
 	for i in range(4):
-		if texture != null and texture.get_width() >= 96 and texture.get_height() >= 24:
+		if texture != null and texture.get_width() == 96 and texture.get_height() == 24:
 			var atlas := AtlasTexture.new()
 			atlas.atlas = texture
 			atlas.region = Rect2(i*24,0,24,24)
@@ -461,7 +461,10 @@ func add_slime(area: Area2D, variant: int, large: bool = false):
 	var sprite := AnimatedSprite2D.new()
 	sprite.sprite_frames = frames
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	sprite.scale = Vector2.ONE * (7 if large else 3)
+	sprite.scale = Vector2.ONE * (7.0 if large else 3.0)
+	if not large:
+		sprite.offset = Vector2(0,27.5/3.0-10.0)
+		sprite.z_index = 5
 	sprite.name = "AnimatedSprite2D"
 	area.add_child(sprite)
 	for child in area.get_children():
