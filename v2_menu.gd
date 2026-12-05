@@ -211,6 +211,16 @@ func show_rankings():
 	var select := OptionButton.new()
 	for title in Rankings.NAMES: select.add_item(title)
 	stack.add_child(select)
+	var full_hint := Label.new()
+	full_hint.text = "You need to play from the start in order to submit this score"
+	full_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	full_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	full_hint.add_theme_color_override("font_color",Color("#fff36a"))
+	full_hint.add_theme_color_override("font_outline_color",Color.BLACK)
+	full_hint.add_theme_constant_override("outline_size",4)
+	stack.add_child(full_hint)
+	full_hint.hide()
+	select.item_selected.connect(func(index: int): full_hint.visible = index == 4)
 	var results := RichTextLabel.new()
 	results.custom_minimum_size = Vector2(480,350)
 	stack.add_child(results)
