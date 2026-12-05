@@ -224,6 +224,7 @@ func show_rankings():
 	var results := RichTextLabel.new()
 	results.custom_minimum_size = Vector2(480,350)
 	stack.add_child(results)
+	select.item_selected.connect(func(index: int): results.text = "Personal best: "+Rankings.personal_best(index)+"\n\nLoad rankings to view scores.")
 	var refresh := Button.new()
 	refresh.text = "LOAD RANKINGS"
 	stack.add_child(refresh)
@@ -240,7 +241,9 @@ func show_rankings():
 		results.text = "Personal best: "+Rankings.personal_best(select.selected)+"\n\n"
 		if rows.is_empty(): results.text += "Connection unavailable." if Rankings.last_failed else "No scores submitted yet."
 		for entry in rows:
-			var person: Dictionary = entry.get("player",{})
+			if not entry is Dictionary: continue
+			var person_data = entry.get("player",{})
+			var person: Dictionary = person_data if person_data is Dictionary else {}
 			results.text += "%s. %s — %s\n" % [entry.get("rank",0),person.get("name","Guest"),Rankings.format_time(int(entry.get("score",0)))]
 		refresh.disabled = false
 		select.disabled = false)
