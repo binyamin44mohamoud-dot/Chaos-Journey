@@ -76,7 +76,8 @@ func rankings(stage: int) -> Array:
 	if last_failed and token.is_empty():
 		if not await login(): return []
 		result = await request_api("/game/leaderboards/%d/list?count=100" % IDS[stage],HTTPClient.METHOD_GET)
-	return result.get("items",[])
+	var items = result.get("items", [])
+	return items if items is Array else []
 
 func record(stage: int, ms: int):
 	var cfg := ConfigFile.new()
