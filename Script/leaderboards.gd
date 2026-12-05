@@ -117,15 +117,18 @@ func submission_panel(parent: Node, stage: int, ms: int, full_ms: int):
 			status.text = "Enter a nickname first."
 			return
 		send.disabled = true
-		skip.disabled = true
+		name_input.editable = false
+		var nickname := name_input.text.strip_edges()
 		status.text = "Submitting..."
-		var ok := await submit(stage,ms,name_input.text.strip_edges())
+		var ok := await submit(stage,ms,nickname)
+		if not is_instance_valid(center) or center.is_queued_for_deletion(): return
 		if full_ms > 0:
-			var full_ok := await submit(4,full_ms,name_input.text.strip_edges())
+			var full_ok := await submit(4,full_ms,nickname)
 			ok = ok and full_ok
+		if not is_instance_valid(center) or center.is_queued_for_deletion(): return
 		status.text = "Score submitted!" if ok else "Unavailable. Local best saved."
 		send.disabled = ok
-		skip.disabled = false)
+		name_input.editable = not ok)
 	await skip.pressed
 	center.queue_free()
 
