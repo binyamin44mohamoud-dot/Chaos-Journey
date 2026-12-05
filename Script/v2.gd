@@ -296,6 +296,10 @@ func build_level():
 func respawn(cost: int = 1, reason: String = "You died XD", force: bool = false):
 	if dying or finished or respawn_grace > 0.0: return
 	pending_checkpoint = null
+	boss_clock = 0.0
+	if is_instance_valid(boss_warning): boss_warning.queue_free()
+	boss_warning = null
+	player.set_meta("reverse_until",0)
 	if in_secret: leave_secret()
 	dying = true
 	player_started = false
@@ -360,6 +364,7 @@ func update_gravity_patches():
 			player.up_direction = Vector2.UP * direction
 			player.velocity.y = 100.0 * direction
 			player.cooldown = 0.35
+			player.floor_snap_length = 0.0
 			player.sync_gravity_visuals()
 
 func _process(delta):
@@ -529,8 +534,6 @@ func _physics_process(delta: float):
 	respawn_grace = maxf(0.0,respawn_grace-delta)
 	for save in checkpoint_zones:
 		if save.position.x > checkpoint_progress and save.overlaps_body(player):
-			checkpoint = player.position
-			checkpoint_gravity = player.gravity_direction
 			checkpoint_progress = save.position.x
 			var visual := save.get_node_or_null("Polygon2D") as Polygon2D
 			if visual != null: visual.color = Color(0.25,1.0,0.45,0.65)
@@ -1296,7 +1299,9 @@ func build_desert_gauntlet(layout: Node2D, tint: Color, old_width: float, sectio
 	# Replace the old ice-crystal strip with a staggered desert crossing.
 	var hazards := layout.get_node("Hazards")
 	for child in hazards.get_children():
-		if String(child.name).begins_with("Crystal"): child.hide()
+		if String(child.name).begins_with("Crystal"):
+			child.hide()
+			if child is Area2D: child.monitoring = false
 	var long_hazard := hazards.get_node("CeilingHazard") as Area2D
 	long_hazard.position = Vector2(2100,105)
 	var long_shape := long_hazard.get_node("CollisionShape2D") as CollisionShape2D
@@ -1566,6 +1571,7 @@ func add_gravity_patch(pos: Vector2, direction: int):
 		player.up_direction = Vector2.UP * direction
 		player.velocity.y = 100.0 * direction
 		player.cooldown = 0.35
+		player.floor_snap_length = 0.0
 		player.sync_gravity_visuals())
 
 # Original variations on reactive platform mechanics.
@@ -1798,16 +1804,14 @@ func play_background_music(track: String):
 	audio.volume_db = -12.0
 	add_child(audio)
 	for folder in ["Music","music"]:
-		var directory := DirAccess.open("res://"+folder)
-		if directory == null: continue
-		for file in directory.get_files():
+		for file in ResourceLoader.list_directory("res://"+folder+"/"):
 			var extension := file.get_extension().to_lower()
 			if extension not in ["mp3","wav","ogg"]: continue
 			if not file.get_basename().to_lower().contains(track): continue
 			var stream := load("res://"+folder+"/"+file) as AudioStream
 			if stream == null: continue
 			audio.stream = stream
-			audio.finished.connect(audio.play)
+			audio.finished.connect(func(): audio.play())
 			audio.play()
 			return
 	audio.queue_free()
