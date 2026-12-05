@@ -442,26 +442,53 @@ func _process(delta):
 	if finished: hud.text = "YOU WIN! Deaths: %d" % deaths
 
 func add_slime(area: Area2D, variant: int, large: bool = false):
-	var path := "res://chaos-journey-/Asset/brackeys_platformer_assets/sprites/slime_green.png" if variant%2 == 0 else "res://chaos-journey-/Asset/brackeys_platformer_assets/sprites/slime_purple.png"
+	var colours := ["green","purple","red","blue"]
+	var stage := (campaign-1)*2+level
+	var colour_index := posmod(variant+stage,4)
+	var path := "res://chaos-journey-/Asset/brackeys_platformer_assets/sprites/slime_"+colours[colour_index]+".png"
 	var texture: Texture2D = null
-	if ResourceLoader.exists(path): texture = load(path)
+	if ResourceLoader.exists(path): texture = load(path) as Texture2D
 	var frames := SpriteFrames.new()
 	frames.set_animation_speed("default",8)
 	for i in range(4):
-		var atlas := AtlasTexture.new()
-		atlas.atlas = texture
-		atlas.region = Rect2(i*24,0,24,24)
-		frames.add_frame("default",atlas)
+		if texture != null and texture.get_width() >= 96 and texture.get_height() >= 24:
+			var atlas := AtlasTexture.new()
+			atlas.atlas = texture
+			atlas.region = Rect2(i*24,0,24,24)
+			frames.add_frame("default",atlas)
+		else:
+			frames.add_frame("default",fallback_slime_frame(colour_index,i))
 	var sprite := AnimatedSprite2D.new()
 	sprite.sprite_frames = frames
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	sprite.scale = Vector2.ONE * (7 if large else 3)
 	sprite.name = "AnimatedSprite2D"
 	area.add_child(sprite)
-	if texture != null:
-		for child in area.get_children():
-			if child is Polygon2D: child.hide()
+	for child in area.get_children():
+		if child is Polygon2D: child.hide()
 	sprite.play("default")
+
+func fallback_slime_frame(colour_index: int, frame: int) -> ImageTexture:
+	var palette := [Color("#70b83e"),Color("#a16ad5"),Color("#ef5275"),Color("#4399ef")]
+	var base: Color = palette[colour_index]
+	var image := Image.create(24,24,false,Image.FORMAT_RGBA8)
+	image.fill(Color.TRANSPARENT)
+	var heights := [13,10,15,13]
+	var h: int = heights[frame]
+	for y in range(22-h,22):
+		for x in range(2,22):
+			var dx := float(x)-11.5
+			var dy := float(21-y)/float(h)
+			if dx*dx/100.0+dy*dy > 1.0: continue
+			var tint := base
+			if dx*dx/81.0+dy*dy > 0.85 or y == 21: tint = base.darkened(0.65)
+			elif y >= 19: tint = base.darkened(0.25)
+			image.set_pixel(x,y,tint)
+	for x in [8,15]:
+		for y in range(17,19):
+			image.set_pixel(x,y,Color("#20252a"))
+	image.set_pixel(8,23-h,base.lightened(0.55))
+	return ImageTexture.create_from_image(image)
 
 func add_sign(pos: Vector2, message: String) -> Label:
 	var sign := Label.new()
