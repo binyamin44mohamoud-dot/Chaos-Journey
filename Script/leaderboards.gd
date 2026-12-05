@@ -4,7 +4,7 @@ const DOMAIN = "https://6els1c8g.api.lootlocker.com"
 const IDS = [39575,39576,39577,39578,39574]
 const NAMES = ["Forest","Frozen Mountains","Grassland","Desert","Full Game"]
 # Paste the client Game API key here locally before exporting. Never use a Server API key.
-const GAME_KEY = ""
+const GAME_KEY = "dev_05af2be0a8bd4000859708b3a95d6920"
 var token := ""
 var player_id := ""
 var map_ms := 0
