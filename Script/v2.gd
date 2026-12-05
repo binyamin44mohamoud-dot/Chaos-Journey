@@ -442,10 +442,10 @@ func _process(delta):
 	if finished: hud.text = "YOU WIN! Deaths: %d" % deaths
 
 func add_slime(area: Area2D, variant: int, large: bool = false):
-	var colours := ["green","purple","red","blue"]
+	var colours: Array[String] = ["green","purple","red","blue"]
 	var stage := (campaign-1)*2+level
 	var colour_index := posmod(variant+stage,4)
-	var path := "res://chaos-journey-/Asset/brackeys_platformer_assets/sprites/slime_"+colours[colour_index]+".png"
+	var path: String = "res://chaos-journey-/Asset/brackeys_platformer_assets/sprites/slime_"+colours[colour_index]+".png"
 	var texture: Texture2D = null
 	if ResourceLoader.exists(path): texture = load(path) as Texture2D
 	var frames := SpriteFrames.new()
