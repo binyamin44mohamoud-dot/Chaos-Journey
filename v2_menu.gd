@@ -178,16 +178,14 @@ func play_background_music(track: String):
 	audio.volume_db = -12.0
 	add_child(audio)
 	for folder in ["Music","music"]:
-		var directory := DirAccess.open("res://"+folder)
-		if directory == null: continue
-		for file in directory.get_files():
+		for file in ResourceLoader.list_directory("res://"+folder+"/"):
 			var extension := file.get_extension().to_lower()
 			if extension not in ["mp3","wav","ogg"]: continue
 			if not file.get_basename().to_lower().contains(track): continue
 			var stream := load("res://"+folder+"/"+file) as AudioStream
 			if stream == null: continue
 			audio.stream = stream
-			audio.finished.connect(audio.play)
+			audio.finished.connect(func(): audio.play())
 			audio.play()
 			return
 	audio.queue_free()
@@ -225,12 +223,14 @@ func show_rankings():
 	back.pressed.connect(panel.queue_free)
 	refresh.pressed.connect(func():
 		refresh.disabled = true
+		select.disabled = true
 		results.text = "Loading..."
 		var rows := await Rankings.rankings(select.selected)
 		if not is_instance_valid(panel): return
-		results.text = ""
-		if rows.is_empty(): results.text = "No scores available or connection failed."
+		results.text = "Personal best: "+Rankings.personal_best(select.selected)+"\n\n"
+		if rows.is_empty(): results.text += "Connection unavailable." if Rankings.last_failed else "No scores submitted yet."
 		for entry in rows:
 			var person: Dictionary = entry.get("player",{})
 			results.text += "%s. %s — %s\n" % [entry.get("rank",0),person.get("name","Guest"),Rankings.format_time(int(entry.get("score",0)))]
-		refresh.disabled = false)
+		refresh.disabled = false
+		select.disabled = false)

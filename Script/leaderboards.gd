@@ -5,6 +5,7 @@ const IDS = [39575,39576,39577,39578,39574]
 const NAMES = ["Forest","Frozen Mountains","Grassland","Desert","Full Game"]
 # Paste the client Game API key here locally before exporting. Never use a Server API key.
 const GAME_KEY = "dev_05af2be0a8bd4000859708b3a95d6920"
+var last_failed := false
 var token := ""
 var player_id := ""
 var map_ms := 0
@@ -16,6 +17,7 @@ func format_time(ms: int) -> String:
 	return "%02d:%02d.%03d" % [int(ms/60000),int(ms/1000)%60,ms%1000]
 
 func request_api(path: String, method: int, data: Dictionary = {}) -> Dictionary:
+	last_failed = false
 	var http := HTTPRequest.new()
 	add_child(http)
 	http.timeout = 12.0
@@ -23,17 +25,23 @@ func request_api(path: String, method: int, data: Dictionary = {}) -> Dictionary
 	if not token.is_empty(): headers.append("x-session-token: "+token)
 	var err := http.request(DOMAIN+path,headers,method,JSON.stringify(data) if method != HTTPClient.METHOD_GET else "")
 	if err != OK:
+		last_failed = true
 		http.queue_free()
 		return {}
 	var result: Array = await http.request_completed
 	http.queue_free()
-	if result[0] != HTTPRequest.RESULT_SUCCESS or result[1] < 200 or result[1] >= 300: return {}
+	if result[0] != HTTPRequest.RESULT_SUCCESS or result[1] < 200 or result[1] >= 300:
+		last_failed = true
+		if result[1] == 401: token = ""
+		return {}
 	var parsed = JSON.parse_string(result[3].get_string_from_utf8())
 	return parsed if parsed is Dictionary else {}
 
 func login() -> bool:
 	if not token.is_empty(): return true
-	if GAME_KEY.is_empty(): return false
+	if GAME_KEY.is_empty():
+		last_failed = true
+		return false
 	var cfg := ConfigFile.new()
 	cfg.load("user://leaderboard.cfg")
 	var identifier := str(cfg.get_value("guest","identifier",""))
@@ -51,12 +59,23 @@ func submit(stage: int, ms: int, nickname: String) -> bool:
 	if ms <= 0 or nickname.strip_edges().is_empty(): return false
 	if not await login(): return false
 	await request_api("/game/player/name",HTTPClient.METHOD_PATCH,{"name":nickname.left(24)})
+	if last_failed:
+		if not token.is_empty(): return false
+		if not await login(): return false
+		await request_api("/game/player/name",HTTPClient.METHOD_PATCH,{"name":nickname.left(24)})
+		if last_failed: return false
 	var result := await request_api("/game/leaderboards/%d/submit" % IDS[stage],HTTPClient.METHOD_POST,{"score":ms,"member_id":player_id})
-	return not result.is_empty()
+	if last_failed and token.is_empty():
+		if not await login(): return false
+		result = await request_api("/game/leaderboards/%d/submit" % IDS[stage],HTTPClient.METHOD_POST,{"score":ms,"member_id":player_id})
+	return not last_failed and not result.is_empty()
 
 func rankings(stage: int) -> Array:
 	if not await login(): return []
 	var result := await request_api("/game/leaderboards/%d/list?count=100" % IDS[stage],HTTPClient.METHOD_GET)
+	if last_failed and token.is_empty():
+		if not await login(): return []
+		result = await request_api("/game/leaderboards/%d/list?count=100" % IDS[stage],HTTPClient.METHOD_GET)
 	return result.get("items",[])
 
 func record(stage: int, ms: int):
@@ -108,3 +127,9 @@ func submission_panel(parent: Node, stage: int, ms: int, full_ms: int):
 		skip.disabled = false)
 	await skip.pressed
 	center.queue_free()
+
+func personal_best(stage: int) -> String:
+	var cfg := ConfigFile.new()
+	cfg.load("user://leaderboard.cfg")
+	var ms := int(cfg.get_value("best",str(stage),0))
+	return format_time(ms) if ms > 0 else "Not completed"

@@ -12,12 +12,12 @@ config_version=5
 
 config/name="Chaos Journey"
 run/main_scene="res://v2_menu.tscn"
-config/features=PackedStringArray("4.7", "Forward Plus")
+config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
 [autoload]
 
-Rankings="*uid://beopu5qsdftb2"
+Rankings="*res://Script/leaderboards.gd"
 
 [display]
 
@@ -30,4 +30,5 @@ window/stretch/aspect="expand"
 
 [rendering]
 
-rendering_device/driver.windows="d3d12"
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
